@@ -8,7 +8,7 @@
  *                                                suscriptores, cuentas e informes de Data.
  */
 const TZ = 'Europe/Madrid';
-const PAGES = ['home', 'aibb', 'caso', 'data', 'cv', 'barometer', 'newsletter', 'legal', 'otra'];
+const PAGES = ['home', 'aibb', 'caso', 'data', 'cv', 'lego', 'barometer', 'newsletter', 'legal', 'otra'];
 const EVENTS = ['hero', 'plai_menu', 'plai_go', 'svc'];
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegram/i;
 
