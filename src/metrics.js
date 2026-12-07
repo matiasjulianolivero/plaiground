@@ -9,7 +9,7 @@
  */
 const TZ = 'Europe/Madrid';
 const PAGES = ['home', 'aibb', 'caso', 'data', 'cv', 'lego', 'barometer', 'newsletter', 'legal', 'radar', 'otra'];
-const EVENTS = ['hero', 'plai_menu', 'plai_go', 'svc', 'radar_profile', 'radar_scan', 'radar_csv'];
+const EVENTS = ['hero', 'plai_menu', 'plai_go', 'svc', 'radar_profile', 'radar_scan', 'radar_csv', 'radar_similar'];
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegram/i;
 
 export const METRICS_SCHEMA = 'CREATE TABLE IF NOT EXISTS metrics_daily (day TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, key))';

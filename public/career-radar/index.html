@@ -113,6 +113,9 @@ input.t:focus,textarea.t:focus{outline:none;border-color:var(--ind)}
 .corow{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start;padding:16px 18px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
 @media (max-width:760px){.corow{grid-template-columns:1fr}}
 .corow h4{font-size:18px}.corow .s{font-size:13px;color:var(--muted);margin-top:3px}.corow .s.ok{color:var(--good);font-weight:600}
+.sims{display:grid;gap:18px}.sim{padding:18px;border-radius:28px;background:color-mix(in srgb,var(--ind) 5%,var(--bg));border:1px solid var(--line);display:grid;gap:12px}
+.simh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:4px 6px 0}.simh h3{font-size:26px}.simw{margin:6px 0 0;max-width:680px;font-size:15px}
+#similar{scroll-margin-top:96px}
 .empty{padding:22px;border-radius:20px;border:1px dashed var(--line);color:var(--muted);text-align:center}
 .disc{margin-top:40px;padding:18px 20px;border-radius:18px;border:1px dashed var(--line);color:var(--muted);font-size:13.5px}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:46px}@media (max-width:860px){.how{grid-template-columns:1fr}}
@@ -191,6 +194,7 @@ footer{margin-top:60px;padding:30px 0 50px;border-top:1px solid var(--line);colo
 
   <div id="run"></div>
   <div id="results"></div>
+  <div id="similar"></div>
 
   <section class="how" id="how">
     <div class="card"><div class="n">01</div><h3><span lang="es">Te entendemos</span><span lang="en">We understand you</span></h3><p><span lang="es">La IA lee tu CV o tu LinkedIn y saca tus puestos, competencias, sectores y logros. Tu CV no se guarda.</span><span lang="en">AI reads your CV or LinkedIn and extracts your roles, skills, sectors and achievements. Your CV isn’t stored.</span></p></div>

@@ -29,6 +29,7 @@ import { crmTrack, linkVisitor, logEmail, crmApi, CRM_SCHEMA } from './crm.js';
  *   POST   /api/ai/analyze   { context, profile, facts }  → la IA propone KPIs, gráficos y el análisis escrito
  *   POST   /api/radar/profile { pdf | text, lang }        → Career Radar: perfil estructurado desde el CV o el PDF de LinkedIn (src/radar.js)
  *   POST   /api/radar/scan    { profile, prefs, companies } → Career Radar: ofertas abiertas, afinidad y contactos (src/radar.js)
+ *   POST   /api/radar/similar { profile, prefs, seeds, exclude } → Career Radar: hasta 10 empresas parecidas con ofertas para ti (src/radar.js)
  *
  * Configuración necesaria en Cloudflare:
  *   - Base de datos D1 con binding DB (se crea sola en el primer despliegue).

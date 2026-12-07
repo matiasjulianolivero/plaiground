@@ -24,6 +24,7 @@
     $('cos').value = S.companiesText || '';
     renderProfile();
     if (S.last) renderResults(S.last);
+    renderSimilar();
   }
   var list = function (v) { return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); };
   function readPrefs() {
@@ -105,7 +106,7 @@
   $('scanBtn').onclick = function () {
     var prefs = readPrefs(), cos = readCompanies();
     if (!cos.length) { $('scanErr').textContent = errMsg('no_companies'); $('cos').focus(); return; }
-    $('scanErr').textContent = ''; $('scanBtn').disabled = true; $('results').innerHTML = '';
+    $('scanErr').textContent = ''; $('scanBtn').disabled = true; $('results').innerHTML = ''; $('similar').innerHTML = '';
     var run = $('run');
     run.innerHTML = '<div class="card" style="margin-top:26px"><h3>' + T('Barriendo tus empresas…', 'Sweeping your companies…') + '</h3><div class="bar"><i id="pbar"></i></div><div class="tasks">' +
       [T('Buscando sus páginas de empleo', 'Finding their careers pages'), T('Leyendo las ofertas abiertas', 'Reading open roles'), T('Filtrando por tu área y tu zona', 'Filtering by your field and location'), T('Calculando tu afinidad con cada puesto', 'Scoring your fit for each role')]
@@ -121,9 +122,10 @@
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
         if (!x.ok) throw new Error(x.d.error || 'error');
-        S.last = x.d; save(); track('radar_scan');
+        S.last = x.d; S.similar = null; save(); track('radar_scan');
         run.innerHTML = ''; renderResults(x.d);
         $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (x.d.mode === 'live') loadSimilar(false); else renderSimilar();
       })
       .catch(function (e) { run.innerHTML = ''; $('scanErr').textContent = errMsg(e.message); })
       .then(function () { clearInterval(tick); $('scanBtn').disabled = false; });
@@ -152,8 +154,60 @@
     html += '<div class="rhead" style="margin-top:44px"><div><div class="eyebrow">' + T('Empresa a empresa', 'Company by company') + '</div><h2 style="font-size:clamp(26px,3.2vw,38px)">' + T('Dónde mirar y a quién escribir', 'Where to look and who to write to') + '</h2></div></div><div class="cos">' + d.companies.map(coRow).join('') + '</div>';
     $('results').innerHTML = html;
     $('results').querySelectorAll('.filt button').forEach(function (b) { b.onclick = function () { filter = b.dataset.f; renderResults(d); }; });
-    $('results').querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { var t = b.getAttribute('data-copy'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast(T('Frase copiada', 'Line copied')); }, function () { toast(t); }); }; });
+    bindCopy($('results'));
     $('csvBtn').onclick = function () { csv(d); };
+  }
+
+  function bindCopy(root) {
+    root.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { var t = b.getAttribute('data-copy'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast(T('Frase copiada', 'Line copied')); }, function () { toast(t); }); }; });
+  }
+
+  /* ---------- empresas parecidas con ofertas para ti ---------- */
+  var simBusy = false;
+  function loadSimilar(more) {
+    if (simBusy || !S.last) return;
+    var seeds = S.last.companies.map(function (c) { return c.name; });
+    var prev = S.similar && more ? S.similar : { companies: [], tried: [] };
+    var exclude = seeds.concat(prev.tried || [], prev.companies.map(function (c) { return c.name; }));
+    simBusy = true; renderSimilar(true);
+    fetch('/api/radar/similar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profile: S.profile || {}, prefs: S.prefs || readPrefs(), seeds: seeds, exclude: exclude, lang: L() }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) throw new Error(x.d.error || 'error');
+        S.similar = { mode: x.d.mode, companies: prev.companies.concat(x.d.companies), tried: (prev.tried || []).concat(x.d.tried || []), lastFound: x.d.companies.length, lastChecked: x.d.checked, scannedAt: x.d.scannedAt };
+        save(); track('radar_similar');
+      })
+      .catch(function (e) { S.simErr = errMsg(e.message); })
+      .then(function () { simBusy = false; renderSimilar(); });
+  }
+  function renderSimilar(loading) {
+    var el = $('similar'); if (!el) return;
+    if (!S.last) { el.innerHTML = ''; return; }
+    var head = '<div class="rhead" style="margin-top:50px"><div><div class="eyebrow">' + T('Te pueden gustar', 'You may also like') + '</div><h2 style="font-size:clamp(28px,3.6vw,44px)">' + T('Empresas parecidas con ofertas para ti', 'Similar companies hiring for you') + '</h2><div class="meta">' + T('La IA propone empresas parecidas a las tuyas y solo te enseñamos las que hoy tienen puestos de tu área y tu zona en su página de empleo.', 'AI suggests companies like yours and we only show the ones with roles in your field and area on their careers page today.') + '</div></div></div>';
+    var sim = S.similar, body = '';
+    if (sim && sim.companies.length) body += '<div class="sims">' + sim.companies.map(simCard).join('') + '</div>';
+    if (loading) body += '<div class="card" style="margin-top:14px"><div class="task on" style="background:none;padding:0"><span class="st"></span>' + T('Buscando empresas parecidas y comprobando sus ofertas… (30-60 s)', 'Finding similar companies and checking their roles… (30-60 s)') + '</div></div>';
+    else if (S.simErr) { body += '<div class="err">' + esc(S.simErr) + '</div>'; S.simErr = ''; }
+    else if (sim && !sim.companies.length) body += '<div class="empty">' + T('Hemos comprobado ' + (sim.lastChecked || 0) + ' empresas parecidas y ninguna tiene hoy ofertas de tu área en tu zona.', 'We checked ' + (sim.lastChecked || 0) + ' similar companies and none has roles in your field and area today.') + '</div>';
+    else if (!sim && S.last.mode !== 'live') body += '<div class="empty">' + T('Las recomendaciones necesitan la IA, que no está disponible ahora mismo.', 'Recommendations need the AI, which isn’t available right now.') + '</div>';
+    if (!loading && sim) body += '<div class="go" style="margin-top:16px"><span class="small">' + (sim.lastFound != null ? T('Última búsqueda: ' + sim.lastFound + ' con ofertas de ' + (sim.lastChecked || 0) + ' comprobadas.', 'Last search: ' + sim.lastFound + ' hiring out of ' + (sim.lastChecked || 0) + ' checked.') : '') + '</span><button class="btn sm ghost" id="simMore" type="button">' + T('Buscar 10 más', 'Find 10 more') + ' →</button></div>';
+    el.innerHTML = head + body;
+    if ($('simMore')) $('simMore').onclick = function () { loadSimilar(true); };
+    el.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () {
+      var name = b.getAttribute('data-add'), url = b.getAttribute('data-url') || '';
+      var lines = $('cos').value.split('\n').filter(function (l) { return l.trim(); });
+      if (lines.some(function (l) { return l.split('|')[0].trim().toLowerCase() === name.toLowerCase(); })) { toast(T('Ya está en tu lista', 'Already in your list')); return; }
+      lines.push(url ? name + ' | ' + url : name); $('cos').value = lines.join('\n'); readPrefs();
+      b.disabled = true; b.textContent = T('En tu lista ✓', 'In your list ✓'); toast(T(name + ' añadida a tus empresas', name + ' added to your companies'));
+    }; });
+    bindCopy(el);
+  }
+  function simCard(c) {
+    var jobs = c.matches.slice(0, 2).map(function (m) { return jobCard(Object.assign({ company: c.name }, m)); }).join('');
+    var inList = $('cos').value.toLowerCase().split('\n').some(function (l) { return l.split('|')[0].trim() === c.name.toLowerCase(); });
+    return '<div class="sim"><div class="simh"><div><h3>' + esc(c.name) + '</h3><div class="small">' + (c.similarTo ? T('Parecida a ', 'Similar to ') + '<b>' + esc(c.similarTo) + '</b> · ' : '') + ATS_NAME[c.ats] + ' · ' + c.matches.length + (c.matches.length === 1 ? T(' puesto para ti', ' role for you') : T(' puestos para ti', ' roles for you')) + '</div>' + (c.why ? '<p class="simw">' + esc(c.why) + '</p>' : '') + '</div>' +
+      '<div class="acts" style="margin-top:0">' + (c.board ? '<a class="li" href="' + esc(c.board) + '" target="_blank" rel="noopener">' + T('Página de empleo', 'Careers page') + ' ↗</a>' : '') + '<button class="btn sm ghost" type="button" data-add="' + esc(c.name) + '" data-url="' + esc(c.board || '') + '"' + (inList ? ' disabled>' + T('En tu lista ✓', 'In your list ✓') : '>' + T('+ Añadir a mi lista', '+ Add to my list')) + '</button></div></div>' + jobs +
+      (c.matches.length > 2 ? '<p class="small" style="margin:4px 0 0">' + T('Y ' + (c.matches.length - 2) + ' más en su página de empleo.', 'And ' + (c.matches.length - 2) + ' more on their careers page.') + '</p>' : '') + '</div>';
   }
   function people(list) { return (list || []).map(function (p) { return '<a class="li" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + LI + esc(p.label) + '</a>'; }).join(''); }
   function jobCard(j) {
@@ -179,14 +233,14 @@
   }
   function csv(d) {
     var rows = [[T('Empresa', 'Company'), T('Puesto', 'Role'), T('Ubicación', 'Location'), T('Afinidad', 'Fit'), T('Por qué', 'Why'), T('Ojo', 'Watch out'), T('Frase de apertura', 'Opening line'), T('Oferta', 'Role URL'), T('Contactos (búsqueda LinkedIn)', 'Contacts (LinkedIn search)'), T('Estado', 'Status')]];
-    flat(d).forEach(function (j) { rows.push([j.company, j.title, j.location, j.affinity, (j.why || []).join(' / '), j.gap || '', j.pitch || '', j.url || '', (j.people || []).map(function (p) { return p.label + ': ' + p.url; }).join(' | '), T('Por investigar', 'To research')]); });
+    flat(d).concat(S.similar && S.similar.companies ? flat(S.similar) : []).forEach(function (j) { rows.push([j.company, j.title, j.location, j.affinity, (j.why || []).join(' / '), j.gap || '', j.pitch || '', j.url || '', (j.people || []).map(function (p) { return p.label + ': ' + p.url; }).join(' | '), T('Por investigar', 'To research')]); });
     var text = '﻿' + rows.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = 'career-radar-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); track('radar_csv');
   }
 
   /* ---------- idioma y tema ---------- */
-  document.querySelectorAll('.pill button').forEach(function (b) { b.onclick = function () { H.setAttribute('data-lang', b.dataset.l); H.lang = b.dataset.l; try { localStorage.setItem('plg-lang', b.dataset.l); } catch (e) { } try { var u = new URL(location.href); if (b.dataset.l === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { } renderProfile(); if (S.last) renderResults(S.last); }; });
+  document.querySelectorAll('.pill button').forEach(function (b) { b.onclick = function () { H.setAttribute('data-lang', b.dataset.l); H.lang = b.dataset.l; try { localStorage.setItem('plg-lang', b.dataset.l); } catch (e) { } try { var u = new URL(location.href); if (b.dataset.l === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { } renderProfile(); if (S.last) renderResults(S.last); renderSimilar(); }; });
   $('themeBtn').onclick = function () { var t = H.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; H.setAttribute('data-theme', t); try { localStorage.setItem('plg-theme', t); } catch (e) { } };
   restore();
 })();

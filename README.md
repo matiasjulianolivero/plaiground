@@ -33,6 +33,7 @@ Cada push a `main` se despliega automáticamente.
 
 - **Perfil**: `POST /api/radar/profile` lee el CV o el PDF de LinkedIn con Gemini y devuelve un perfil estructurado. El CV no se guarda; el perfil, las preferencias y la lista de empresas viven en el navegador (`localStorage`, clave `plg-radar`).
 - **Escaneo**: `POST /api/radar/scan` busca la página de empleo de cada empresa (hasta 12) en las APIs públicas de Greenhouse, Lever, Ashby y Workable, filtra por área y ubicación y puntúa la afinidad con Gemini. LinkedIn, InfoJobs y Google se devuelven como enlaces de búsqueda (no se leen).
+- **Empresas parecidas**: `POST /api/radar/similar` pide a Gemini 24 empresas parecidas a las escaneadas (con su ATS si lo conoce), comprueba sus páginas de empleo y devuelve hasta 10 que hoy tienen puestos de tu área y tu zona, ya puntuadas. 6 al día por IP; `RADAR_SIMILAR_BUDGET` (por defecto 38) limita las comprobaciones.
 - **Caché**: tabla D1 `radar_boards` (qué ATS usa cada empresa; las no encontradas se vuelven a probar a los 7 días).
 - **Límites**: 10 perfiles y 8 escaneos por IP y día (`radar_usage`, IP cifrada) y el tope global diario de llamadas a la IA que comparte con el AI Brand Barometer (`aibb_usage`, `AIBB_DAILY_CALLS`). `RADAR_PROBE_BUDGET` (por defecto 40) limita las peticiones para descubrir páginas de empleo en cada escaneo.
 - **Sin `GEMINI_API_KEY`**: modo demo (perfil y afinidad por reglas; el PDF necesita la IA, el texto pegado no).
