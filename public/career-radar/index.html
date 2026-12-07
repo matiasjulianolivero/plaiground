@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t,l;try{t=localStorage.getItem('plg-theme');l=localStorage.getItem('plg-lang')}catch(e){}
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+var q=new URLSearchParams(location.search).get('lang');if(q==='es'||q==='en'){l=q;try{localStorage.setItem('plg-lang',q)}catch(e){}}
+if(l!=='es'&&l!=='en')l=(navigator.language||'es').toLowerCase().indexOf('es')===0?'es':'en';
+if(l==='en'&&q!=='en'){try{var u=new URL(location.href);u.searchParams.set('lang','en');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}}
+var h=document.documentElement;h.setAttribute('data-theme',t);h.setAttribute('data-lang',l);h.lang=l;})();</script>
+<title>Career Radar · Empieza por las empresas, no por las ofertas · plaiground</title>
+<link rel="alternate" hreflang="es" href="https://plaigroundmarketing.com/career-radar/"><link rel="alternate" hreflang="en" href="https://plaigroundmarketing.com/career-radar/?lang=en"><link rel="alternate" hreflang="x-default" href="https://plaigroundmarketing.com/career-radar/">
+<meta name="description" content="Pon las empresas que te gustan y tu CV o el PDF de tu LinkedIn. Career Radar busca sus ofertas abiertas, te dice cuáles encajan contigo y a quién escribir. Gratis en beta.">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Career Radar · Empieza por las empresas, no por las ofertas">
+<meta property="og:description" content="Tus empresas favoritas, sus ofertas abiertas, tu afinidad con cada una y a quién escribir. Un experimento de plaiground.">
+<meta property="og:url" content="https://plaigroundmarketing.com/career-radar/">
+<meta property="og:image" content="https://plaigroundmarketing.com/og.jpg?v=2">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Career Radar · Empieza por las empresas, no por las ofertas"><meta name="twitter:description" content="Tus empresas favoritas, sus ofertas abiertas, tu afinidad con cada una y a quién escribir."><meta name="twitter:image" content="https://plaigroundmarketing.com/og.jpg?v=2">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5FB;--ink:#14162E;--muted:#555A7A;--line:rgba(20,22,46,.10);--paper:#fff;--soft:#E6E8F5;--ind:#4338CA;--ind2:#8B8CF8;--coral:#FF7A59;--teal:#19B5A5;--gold:#E0A100;--good:#0F9D6B;--bad:#D9480F;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"DM Sans",system-ui,sans-serif;--sh:0 18px 50px rgba(20,22,46,.08)}
+html[data-theme="dark"]{--bg:#0B0D1F;--ink:#ECEEFF;--muted:#A3A8CC;--line:rgba(236,238,255,.12);--paper:#15183A;--soft:#22264F;--ind:#8B8CF8;--good:#4ADE9B;--bad:#FB923C;--sh:0 18px 50px rgba(0,0,0,.35)}
+html[data-lang="en"] [lang="es"],html[data-lang="es"] [lang="en"]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}:focus-visible{outline:3px solid var(--ind);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.035em;margin:0}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ind)}
+header{position:sticky;top:0;z-index:50;padding:12px max(2vw,12px) 0;pointer-events:none}
+.nav{pointer-events:auto;position:relative;max-width:1240px;height:62px;margin:0 auto;padding:0 10px 0 22px;border-radius:999px;display:flex;align-items:center;gap:14px;
+ background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.3) 55%,rgba(236,238,255,.42));backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 30px rgba(20,22,46,.10);border:1px solid rgba(255,255,255,.6)}
+html[data-theme="dark"] .nav{background:linear-gradient(160deg,rgba(60,64,130,.30),rgba(21,24,58,.16) 55%,rgba(40,44,96,.26));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.3);border-color:rgba(255,255,255,.12)}
+.brand{font:800 23px var(--display);letter-spacing:-.045em;text-decoration:none}.brand .ai{color:var(--ind)}
+.crumb{font:600 13px var(--body);color:var(--muted);padding-left:12px;border-left:1px solid var(--line)}
+.nav .sp{flex:1}
+.pill{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.35);border:1px solid var(--line)}html[data-theme="dark"] .pill{background:rgba(255,255,255,.07)}
+.pill button{border:0;background:none;color:var(--muted);font:700 12px var(--body);padding:7px 11px;border-radius:999px;cursor:pointer}
+html[data-lang="es"] .pill [data-l="es"],html[data-lang="en"] .pill [data-l="en"]{background:var(--ink);color:var(--bg)}
+.tbtn{border:1px solid var(--line);background:rgba(255,255,255,.35);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;display:grid;place-items:center}html[data-theme="dark"] .tbtn{background:rgba(255,255,255,.07)}
+@media (max-width:640px){.crumb{display:none}.nav{gap:8px;padding-right:8px}}
+/* hero */
+.hero{padding:56px 0 24px;position:relative}
+.hero h1{font-size:clamp(42px,6.4vw,84px);line-height:.98;font-weight:800;margin:16px 0 18px;max-width:880px}
+.hero h1 .g{background:linear-gradient(100deg,var(--ind),#7C5CFF 40%,var(--coral) 75%,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.descr{display:inline-block;margin-top:10px;font:600 14px var(--body);color:var(--muted);padding:6px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.hero p.lead{font-size:clamp(18px,1.6vw,21px);color:var(--muted);max-width:700px;margin:0}
+.notes{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;color:var(--muted);font-size:14px}.notes span::before{content:"✓ ";color:var(--teal);font-weight:800}
+.radar{position:absolute;right:-30px;top:10px;width:400px;height:400px;pointer-events:none}
+@media (max-width:1100px){.radar{display:none}}
+.radar .sweep{transform-origin:200px 200px;animation:sw 6s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+.radar .blip{animation:bl 6s ease-in-out infinite}@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+/* buttons, cards, forms */
+.btn{border:0;border-radius:999px;padding:15px 24px;font:700 16px var(--body);cursor:pointer;color:#fff;background:linear-gradient(100deg,#4338CA,#7C5CFF 50%,#FF7A59);box-shadow:0 12px 30px rgba(124,92,255,.35);transition:transform .15s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:translateY(-2px)}.btn[disabled]{opacity:.55;cursor:wait;transform:none}
+.btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:none}.btn.sm{padding:9px 14px;font-size:13.5px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:clamp(20px,2.6vw,30px);box-shadow:var(--sh)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}@media (max-width:980px){.steps{grid-template-columns:1fr}}
+.step .n{font:800 13px var(--body);color:var(--ind);letter-spacing:.14em}.step h3{font-size:24px;margin:8px 0 4px}.step .sub{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+label.f{display:block;font:700 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+input.t,textarea.t{width:100%;font:500 15.5px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px}
+textarea.t{resize:vertical;min-height:110px;line-height:1.5}
+input.t:focus,textarea.t:focus{outline:none;border-color:var(--ind)}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;padding:22px 16px;border:2px dashed color-mix(in srgb,var(--ind) 40%,var(--line));border-radius:20px;background:color-mix(in srgb,var(--ind) 5%,var(--paper));cursor:pointer;transition:background .15s}
+.drop:hover,.drop.over{background:color-mix(in srgb,var(--ind) 11%,var(--paper))}.drop b{font:800 17px var(--display)}.drop small{color:var(--muted)}
+.drop input{display:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:12px 0 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.small{font-size:13.5px;color:var(--muted)}.err{color:var(--bad);font-weight:600;min-height:20px;margin-top:10px;font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--soft);font-weight:600;font-size:13.5px}
+.chip button{border:0;background:rgba(20,22,46,.08);color:var(--ink);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1}html[data-theme="dark"] .chip button{background:rgba(255,255,255,.1)}
+.pf{margin-top:14px;padding:16px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}.pf h4{font-size:19px}.pf .hl{margin:8px 0 0;padding-left:18px;font-size:14px}.pf .hl li{margin-bottom:4px}
+.pf .k{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+.opt{display:flex;flex-wrap:wrap;gap:8px}.opt label{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14.5px;cursor:pointer}
+.opt input{accent-color:var(--ind);width:17px;height:17px}
+.linkbtn{border:0;background:none;color:var(--ind);font:700 13.5px var(--body);cursor:pointer;padding:0;text-decoration:underline}
+.go{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+/* run */
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:16px 0 14px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4338CA,#7C5CFF,#FF7A59,#19B5A5);transition:width .5s}
+.tasks{display:grid;gap:8px}.task{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:14px;background:var(--bg);font-size:15px}
+.task .st{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px}
+.task.on .st{border-color:var(--ind);border-top-color:transparent;animation:sp .8s linear infinite}.task.ok .st{background:var(--teal);border-color:var(--teal);color:#fff}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* results */
+#run,#results{scroll-margin-top:96px}
+.rhead{display:flex;gap:18px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin:44px 0 18px}.rhead h2{font-size:clamp(32px,4.4vw,54px);line-height:1}.rhead .meta{color:var(--muted);margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase}
+.tag.demo{background:color-mix(in srgb,var(--gold) 18%,transparent);color:color-mix(in srgb,var(--gold) 70%,var(--ink))}.tag.live{background:color-mix(in srgb,var(--teal) 16%,transparent);color:color-mix(in srgb,var(--teal) 70%,var(--ink))}
+.kpis{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:14px}@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--sh)}
+.kpi .l{font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.kpi .v{font:800 40px/1 var(--display);letter-spacing:-.04em;margin-top:12px}.kpi .d{color:var(--muted);font-size:13.5px;margin-top:8px}
+.kpi.top{background:linear-gradient(135deg,#2B2490,#5F3FD8 45%,#D9566A 80%,#E98A4F);color:#fff;border:0}.kpi.top .l,.kpi.top .d{color:rgba(255,255,255,.82)}
+.tips{margin-top:18px;display:grid;gap:8px;padding:0;list-style:none}.tips li{display:flex;gap:10px;padding:12px 16px;border-radius:16px;background:var(--paper);border:1px solid var(--line);font-size:15px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 12px;align-items:center}.filt button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 13.5px var(--body);cursor:pointer}.filt button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jobs{display:grid;gap:14px}
+.job{display:grid;grid-template-columns:92px 1fr;gap:18px;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--sh)}
+@media (max-width:640px){.job{grid-template-columns:1fr}}
+.aff{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--a)*1%),var(--soft) 0);position:relative}
+.aff::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--paper)}.aff b{position:relative;z-index:1;font:800 26px/1 var(--display);text-align:center}.aff b small{display:block;font:700 9.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.job h3{font-size:22px;line-height:1.2}.job .co{color:var(--muted);font-weight:600;margin-top:4px;font-size:14.5px}.job .co b{color:var(--ink)}
+.job ul{margin:10px 0 0;padding-left:18px;font-size:14.5px}.job ul li{margin-bottom:3px}
+.gap{margin-top:8px;font-size:14px;color:var(--muted)}.gap b{color:var(--bad)}
+.pitch{margin-top:12px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ind) 7%,var(--paper));font-size:14.5px;font-style:italic}
+.pitch button{flex:none;font-style:normal}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.li{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px var(--body);text-decoration:none}.li:hover{border-color:var(--ind)}
+.li svg{flex:none}
+.cos{display:grid;gap:10px;margin-top:12px}
+.corow{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start;padding:16px 18px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:760px){.corow{grid-template-columns:1fr}}
+.corow h4{font-size:18px}.corow .s{font-size:13px;color:var(--muted);margin-top:3px}.corow .s.ok{color:var(--good);font-weight:600}
+.empty{padding:22px;border-radius:20px;border:1px dashed var(--line);color:var(--muted);text-align:center}
+.disc{margin-top:40px;padding:18px 20px;border-radius:18px;border:1px dashed var(--line);color:var(--muted);font-size:13.5px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:46px}@media (max-width:860px){.how{grid-template-columns:1fr}}
+.how .card h3{font-size:21px;margin:10px 0 6px}.how .card p{margin:0;color:var(--muted)}.how .n{font:800 13px var(--body);color:var(--ind);letter-spacing:.14em}
+footer{margin-top:60px;padding:30px 0 50px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}footer a{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font:600 14px var(--body);transition:.2s;z-index:90;pointer-events:none}.toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{header,.steps,.hero,.how,footer,.filt,.acts .linkbtn{display:none!important}}
+</style>
+</head>
+<body>
+<header><nav class="nav">
+  <a class="brand" href="/" aria-label="plaiground">pl<span class="ai">ai</span>ground</a><span class="crumb">Career Radar · <span lang="es">empresas y ofertas</span><span lang="en">companies and roles</span></span>
+  <span class="sp"></span>
+  <div class="pill" role="group" aria-label="Idioma / Language"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
+  <button class="tbtn" id="themeBtn" type="button" aria-label="Modo claro / oscuro · Light / dark mode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</nav></header>
+
+<main class="wrap">
+  <section class="hero">
+    <svg class="radar" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#8B8CF8"/><stop offset=".6" stop-color="#FF7A59"/><stop offset="1" stop-color="#19B5A5"/></linearGradient>
+      <radialGradient id="sg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(200 200) scale(180)"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".0"/><stop offset="1" stop-color="#7C5CFF" stop-opacity=".35"/></radialGradient></defs>
+      <g fill="none" stroke="url(#rg)" stroke-width="1.5" opacity=".5"><circle cx="200" cy="200" r="60"/><circle cx="200" cy="200" r="120" stroke-dasharray="4 8"/><circle cx="200" cy="200" r="180"/><path d="M200 20v360M20 200h360" stroke-dasharray="2 8"/></g>
+      <path class="sweep" d="M200 200 L200 20 A180 180 0 0 1 356 110 Z" fill="url(#sg)"/>
+      <g font-family="DM Sans,system-ui" font-weight="700" font-size="12">
+        <g class="blip"><circle cx="290" cy="120" r="7" fill="#FF7A59"/><rect x="302" y="106" width="62" height="26" rx="13" fill="#14162E"/><text x="333" y="123" text-anchor="middle" fill="#fff">92%</text></g>
+        <g class="blip" style="animation-delay:-2s"><circle cx="110" cy="270" r="7" fill="#19B5A5"/><rect x="40" y="282" width="78" height="26" rx="13" fill="#4338CA"/><text x="79" y="299" text-anchor="middle" fill="#fff">Head of</text></g>
+        <g class="blip" style="animation-delay:-4s"><circle cx="250" cy="300" r="6" fill="#8B8CF8"/></g>
+        <circle cx="200" cy="200" r="30" fill="url(#rg)"/><text x="200" y="205" text-anchor="middle" fill="#fff" font-size="13">TÚ</text>
+      </g></svg>
+    <div class="eyebrow">Career Radar · beta</div>
+    <div class="descr"><span lang="es">Tus empresas, sus ofertas y tu afinidad</span><span lang="en">Your companies, their roles and your fit</span></div>
+    <h1><span lang="es">Empieza por las empresas,<br><span class="g">no por las ofertas.</span></span><span lang="en">Start with the companies,<br><span class="g">not the job ads.</span></span></h1>
+    <p class="lead"><span lang="es">Dinos qué empresas te gustan y quién eres. Career Radar revisa sus páginas de empleo, te enseña los puestos que encajan contigo, te explica por qué y te dice a quién escribir para que te tengan en cuenta.</span><span lang="en">Tell us which companies you like and who you are. Career Radar checks their careers pages, shows the roles that fit you, explains why, and tells you who to write to so they consider you.</span></p>
+    <div class="notes"><span lang="es">Gratis en beta</span><span lang="en">Free during beta</span><span lang="es">Sin registro</span><span lang="en">No sign-up</span><span lang="es">No guardamos tu CV</span><span lang="en">We don’t store your CV</span></div>
+  </section>
+
+  <section class="steps" id="setup">
+    <div class="card step">
+      <div class="n">01</div><h3><span lang="es">Tu perfil</span><span lang="en">Your profile</span></h3>
+      <p class="sub"><span lang="es">Sube tu CV o el PDF de tu LinkedIn (en tu perfil: <b>Más → Guardar en PDF</b>).</span><span lang="en">Upload your CV or your LinkedIn PDF (on your profile: <b>More → Save to PDF</b>).</span></p>
+      <label class="drop" id="drop"><input type="file" id="file" accept="application/pdf,.pdf"><b><span lang="es">Arrastra tu PDF aquí</span><span lang="en">Drop your PDF here</span></b><small><span lang="es">o pulsa para elegirlo · máx. 4 MB · <a href="#aviso">qué hacemos con él</a></span><span lang="en">or click to choose · max 4 MB · <a href="#aviso">what we do with it</a></span></small></label>
+      <div class="or"><span lang="es">o pega el texto</span><span lang="en">or paste the text</span></div>
+      <textarea class="t" id="cvText" rows="4" placeholder="…"></textarea>
+      <div class="go" style="margin-top:10px"><button class="btn sm ghost" id="pfBtn" type="button"><span lang="es">Leer mi perfil</span><span lang="en">Read my profile</span></button><span class="small" id="pfState"></span></div>
+      <div class="err" id="pfErr" role="alert"></div>
+      <div id="pfOut"></div>
+    </div>
+    <div class="card step">
+      <div class="n">02</div><h3><span lang="es">Lo que buscas</span><span lang="en">What you’re after</span></h3>
+      <p class="sub"><span lang="es">Puestos, temas que te mueven y dónde quieres trabajar.</span><span lang="en">Roles, topics you care about and where you want to work.</span></p>
+      <label class="f" for="roles"><span lang="es">Puestos (separados por comas)</span><span lang="en">Roles (comma-separated)</span></label>
+      <input class="t" id="roles" placeholder="Marketing Manager, Marketing Lead, Head of Marketing">
+      <label class="f" for="kw"><span lang="es">Intereses y palabras clave</span><span lang="en">Interests and keywords</span></label>
+      <input class="t" id="kw" placeholder="IA, GEO, marca, growth, datos">
+      <label class="f"><span lang="es">Dónde</span><span lang="en">Where</span></label>
+      <div class="opt" id="locs">
+        <label><input type="checkbox" value="Madrid" checked> Madrid</label>
+        <label><input type="checkbox" value="Barcelona"> Barcelona</label>
+        <label><input type="checkbox" value="Remoto España · Spain" checked><span lang="es">Remoto en España</span><span lang="en">Remote in Spain</span></label>
+        <label><input type="checkbox" value="Remoto Europa · Remote Europe" checked><span lang="es">Remoto Europa / internacional</span><span lang="en">Remote Europe / global</span></label>
+      </div>
+    </div>
+    <div class="card step">
+      <div class="n">03</div><h3><span lang="es">Tus empresas</span><span lang="en">Your companies</span></h3>
+      <p class="sub"><span lang="es">Una por línea, hasta 12. Si sabes la URL de su página de empleo, añádela tras una barra.</span><span lang="en">One per line, up to 12. If you know their careers page URL, add it after a bar.</span></p>
+      <textarea class="t" id="cos" rows="9" placeholder="Tacmind&#10;Peec AI&#10;AppFollow | https://jobs.lever.co/appfollow"></textarea>
+      <p class="small" style="margin:8px 0 0"><button class="linkbtn" id="exBtn" type="button"><span lang="es">Cargar un ejemplo: startups de IA y marketing</span><span lang="en">Load an example: AI and marketing startups</span></button></p>
+    </div>
+  </section>
+  <div class="go">
+    <p class="small" style="margin:0;max-width:640px"><span lang="es">Leemos las páginas de empleo públicas (Greenhouse, Lever, Ashby y Workable). Para LinkedIn, InfoJobs y el resto te damos la búsqueda ya hecha.</span><span lang="en">We read public careers pages (Greenhouse, Lever, Ashby and Workable). For LinkedIn, InfoJobs and others you get the search ready to open.</span></p>
+    <button class="btn" id="scanBtn" type="button"><span lang="es">Escanear mis empresas</span><span lang="en">Scan my companies</span> →</button>
+  </div>
+  <div class="err" id="scanErr" role="alert"></div>
+
+  <div id="run"></div>
+  <div id="results"></div>
+
+  <section class="how" id="how">
+    <div class="card"><div class="n">01</div><h3><span lang="es">Te entendemos</span><span lang="en">We understand you</span></h3><p><span lang="es">La IA lee tu CV o tu LinkedIn y saca tus puestos, competencias, sectores y logros. Tu CV no se guarda.</span><span lang="en">AI reads your CV or LinkedIn and extracts your roles, skills, sectors and achievements. Your CV isn’t stored.</span></p></div>
+    <div class="card"><div class="n">02</div><h3><span lang="es">Barremos tus empresas</span><span lang="en">We sweep your companies</span></h3><p><span lang="es">Buscamos su página de empleo, leemos las ofertas abiertas y nos quedamos con las de tu área y tu zona.</span><span lang="en">We find their careers page, read the open roles and keep the ones in your field and location.</span></p></div>
+    <div class="card"><div class="n">03</div><h3><span lang="es">Te decimos a quién escribir</span><span lang="en">We tell you who to write to</span></h3><p><span lang="es">Afinidad explicada, lo que te falta, una frase para abrir el mensaje y la búsqueda en LinkedIn de las personas clave.</span><span lang="en">Fit explained, what you’re missing, an opening line, and the LinkedIn search for the key people.</span></p></div>
+  </section>
+
+  <p class="disc" id="aviso"><span lang="es"><b>Aviso:</b> la afinidad la calcula un modelo de IA (Gemini, de Google) y es orientativa. Solo vemos las ofertas que las empresas publican en páginas de empleo abiertas; puede haber más en otros sitios. El CV se envía a la IA solo para leerlo y no lo guardamos; tu perfil y tu lista se quedan en tu navegador. Usamos la capa gratuita de Gemini, en la que Google puede usar lo que se le envía para mejorar sus productos: si no quieres compartir tus datos de contacto, pega el texto (quitamos emails y teléfonos) en lugar del PDF. Los enlaces a LinkedIn son búsquedas: no leemos ni guardamos perfiles de nadie. Más en <a href="/legal/ia/">uso de IA</a> y <a href="/legal/privacidad/">privacidad</a>.</span><span lang="en"><b>Note:</b> fit is estimated by an AI model (Google’s Gemini) and is indicative. We only see roles companies publish on open careers pages; there may be more elsewhere. Your CV is sent to the AI only to read it and we don’t store it; your profile and list stay in your browser. We use Gemini’s free tier, where Google may use what it receives to improve its products: if you don’t want to share your contact details, paste the text (we strip emails and phone numbers) instead of the PDF. LinkedIn links are searches: we don’t read or store anyone’s profile. More in <a href="/legal/ia/">AI use</a> and <a href="/legal/privacidad/">privacy</a>.</span></p>
+</main>
+<footer><div class="wrap">© plaiground · <a href="/">plaigroundmarketing.com</a> · <a href="/ai-barometer/">AI Brand Barometer</a> · <a href="/data/">Data plaiground</a> · <a href="/legal/aviso-legal/"><span lang="es">Aviso legal</span><span lang="en">Legal notice</span></a></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="/js/consent.js" defer></script>
+<script src="/career-radar/app.js" defer></script>
+<script src="/js/m.js" defer></script>
+</body>
+</html>

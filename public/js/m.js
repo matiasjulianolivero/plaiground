@@ -34,7 +34,7 @@
   var page = p === '/' || p === '/index.html' ? 'home'
     : p.indexOf('/ai-barometer') === 0 ? (/[?&]caso=/.test(q) ? 'caso' : 'aibb')
     : p.indexOf('/data') === 0 ? 'data' : p.indexOf('/cv') === 0 ? 'cv'
-    : p.indexOf('/lego') === 0 ? 'lego'
+    : p.indexOf('/lego') === 0 ? 'lego' : p.indexOf('/career-radar') === 0 ? 'radar'
     : p.indexOf('/barometer') === 0 ? 'barometer' : p.indexOf('/newsletter') === 0 ? 'newsletter'
     : p.indexOf('/legal') === 0 ? 'legal' : 'otra';
   // Ruta legible para la ficha (sin tokens ni datos de la URL; solo el caso de estudio si lo hay)

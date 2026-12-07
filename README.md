@@ -26,3 +26,14 @@ Cada push a `main` se despliega automáticamente.
 - **Base de datos**: D1 `plaiground-data` (binding `DB`), creada automáticamente en el primer despliegue. Las tablas se crean solas.
 - **Secreto necesario**: `RESEND_API_KEY` en Cloudflare → Workers → plaiground → Settings → Variables and Secrets.
 - Sin el secreto o sin la base de datos, `/data/app/` funciona en **modo demo** (todo en el navegador).
+
+## Career Radar (servidor)
+
+`src/radar.js` atiende `/api/radar/*`; la página está en `public/career-radar/`.
+
+- **Perfil**: `POST /api/radar/profile` lee el CV o el PDF de LinkedIn con Gemini y devuelve un perfil estructurado. El CV no se guarda; el perfil, las preferencias y la lista de empresas viven en el navegador (`localStorage`, clave `plg-radar`).
+- **Escaneo**: `POST /api/radar/scan` busca la página de empleo de cada empresa (hasta 12) en las APIs públicas de Greenhouse, Lever, Ashby y Workable, filtra por área y ubicación y puntúa la afinidad con Gemini. LinkedIn, InfoJobs y Google se devuelven como enlaces de búsqueda (no se leen).
+- **Caché**: tabla D1 `radar_boards` (qué ATS usa cada empresa; las no encontradas se vuelven a probar a los 7 días).
+- **Límites**: 10 perfiles y 8 escaneos por IP y día (`radar_usage`, IP cifrada) y el tope global diario de llamadas a la IA que comparte con el AI Brand Barometer (`aibb_usage`, `AIBB_DAILY_CALLS`). `RADAR_PROBE_BUDGET` (por defecto 40) limita las peticiones para descubrir páginas de empleo en cada escaneo.
+- **Sin `GEMINI_API_KEY`**: modo demo (perfil y afinidad por reglas; el PDF necesita la IA, el texto pegado no).
+
