@@ -5,6 +5,7 @@
  *
  *   POST /api/radar/profile  { pdf?: base64, text?: string, lang }        → perfil estructurado (no se guarda el CV)
  *   POST /api/radar/scan     { profile, prefs, companies: [{name,url}], lang } → empresas, ofertas, afinidad y enlaces
+ *   POST /api/radar/similar  { profile, prefs, seeds, exclude, lang } → hasta 10 empresas parecidas con ofertas abiertas para ti
  *
  * Fuentes: solo las APIs públicas de empleo de Greenhouse, Lever, Ashby y Workable (las mismas que alimentan
  * la página de empleo de cada empresa). LinkedIn, InfoJobs e Indeed no se leen: se devuelven enlaces de búsqueda.
@@ -15,6 +16,7 @@ const MAX_COMPANIES = 12;
 const PROBE_BUDGET = 40;          // peticiones máximas para descubrir páginas de empleo por escaneo (RADAR_PROBE_BUDGET)
 const MAX_SCORED = 30;            // ofertas que se puntúan con IA por escaneo
 const SCANS_PER_IP_DAY = 8, PROFILES_PER_IP_DAY = 10;
+const SIMILAR_WANT = 10, SIMILAR_CANDIDATES = 24, SIMILAR_BUDGET = 38, SIMILAR_PER_IP_DAY = 6; // empresas parecidas: cuántas, candidatas de la IA y peticiones para comprobarlas (RADAR_SIMILAR_BUDGET)
 const DAILY_CALLS_DEFAULT = 300;  // tope global compartido con el AI Brand Barometer (tabla aibb_usage)
 const MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 
@@ -234,6 +236,48 @@ Reglas: usa solo lo que dice el documento, no inventes. years = años totales de
     return { affinity, why: hits.length ? ['Coincide con: ' + hits.slice(0, 4).join(', ')] : ['Puesto del área que buscas'], gap: '', pitch: '', contacts: ['Head of Marketing', 'Talent Acquisition'] };
   }
 
+  // Empresa + su página de empleo → ofertas de tu área y tu zona
+  function entry(name, b, prefs, terms) {
+    const all = b.jobs || [];
+    const roleJobs = all.filter(j => { const t = norm(j.title + ' ' + (j.dept || '')); return terms.some(w => t.includes(w)); });
+    const matches = roleJobs.filter(j => locOk(j, prefs)).slice(0, 8).map(j => ({ title: clip(j.title, 140), location: clip(j.location, 120), dept: clip(j.dept, 60), remote: !!j.remote, url: clip(j.url, 400), desc: clip(strip(j.desc), 700), date: j.date || null }));
+    return { name, ats: b.ats || '', board: b.url || '', miss: b.miss || '', total: all.length, roleTotal: roleJobs.length, matches, links: companyLinks(name, prefs) };
+  }
+
+  // Afinidad de cada oferta con el perfil (IA o reglas) y búsquedas de contactos
+  async function score(env, ip, kind, lang, p, prefs, terms, out) {
+    const flat = [];
+    out.forEach((c, ci) => c.matches.forEach((m, mi) => { if (flat.length < MAX_SCORED) flat.push({ id: `${ci}.${mi}`, company: c.name, ...m }); }));
+    let mode = 'demo', tips = [];
+    if (flat.length && env.GEMINI_API_KEY) {
+      const prompt = `Eres un headhunter sénior que ayuda a esta persona a decidir a qué ofertas postularse. Escribe en ${lang === 'en' ? 'inglés' : 'español'}, en tono directo.
+PERFIL: ${JSON.stringify(p)}
+LO QUE BUSCA: ${JSON.stringify(prefs)}
+OFERTAS: ${JSON.stringify(flat.map(f => ({ id: f.id, company: f.company, title: f.title, location: f.location, dept: f.dept, desc: f.desc.slice(0, 450) })))}
+Devuelve SOLO un JSON: {"items":[{"id":"","affinity":0,"why":["máx. 2 motivos concretos, citando el perfil"],"gap":"lo que le falta o el riesgo principal, en una frase","pitch":"una frase para abrir el mensaje a la empresa, en primera persona, sin clichés","contacts":["2 cargos concretos a quien escribir en esa empresa para este puesto"]}],"tips":["máx. 3 consejos para la búsqueda en conjunto"]}
+affinity de 0 a 100: 85+ encaje excelente, 70-84 bueno, 50-69 posible con esfuerzo, <50 flojo. Sé exigente con la seniority y el idioma. No inventes datos del perfil.`;
+      const r = await gemini(env, [{ text: prompt }]);
+      await logUse(env, ip, kind, !r.error);
+      if (!r.error && r.data && Array.isArray(r.data.items)) {
+        mode = 'live';
+        const by = {}; r.data.items.forEach(x => { if (x && x.id) by[String(x.id)] = x; });
+        out.forEach((c, ci) => c.matches.forEach((m, mi) => {
+          const x = by[`${ci}.${mi}`];
+          const s = x ? { affinity: Math.max(0, Math.min(100, parseInt(x.affinity, 10) || 0)), why: arr(x.why, 2, 220), gap: clip(x.gap, 220), pitch: clip(x.pitch, 300), contacts: arr(x.contacts, 2, 60) } : heuristic(m, p, terms);
+          Object.assign(m, s);
+        }));
+        tips = arr(r.data.tips, 3, 240);
+      }
+    } else if (flat.length) await logUse(env, ip, kind, 1);
+    out.forEach(c => c.matches.forEach(m => {
+      if (m.affinity == null) Object.assign(m, heuristic(m, p, terms));
+      m.people = (m.contacts && m.contacts.length ? m.contacts : ['Head of Marketing', 'Talent Acquisition']).map(r => ({ label: r, url: li(`${r} ${c.name}`) }));
+      delete m.desc;
+    }));
+    out.forEach(c => c.matches.sort((a, b) => b.affinity - a.affinity));
+    return { mode, tips };
+  }
+
   async function scan(req, env, ip) {
     const body = await req.json().catch(() => ({}));
     const lang = body.lang === 'en' ? 'en' : 'es';
@@ -256,46 +300,85 @@ Reglas: usa solo lo que dice el documento, no inventes. years = años totales de
       if (b.miss === 'none' && b.done === false) { const r2 = await resolve(env, companies[i], budget, 1).catch(() => b); if (r2.miss !== 'budget') found[i] = r2; }
     }
     {
-      found.forEach((b, i) => {
-        const c = companies[i];
-        const all = b.jobs || [];
-        const roleJobs = all.filter(j => { const t = norm(j.title + ' ' + (j.dept || '')); return terms.some(w => t.includes(w)); });
-        const matches = roleJobs.filter(j => locOk(j, prefs)).slice(0, 8).map(j => ({ title: clip(j.title, 140), location: clip(j.location, 120), dept: clip(j.dept, 60), remote: !!j.remote, url: clip(j.url, 400), desc: clip(strip(j.desc), 700), date: j.date || null }));
-        out.push({ name: c.name, ats: b.ats || '', board: b.url || '', miss: b.miss || '', total: all.length, roleTotal: roleJobs.length, matches, links: companyLinks(c.name, prefs) });
-      });
+      found.forEach((b, i) => out.push(entry(companies[i].name, b, prefs, terms)));
     }
 
-    // Afinidad
-    const flat = [];
-    out.forEach((c, ci) => c.matches.forEach((m, mi) => { if (flat.length < MAX_SCORED) flat.push({ id: `${ci}.${mi}`, company: c.name, ...m }); }));
-    let mode = 'demo', tips = [];
-    if (flat.length && env.GEMINI_API_KEY) {
-      const prompt = `Eres un headhunter sénior que ayuda a esta persona a decidir a qué ofertas postularse. Escribe en ${lang === 'en' ? 'inglés' : 'español'}, en tono directo.
-PERFIL: ${JSON.stringify(p)}
-LO QUE BUSCA: ${JSON.stringify(prefs)}
-OFERTAS: ${JSON.stringify(flat.map(f => ({ id: f.id, company: f.company, title: f.title, location: f.location, dept: f.dept, desc: f.desc.slice(0, 450) })))}
-Devuelve SOLO un JSON: {"items":[{"id":"","affinity":0,"why":["máx. 2 motivos concretos, citando el perfil"],"gap":"lo que le falta o el riesgo principal, en una frase","pitch":"una frase para abrir el mensaje a la empresa, en primera persona, sin clichés","contacts":["2 cargos concretos a quien escribir en esa empresa para este puesto"]}],"tips":["máx. 3 consejos para la búsqueda en conjunto"]}
-affinity de 0 a 100: 85+ encaje excelente, 70-84 bueno, 50-69 posible con esfuerzo, <50 flojo. Sé exigente con la seniority y el idioma. No inventes datos del perfil.`;
-      const r = await gemini(env, [{ text: prompt }]);
-      await logUse(env, ip, 'scan', !r.error);
-      if (!r.error && r.data && Array.isArray(r.data.items)) {
-        mode = 'live';
-        const by = {}; r.data.items.forEach(x => { if (x && x.id) by[String(x.id)] = x; });
-        out.forEach((c, ci) => c.matches.forEach((m, mi) => {
-          const x = by[`${ci}.${mi}`];
-          const s = x ? { affinity: Math.max(0, Math.min(100, parseInt(x.affinity, 10) || 0)), why: arr(x.why, 2, 220), gap: clip(x.gap, 220), pitch: clip(x.pitch, 300), contacts: arr(x.contacts, 2, 60) } : heuristic(m, p, terms);
-          Object.assign(m, s);
-        }));
-        tips = arr(r.data.tips, 3, 240);
-      }
-    } else if (flat.length) await logUse(env, ip, 'scan', 1);
-    out.forEach(c => c.matches.forEach(m => {
-      if (m.affinity == null) Object.assign(m, heuristic(m, p, terms));
-      m.people = (m.contacts && m.contacts.length ? m.contacts : ['Head of Marketing', 'Talent Acquisition']).map(r => ({ label: r, url: li(`${r} ${c.name}`) }));
-      delete m.desc;
-    }));
+    const { mode, tips } = await score(env, ip, 'scan', lang, p, prefs, terms, out);
     out.forEach(c => c.matches.sort((a, b) => b.affinity - a.affinity));
     return json({ mode, companies: out, tips, scannedAt: Date.now() });
+  }
+
+
+  /* ---------- 4. Empresas parecidas que SÍ tienen ofertas para ti ---------- */
+  // La IA propone candidatas (con su ATS y su identificador si los conoce) y solo se devuelven las que,
+  // comprobado en su página de empleo, tienen hoy puestos de tu área y tu zona.
+  async function probe(env, cand, budget) {
+    const key = norm(cand.name);
+    const cached = await env.DB.prepare('SELECT ats, slug, checked_at FROM radar_boards WHERE name = ?').bind(key).first().catch(() => null);
+    if (cached && !cached.ats && Date.now() - cached.checked_at < 7 * 864e5) return null;
+    const tries = [];
+    if (cached && cached.ats) tries.push([cached.ats, cached.slug]);
+    const slug = String(cand.slug || '').toLowerCase().replace(/[^a-z0-9.-]/g, '');
+    if (ATS[cand.ats] && slug) tries.push([cand.ats, slug]);
+    const s0 = slug || slugsFor(cand.name)[0];
+    if (s0) ['ashby', 'greenhouse', 'lever', 'workable'].forEach(a => tries.push([a, s0]));
+    const seen = new Set();
+    for (const [ats, sl] of tries) {
+      const k = ats + ':' + sl; if (seen.has(k)) continue; seen.add(k);
+      if (budget.n <= 0) return null;
+      budget.n -= 1;
+      const b = await ATS[ats](sl).catch(() => null);
+      if (b && b.jobs) {
+        await env.DB.prepare('INSERT INTO radar_boards (name, ats, slug, checked_at) VALUES (?,?,?,?) ON CONFLICT(name) DO UPDATE SET ats = excluded.ats, slug = excluded.slug, checked_at = excluded.checked_at').bind(key, ats, sl, Date.now()).run().catch(() => { });
+        return Object.assign({ ats, slug: sl }, b);
+      }
+    }
+    return null;
+  }
+  async function similar(req, env, ip) {
+    const body = await req.json().catch(() => ({}));
+    const lang = body.lang === 'en' ? 'en' : 'es';
+    const p = cleanProfile(body.profile);
+    const prefs = { roles: arr(body.prefs && body.prefs.roles, 8), keywords: arr(body.prefs && body.prefs.keywords, 10), locations: arr(body.prefs && body.prefs.locations, 6) };
+    const seeds = arr(body.seeds, 12, 60);
+    const exclude = new Set(arr(body.exclude, 60, 60).concat(seeds).map(norm));
+    const want = Math.max(1, Math.min(SIMILAR_WANT, parseInt(body.count, 10) || SIMILAR_WANT));
+    if (!seeds.length) return json({ error: 'no_companies' }, 400);
+    if (!env.GEMINI_API_KEY) return json({ error: 'engine_off' }, 503);
+    const lim = await limited(env, ip, 'similar', SIMILAR_PER_IP_DAY); if (lim) return json({ error: lim }, 429);
+
+    const prompt = `Eres un headhunter sénior. Esta persona busca trabajo y le gustan estas empresas: ${JSON.stringify(seeds)}.
+PERFIL: ${JSON.stringify({ headline: p.headline, years: p.years, roles: p.roles, skills: p.skills.slice(0, 12), sectors: p.sectors })}
+LO QUE BUSCA: ${JSON.stringify(prefs)}
+Propón ${SIMILAR_CANDIDATES} empresas PARECIDAS (mismo tipo de producto, mercado, etapa o cultura) que probablemente estén contratando perfiles como el suyo en sus ubicaciones (o en remoto si lo acepta). No repitas estas: ${JSON.stringify([...exclude].slice(0, 40))}.
+Prioriza startups y scale-ups que publican sus ofertas en Ashby, Greenhouse, Lever o Workable. Para cada una indica el ATS y el identificador de su página de empleo solo si los conoces (p. ej. jobs.ashbyhq.com/<slug>, boards.greenhouse.io/<slug>, jobs.lever.co/<slug>, apply.workable.com/<slug>); si no, deja "".
+Devuelve SOLO un JSON: {"companies":[{"name":"","why":"en qué se parece a las que le gustan y por qué encaja con su perfil, una frase en ${lang === 'en' ? 'inglés' : 'español'}","similarTo":"cuál de sus empresas","ats":"ashby|greenhouse|lever|workable|","slug":""}]}`;
+    const r = await gemini(env, [{ text: prompt }], 4096);
+    await logUse(env, ip, 'similar', !r.error);
+    if (r.error || !r.data || !Array.isArray(r.data.companies)) return json({ error: r.error || 'bad_output' }, 502);
+    const cands = [], seen = new Set();
+    r.data.companies.forEach(c => {
+      const name = clip(c && c.name, 60), k = norm(name);
+      if (!name || exclude.has(k) || seen.has(k)) return; seen.add(k);
+      cands.push({ name, why: clip(c.why, 260), similarTo: clip(c.similarTo, 60), ats: String(c.ats || '').toLowerCase(), slug: clip(c.slug, 60) });
+    });
+
+    const budget = { n: +env.RADAR_SIMILAR_BUDGET || SIMILAR_BUDGET }, terms = roleTerms(prefs);
+    const out = [], tried = []; let checked = 0, withBoard = 0;
+    // De 4 en 4 hasta tener las que se piden con ofertas para ti, o agotar candidatas o presupuesto
+    for (let i = 0; i < cands.length && out.length < want && budget.n > 0; i += 4) {
+      const group = cands.slice(i, i + 4);
+      const boards = await Promise.all(group.map(c => probe(env, c, budget).catch(() => null)));
+      boards.forEach((b, k) => {
+        checked++; tried.push(group[k].name);
+        if (!b) return; withBoard++;
+        const e = entry(group[k].name, b, prefs, terms);
+        if (e.matches.length && out.length < want) out.push(Object.assign(e, { why: group[k].why, similarTo: group[k].similarTo }));
+      });
+    }
+    const { mode } = out.length ? await score(env, ip, 'similar_score', lang, p, prefs, terms, out) : { mode: 'live' };
+    out.sort((a, b) => (b.matches[0] ? b.matches[0].affinity : 0) - (a.matches[0] ? a.matches[0].affinity : 0));
+    return json({ mode, companies: out, tried, checked, withBoard, candidates: cands.length, scannedAt: Date.now() });
   }
 
   return async function radar(req, env, url, pathname, m) {
@@ -304,6 +387,7 @@ affinity de 0 a 100: 85+ encaje excelente, 70-84 bueno, 50-69 posible con esfuer
     const ip = (await sha256((req.headers.get('cf-connecting-ip') || 'local') + ':radar')).slice(0, 32);
     if (pathname === '/api/radar/profile' && m === 'POST') return profile(req, env, ip);
     if (pathname === '/api/radar/scan' && m === 'POST') return scan(req, env, ip);
+    if (pathname === '/api/radar/similar' && m === 'POST') return similar(req, env, ip);
     return json({ error: 'not_found' }, 404);
   };
 }
