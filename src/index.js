@@ -1,4 +1,5 @@
 import { createAibb } from './aibb.js';
+import { createRadar } from './radar.js';
 import { track, metricsAdmin, METRICS_SCHEMA } from './metrics.js';
 import { crmTrack, linkVisitor, logEmail, crmApi, CRM_SCHEMA } from './crm.js';
 /**
@@ -26,6 +27,8 @@ import { crmTrack, linkVisitor, logEmail, crmApi, CRM_SCHEMA } from './crm.js';
  *   GET    /api/sheets?url=                                → descarga una Google Sheet pública como .xlsx
  *   POST   /api/ai/context   { profile, lang }            → la IA propone el contexto (empresa, datos, público, objetivo)
  *   POST   /api/ai/analyze   { context, profile, facts }  → la IA propone KPIs, gráficos y el análisis escrito
+ *   POST   /api/radar/profile { pdf | text, lang }        → Career Radar: perfil estructurado desde el CV o el PDF de LinkedIn (src/radar.js)
+ *   POST   /api/radar/scan    { profile, prefs, companies } → Career Radar: ofertas abiertas, afinidad y contactos (src/radar.js)
  *
  * Configuración necesaria en Cloudflare:
  *   - Base de datos D1 con binding DB (se crea sola en el primer despliegue).
@@ -470,6 +473,7 @@ async function nlPoll(env, i) {
 }
 
 let aibb = null;
+let radar = null;
 /* ---------- handlers ---------- */
 // Crea un enlace de acceso de un solo uso y lo envía (usado también por el AI Brand Barometer)
 async function issueLoginLink(env, base, email, lang, ip, aibb) {
@@ -762,6 +766,7 @@ async function api(req, env, url, ctx) {
     const r = await env.DB.prepare('DELETE FROM metrics_daily WHERE day < ?').bind(today).run();
     return json({ ok: true, from: today, deleted: (r.meta && r.meta.changes) || 0 });
   }
+  if (pathname.startsWith('/api/radar/')) { radar = radar || createRadar({ json, sha256 }); return radar(req, env, url, pathname, m); }
   if (pathname.startsWith('/api/aibb/')) { aibb = aibb || createAibb({ json, currentUser, randomToken, sha256, notifyOwner, issueLoginLink, validEmail, linkVisitor }); return aibb(req, env, url, pathname, m); }
 
   if (pathname === '/api/auth/request' && m === 'POST') return requestLogin(req, env, url);
@@ -854,6 +859,7 @@ const SITE = 'https://plaigroundmarketing.com';
 const SHARE_META = {
   '/': { en: { title: 'plaiground · What does AI say about your brand?', desc: 'AI marketing lab: see what AI says about your brand, turn your data into decisions and explore interactive brand studies. Free tools by plaiground.', img: '/og-en.jpg?v=2' } },
   '/ai-barometer/': { en: { title: 'AI Brand Barometer · Your brand’s visibility in AI', desc: 'What does an AI answer when someone asks about your category? Measure your visibility in LLMs against your competitors. Free.', img: '/og-en.jpg?v=2' } },
+  '/career-radar/': { en: { title: 'Career Radar · Find the companies you want, before the job board does', desc: 'List the companies you like, add your CV or LinkedIn PDF, and get their open roles ranked by fit, with who to contact. Free beta by plaiground.', img: '/og-en.jpg?v=2' } },
   '/data/': { en: { title: 'Data plaiground · Your data, turned into an AI dashboard', desc: 'Upload your Excel, CSV or Google Sheets and get an interactive dashboard built for your business and your audience.', img: '/og-data.jpg' } }
 };
 async function shareMeta(req, env, url) {

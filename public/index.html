@@ -73,6 +73,9 @@ header.scrolled{border-color:var(--line)}
 .theme{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .3s}
 .theme:hover{transform:rotate(18deg)}.theme svg{width:17px;height:17px}
 .theme .sun{display:none}html[data-theme="dark"] .theme .sun{display:block}html[data-theme="dark"] .theme .moon{display:none}
+.nav ul a{white-space:nowrap}
+@media (max-width:1180px) and (min-width:861px){.nav ul li:nth-child(n+4):not(:last-child){display:none}}
+@media (max-width:960px) and (min-width:861px){.nav ul li:nth-child(2){display:none}}
 @media (max-width:860px){.nav ul li:not(:last-child){display:none}}
 @media (max-width:420px){.nav{gap:8px}.brand{font-size:22px}.nav ul a{padding:8px 12px}}
 
@@ -457,6 +460,7 @@ html[data-theme="dark"] header .nav::after{opacity:.18}
     <ul>
       <li><a href="/ai-barometer/">AI Barometer <span class="navnew">beta</span></a></li>
       <li><a href="/data/">Data <span class="navnew">beta</span></a></li>
+      <li><a href="/career-radar/">Career Radar <span class="navnew">beta</span></a></li>
       <li><a href="#lab"><span lang="es">Proyectos</span><span lang="en">Projects</span></a></li>
       <li><a href="#servicios"><span lang="es">Servicios</span><span lang="en">Services</span></a></li>
       <li><a href="#sobre-mi"><span lang="es">Sobre mí</span><span lang="en">About</span></a></li>
@@ -763,7 +767,7 @@ html[data-theme="dark"] header .nav::after{opacity:.18}
   <div class="wrap">
     <div class="fgrid">
       <div><a class="brand" href="#">pl<span class="ai">ai</span>ground</a><p style="max-width:320px;margin:10px 0 0"><span lang="es">Laboratorio de marketing con IA: herramientas, estudios y estrategia que se miden.</span><span lang="en">AI marketing lab: tools, studies and strategy you can measure.</span></p></div>
-      <div><h5><span lang="es">Herramientas</span><span lang="en">Tools</span></h5><a href="/ai-barometer/">AI Brand Barometer <span lang="es">(beta)</span><span lang="en">(beta)</span></a><a href="/data/">Data plaiground <span lang="es">(beta)</span><span lang="en">(beta)</span></a></div>
+      <div><h5><span lang="es">Herramientas</span><span lang="en">Tools</span></h5><a href="/ai-barometer/">AI Brand Barometer <span lang="es">(beta)</span><span lang="en">(beta)</span></a><a href="/data/">Data plaiground <span lang="es">(beta)</span><span lang="en">(beta)</span></a><a href="/career-radar/">Career Radar <span lang="es">(beta)</span><span lang="en">(beta)</span></a></div>
       <div><h5><span lang="es">Proyectos</span><span lang="en">Projects</span></h5><a href="/ai-barometer/?caso=mcdonalds-es"><span lang="es">Caso: la IA y McDonald’s</span><span lang="en">Case: AI and McDonald’s</span></a><a href="/barometer/">Franchise Brand Barometer</a><a href="/barometer/metodologia/"><span lang="es">Metodología del Barometer</span><span lang="en">Barometer methodology</span></a><a href="/cv/">Olivero Fest CV</a></div>
       <div><h5><span lang="es">Contacto</span><span lang="en">Contact</span></h5><a href="mailto:matiasjulianolivero@gmail.com">matiasjulianolivero@gmail.com</a><a href="https://www.linkedin.com/in/oliveromatias/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="/newsletter/"><span lang="es">Newsletter mensual</span><span lang="en">Monthly newsletter</span></a></div>
     </div>

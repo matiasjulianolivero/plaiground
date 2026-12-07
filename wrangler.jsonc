@@ -14,7 +14,7 @@
     "not_found_handling": "404-page",
     "binding": "ASSETS",
     // /api/ y las páginas que se comparten pasan por el código (vista previa en inglés con ?lang=en); el resto se sirve directamente
-    "run_worker_first": ["/api/*", "/", "/ai-barometer/", "/data/"]
+    "run_worker_first": ["/api/*", "/", "/ai-barometer/", "/data/", "/career-radar/"]
   },
   // Base de datos de Data plaiground (usuarios, sesiones y dashboards).
   // Sin database_id: Cloudflare la crea automáticamente en el primer despliegue.
