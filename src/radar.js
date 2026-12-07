@@ -248,7 +248,8 @@ Reglas: usa solo lo que dice el documento, no inventes. years = años totales de
   async function score(env, ip, kind, lang, p, prefs, terms, out) {
     const flat = [];
     out.forEach((c, ci) => c.matches.forEach((m, mi) => { if (flat.length < MAX_SCORED) flat.push({ id: `${ci}.${mi}`, company: c.name, ...m }); }));
-    let mode = 'demo', tips = [];
+    // ai: 'ok' (la IA ha puntuado o no había nada que puntuar), 'off' (sin clave) o el error de la llamada
+    let mode = env.GEMINI_API_KEY && !flat.length ? 'live' : 'demo', tips = [], ai = env.GEMINI_API_KEY ? 'ok' : 'off';
     if (flat.length && env.GEMINI_API_KEY) {
       const prompt = `Eres un headhunter sénior que ayuda a esta persona a decidir a qué ofertas postularse. Escribe en ${lang === 'en' ? 'inglés' : 'español'}, en tono directo.
 PERFIL: ${JSON.stringify(p)}
@@ -258,6 +259,7 @@ Devuelve SOLO un JSON: {"items":[{"id":"","affinity":0,"why":["máx. 2 motivos c
 affinity de 0 a 100: 85+ encaje excelente, 70-84 bueno, 50-69 posible con esfuerzo, <50 flojo. Sé exigente con la seniority y el idioma. No inventes datos del perfil.`;
       const r = await gemini(env, [{ text: prompt }]);
       await logUse(env, ip, kind, !r.error);
+      if (r.error || !r.data || !Array.isArray(r.data.items)) ai = r.error || 'bad_output';
       if (!r.error && r.data && Array.isArray(r.data.items)) {
         mode = 'live';
         const by = {}; r.data.items.forEach(x => { if (x && x.id) by[String(x.id)] = x; });
@@ -275,7 +277,7 @@ affinity de 0 a 100: 85+ encaje excelente, 70-84 bueno, 50-69 posible con esfuer
       delete m.desc;
     }));
     out.forEach(c => c.matches.sort((a, b) => b.affinity - a.affinity));
-    return { mode, tips };
+    return { mode, tips, ai };
   }
 
   async function scan(req, env, ip) {
@@ -303,9 +305,9 @@ affinity de 0 a 100: 85+ encaje excelente, 70-84 bueno, 50-69 posible con esfuer
       found.forEach((b, i) => out.push(entry(companies[i].name, b, prefs, terms)));
     }
 
-    const { mode, tips } = await score(env, ip, 'scan', lang, p, prefs, terms, out);
+    const { mode, tips, ai } = await score(env, ip, 'scan', lang, p, prefs, terms, out);
     out.forEach(c => c.matches.sort((a, b) => b.affinity - a.affinity));
-    return json({ mode, companies: out, tips, scannedAt: Date.now() });
+    return json({ mode, ai, companies: out, tips, scannedAt: Date.now() });
   }
 
 
@@ -355,7 +357,7 @@ Prioriza startups y scale-ups que publican sus ofertas en Ashby, Greenhouse, Lev
 Devuelve SOLO un JSON: {"companies":[{"name":"","why":"en qué se parece a las que le gustan y por qué encaja con su perfil, una frase en ${lang === 'en' ? 'inglés' : 'español'}","similarTo":"cuál de sus empresas","ats":"ashby|greenhouse|lever|workable|","slug":""}]}`;
     const r = await gemini(env, [{ text: prompt }], 4096);
     await logUse(env, ip, 'similar', !r.error);
-    if (r.error || !r.data || !Array.isArray(r.data.companies)) return json({ error: r.error || 'bad_output' }, 502);
+    if (r.error || !r.data || !Array.isArray(r.data.companies)) return json({ error: r.error === 'rate_limited' ? 'rate_limited' : 'ai_failed' }, 502);
     const cands = [], seen = new Set();
     r.data.companies.forEach(c => {
       const name = clip(c && c.name, 60), k = norm(name);

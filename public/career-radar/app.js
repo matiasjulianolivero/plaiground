@@ -100,7 +100,9 @@
       engine_off: T('La IA no está disponible ahora mismo: pega el texto de tu CV y lo leemos sin IA.', 'AI isn’t available right now: paste your CV text and we’ll read it without AI.'),
       too_big: T('El PDF es demasiado grande.', 'The PDF is too large.'),
       no_companies: T('Añade al menos una empresa.', 'Add at least one company.'),
-      empty: T('Falta tu CV.', 'Your CV is missing.')
+      empty: T('Falta tu CV.', 'Your CV is missing.'),
+      rate_limited: T('La IA está saturada en este momento. Prueba otra vez en uno o dos minutos.', 'The AI is busy right now. Try again in a minute or two.'),
+      ai_failed: T('La IA no ha respondido esta vez. Prueba otra vez en un momento.', 'The AI didn’t respond this time. Try again in a moment.')
     })[code] || T('Algo ha fallado. Inténtalo de nuevo en un momento.', 'Something went wrong. Try again in a moment.');
   }
   $('scanBtn').onclick = function () {
@@ -125,7 +127,7 @@
         S.last = x.d; S.similar = null; save(); track('radar_scan');
         run.innerHTML = ''; renderResults(x.d);
         $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (x.d.mode === 'live') loadSimilar(false); else renderSimilar();
+        loadSimilar(false);
       })
       .catch(function (e) { run.innerHTML = ''; $('scanErr').textContent = errMsg(e.message); })
       .then(function () { clearInterval(tick); $('scanBtn').disabled = false; });
@@ -141,7 +143,7 @@
     var when = new Date(d.scannedAt || Date.now()).toLocaleString(L() === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'medium', timeStyle: 'short' });
     var shown = jobs.filter(function (j) { return filter === 'all' || (filter === 'top' ? j.affinity >= 70 : j.remote || /remot|remote/i.test(j.location)); });
     var html = '<div class="rhead"><div><div class="eyebrow">' + T('Tu radar', 'Your radar') + '</div><h2>' + (jobs.length ? jobs.length + T(' puestos para ti', ' roles for you') : T('Ningún puesto de tu área ahora mismo', 'No roles in your field right now')) + '</h2><div class="meta">' + when + ' · ' + d.companies.length + T(' empresas', ' companies') + '</div></div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ' + (d.mode === 'live' ? 'live' : 'demo') + '">' + (d.mode === 'live' ? T('Afinidad con IA', 'AI fit') : T('Afinidad sin IA (demo)', 'Fit without AI (demo)')) + '</span><button class="btn sm ghost" id="csvBtn" type="button">' + T('Exportar CSV', 'Export CSV') + '</button></div></div>';
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ' + (d.mode === 'live' ? 'live' : 'demo') + '">' + (d.mode === 'live' ? T('Afinidad con IA', 'AI fit') : d.ai && d.ai !== 'off' ? T('IA saturada: afinidad por reglas', 'AI busy: rule-based fit') : T('Afinidad sin IA (demo)', 'Fit without AI (demo)')) + '</span><button class="btn sm ghost" id="csvBtn" type="button">' + T('Exportar CSV', 'Export CSV') + '</button></div></div>';
     html += '<div class="kpis"><div class="kpi top"><div class="l">' + T('Mejor encaje', 'Best fit') + '</div><div class="v">' + (best ? best.affinity + '%' : '–') + '</div><div class="d">' + (best ? esc(best.title) + ' · ' + esc(best.company) : T('Prueba con más empresas o puestos', 'Try more companies or roles')) + '</div></div>' +
       '<div class="kpi"><div class="l">' + T('Empresas', 'Companies') + '</div><div class="v">' + d.companies.length + '</div><div class="d">' + found + T(' con página de empleo leída', ' with a careers page read') + '</div></div>' +
       '<div class="kpi"><div class="l">' + T('Puestos que encajan', 'Matching roles') + '</div><div class="v">' + jobs.length + '</div><div class="d">' + jobs.filter(function (j) { return j.affinity >= 70; }).length + T(' con afinidad alta (70+)', ' with high fit (70+)') + '</div></div>' +
@@ -177,7 +179,7 @@
         S.similar = { mode: x.d.mode, companies: prev.companies.concat(x.d.companies), tried: (prev.tried || []).concat(x.d.tried || []), lastFound: x.d.companies.length, lastChecked: x.d.checked, scannedAt: x.d.scannedAt };
         save(); track('radar_similar');
       })
-      .catch(function (e) { S.simErr = errMsg(e.message); })
+      .catch(function (e) { S.simErr = e.message === 'engine_off' ? T('Las recomendaciones necesitan la IA, que no está activada en este momento.', 'Recommendations need the AI, which isn’t enabled right now.') : errMsg(e.message); })
       .then(function () { simBusy = false; renderSimilar(); });
   }
   function renderSimilar(loading) {
@@ -187,12 +189,13 @@
     var sim = S.similar, body = '';
     if (sim && sim.companies.length) body += '<div class="sims">' + sim.companies.map(simCard).join('') + '</div>';
     if (loading) body += '<div class="card" style="margin-top:14px"><div class="task on" style="background:none;padding:0"><span class="st"></span>' + T('Buscando empresas parecidas y comprobando sus ofertas… (30-60 s)', 'Finding similar companies and checking their roles… (30-60 s)') + '</div></div>';
-    else if (S.simErr) { body += '<div class="err">' + esc(S.simErr) + '</div>'; S.simErr = ''; }
+    else if (S.simErr) { body += '<div class="err">' + esc(S.simErr) + '</div>' + (sim ? '' : '<p><button class="btn sm ghost" id="simRetry" type="button">' + T('Reintentar', 'Try again') + '</button></p>'); S.simErr = ''; }
     else if (sim && !sim.companies.length) body += '<div class="empty">' + T('Hemos comprobado ' + (sim.lastChecked || 0) + ' empresas parecidas y ninguna tiene hoy ofertas de tu área en tu zona.', 'We checked ' + (sim.lastChecked || 0) + ' similar companies and none has roles in your field and area today.') + '</div>';
-    else if (!sim && S.last.mode !== 'live') body += '<div class="empty">' + T('Las recomendaciones necesitan la IA, que no está disponible ahora mismo.', 'Recommendations need the AI, which isn’t available right now.') + '</div>';
+    if (!loading && !sim && !body) body += '<p><button class="btn sm" id="simRetry" type="button">' + T('Buscar empresas parecidas', 'Find similar companies') + ' →</button></p>';
     if (!loading && sim) body += '<div class="go" style="margin-top:16px"><span class="small">' + (sim.lastFound != null ? T('Última búsqueda: ' + sim.lastFound + ' con ofertas de ' + (sim.lastChecked || 0) + ' comprobadas.', 'Last search: ' + sim.lastFound + ' hiring out of ' + (sim.lastChecked || 0) + ' checked.') : '') + '</span><button class="btn sm ghost" id="simMore" type="button">' + T('Buscar 10 más', 'Find 10 more') + ' →</button></div>';
     el.innerHTML = head + body;
     if ($('simMore')) $('simMore').onclick = function () { loadSimilar(true); };
+    if ($('simRetry')) $('simRetry').onclick = function () { loadSimilar(false); };
     el.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () {
       var name = b.getAttribute('data-add'), url = b.getAttribute('data-url') || '';
       var lines = $('cos').value.split('\n').filter(function (l) { return l.trim(); });
