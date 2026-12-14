@@ -516,7 +516,7 @@ const DAYS={
 {id:'prensa',n:'Prensa de piernas',s:3,lo:10,hi:12,r:90},
 {id:'hipthrust',n:'Hip thrust en máquina',s:3,lo:10,hi:12,r:90,start:55,note:'Sustituye al peso muerto rumano para cuidar la lumbar. Espalda alta apoyada, empuja con los talones y arriba pelvis en retroversión, sin arquear la lumbar.'},
 {id:'femoral',n:'Curl femoral en máquina',s:3,lo:10,hi:12,r:90,note:'Cadera en retroversión todo el rato: pubis apretado contra el banco, glúteo contraído y abdomen firme. Que la cadera no se levante ni se arquee la zona lumbar.'},
-{id:'gemelos',n:'Gemelos en máquina',s:4,lo:12,hi:15,r:60}]}};
+{id:'gemelos',n:'Gemelos sentado en máquina',s:4,lo:12,hi:15,r:60,note:'Sentado, con las rodillas dobladas, trabaja sobre todo el sóleo (la parte baja de la pantorrilla).'}]}};
 const SPR={
 banca:[['R','f',20,62,76,6],['L','f',28,68,28,84],['L','f',88,68,88,84],['C','b',28,54,6],['L','b',34,56,70,57],['L','b',70,57,82,60],['L','b',82,60,88,84],['L','b',40,56,40,30],['C','e',40,24,9]],
 militar:[['C','b',60,26,6],['L','b',60,33,60,60],['L','b',60,60,53,85],['L','b',60,60,67,85],['L','b',60,36,46,30],['L','b',46,30,46,12],['L','b',60,36,74,30],['L','b',74,30,74,12],['L','e',30,11,90,11],['C','e',30,11,7],['C','e',90,11,7]],
@@ -532,7 +532,7 @@ sentadilla:[['C','b',58,22,6],['L','b',56,29,44,56],['L','b',44,56,66,62],['L','
 prensa:[['L','f',44,86,106,22],['L','f',12,76,32,52],['L','f',32,52,42,76],['C','b',20,48,6],['L','b',25,54,40,70],['L','b',40,70,58,47],['L','b',58,47,76,44],['L','e',72,30,84,58]],
 pmr:[['C','b',32,36,6],['L','b',38,40,66,50],['L','b',66,50,64,67],['L','b',64,67,66,85],['L','b',43,42,46,64],['C','e',46,70,9]],
 femoral:[['L','f',16,63,94,63],['L','f',28,63,28,85],['L','f',82,63,82,85],['C','b',22,53,6],['L','b',28,56,62,57],['L','b',62,57,84,57],['L','b',84,57,77,32],['C','e',78,30,5]],
-gemelos:[['R','f',44,78,32,7],['C','b',60,10,5],['R','e',44,17,32,6],['L','b',60,23,60,52],['L','b',60,52,58,72],['L','b',58,72,64,78],['L','e',78,66,78,52],['L','e',73,57,78,52],['L','e',83,57,78,52]]};
+gemelos:[['L','f',6,84,104,84],['R','f',18,50,30,6],['L','f',33,56,33,84],['R','f',66,80,24,4],['C','b',28,20,6],['L','b',29,27,33,50],['L','b',33,50,66,52],['L','b',66,52,70,78],['L','b',70,78,84,78],['R','e',56,44,22,6]]};
 Object.assign(SPR,{
 wslide:[['L','f',6,82,104,82],['C','b',34,72,6],['L','b',40,74,72,74],['L','b',72,74,82,58],['L','b',82,58,92,80],['L','b',42,72,42,56],['L','b',42,56,26,52],['L','e',12,46,28,46],['L','e',12,46,17,42],['L','e',12,46,17,50]],
 wchest:[['C','b',55,16,6],['L','b',55,23,55,56],['L','b',55,56,49,85],['L','b',55,56,61,85],['L','b',55,30,30,32],['L','b',55,30,80,32],['L','e',26,34,84,34]],
@@ -560,7 +560,7 @@ sentadilla:{0:[56,10],1:[56,17,54,48],2:[54,48,58,66],3:[58,66,58,85],4:[53,22,6
 prensa:{5:[40,70,64,55],6:[64,55,84,37],7:[80,22,92,50]},
 pmr:{0:[62,13],1:[64,20,66,50],4:[64,22,66,46],5:[66,52]},
 femoral:{6:[84,57,104,57],7:[104,52]},
-gemelos:{1:[60,6],2:[44,13,32,6],3:[60,19,60,48],4:[60,48,59,68],5:[59,68,65,78]},
+gemelos:{6:[33,50,66,45],7:[66,45,72,71],8:[72,71,84,78],9:[56,37,22,6]},
 wslide:{5:[40,72,24,66],6:[24,66,10,62]},
 wchest:{4:[55,30,44,32],5:[55,30,66,32],6:[42,34,68,34]},
 wcat:{2:[28,52,48,60],3:[48,60,70,50]},
@@ -663,7 +663,7 @@ function lastSets(id){
 // La primera serie va cerca del límite; en las siguientes las reps bajan solo por la fatiga, no a propósito.
 // Si la primera serie pasa del tope del rango, toca subir; si no llega al mínimo, toca bajar.
 const INC={curl:2,prensa:5,gemelos:5,hipthrust:5};
-const MUSC={banca:'pecho, tríceps y hombro',militar:'hombros, tríceps y core',inclinado:'pecho alto y hombro',fondos:'tríceps y pecho',triceps:'tríceps',jalon:'dorsal y bíceps',remomanc:'espalda media, dorsal y bíceps',remobarra:'espalda media y dorsal',remopolea:'espalda media y dorsal',facepull:'hombro posterior y manguito rotador',curl:'bíceps',sentadilla:'cuádriceps, glúteo y core',prensa:'cuádriceps y glúteo',pmr:'isquios, glúteo y zona lumbar',hipthrust:'glúteo e isquios',femoral:'isquiotibiales',gemelos:'gemelos'};
+const MUSC={banca:'pecho, tríceps y hombro',militar:'hombros, tríceps y core',inclinado:'pecho alto y hombro',fondos:'tríceps y pecho',triceps:'tríceps',jalon:'dorsal y bíceps',remomanc:'espalda media, dorsal y bíceps',remobarra:'espalda media y dorsal',remopolea:'espalda media y dorsal',facepull:'hombro posterior y manguito rotador',curl:'bíceps',sentadilla:'cuádriceps, glúteo y core',prensa:'cuádriceps y glúteo',pmr:'isquios, glúteo y zona lumbar',hipthrust:'glúteo e isquios',femoral:'isquiotibiales',gemelos:'gemelos (sóleo)'};
 const DAYGOAL={1:'fuerza máxima de empuje (pecho, hombro y tríceps)',2:'volumen y músculo de espalda y bíceps, y mejor postura',3:'piernas y cadena posterior, que además protegen la zona lumbar'};
 const FEEL={3:['😎','Sobrado'],1:['💪','Justo'],0:['🥵','Al límite']};
 function plan(ex,last){
@@ -936,7 +936,7 @@ sentadilla:['Respira hondo y bloquea el abdomen antes de bajar.','Espalda neutra
 prensa:['Lumbar pegada al respaldo todo el recorrido.','No bloquees las rodillas arriba.'],
 pmr:['Bisagra de cadera: culo atrás y espalda neutra.','La barra pegada a las piernas todo el recorrido.','Ojo con la lumbar: si molesta, baja el peso.'],
 femoral:['Cadera en retroversión: pubis contra el banco y glúteo apretado.','Que la cadera no se levante ni se arquee la lumbar.'],
-gemelos:['Pausa de un segundo arriba.','Baja hasta estirar del todo.'],
+gemelos:['Rodillas bien sujetas bajo el rodillo.','Sube lo más alto posible y aguanta 1 segundo arriba.','Baja hasta estirar del todo el talón, sin rebotar.'],
 hipthrust:['Empuja con los talones y aprieta el glúteo arriba 1 segundo.','Arriba, pelvis en retroversión: costillas abajo y sin arquear la lumbar.','Baja controlado en 2 segundos.']};
 const MIND=['Una serie cada vez: esta es la que cuenta.','Tres respiraciones lentas antes de coger el peso.','Visualiza la primera repetición perfecta.','Misma intensidad que la primera serie.','Tú decides el ritmo: controla la bajada.','Hoy sumas: cada serie bien hecha cuenta.'];
 const FOCUS_FEEL={3:'😎 La anterior te sobró: aprieta más, acércate al límite.',1:'💪 Buen punto. Repite la técnica y busca las mismas reps.',0:'🥵 Fue al límite: si bajan las reps es normal; que no baje la técnica.'};
