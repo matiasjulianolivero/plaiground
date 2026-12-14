@@ -850,6 +850,8 @@ function bindDieta(){
 
 /* Pestaña Entreno */
 function renderEntreno(){
+ // Desde el 14/12 el día 3 usa hip thrust: series apuntadas como peso muerto rumano en una sesión ya abierta pasan al hip thrust
+ Object.entries(S.sessions).forEach(([k,ss])=>{if(ss&&ss.day==='3'&&ss.date>='2026-12-14'&&ss.sets&&ss.sets.pmr&&!ss.sets.hipthrust){ss.sets.hipthrust=ss.sets.pmr;delete ss.sets.pmr;save('ses',k)}});
  const r=dayRec(today());if(!curDay)curDay=r.trainDay||'1';
  $('#days').innerHTML=[['1','Pecho'],['2','Espalda'],['3','Pierna']].map(([n,l])=>`<button data-d="${n}" aria-pressed="${curDay===n}"><b>Día ${n}</b><small>${l}</small></button>`).join('');
  const D=DAYS[curDay];$('#dayd').textContent=D.t+'. '+D.d;
