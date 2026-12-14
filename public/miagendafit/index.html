@@ -830,6 +830,8 @@ function renderDieta(){
  $('#dk').textContent=Math.round(T.k);$('#dkt').textContent=st.kcal;$('#dp').textContent=Math.round(T.p);$('#dpt').textContent=st.prot;
  const left=st.kcal-T.k;$('#dleft').textContent=left>=0?`Te quedan ${Math.round(left)} kcal`:`${Math.round(-left)} kcal por encima`;
  const OPEN=window.MOPEN||(window.MOPEN=new Set());
+ // Conserva la posición de cada carrusel al repintar (antes volvía a la primera opción)
+ const SC={};document.querySelectorAll('#meals .opts[data-mid]').forEach(o=>SC[o.dataset.mid]=o.scrollLeft);
  $('#meals').innerHTML=MEALS.filter(m=>!m.retired||(r.meals||{})[m.id]).map(m=>{
   const sel=(r.meals||{})[m.id];
   const so=sel&&allOpts()[sel],sk=skipped(r,m.id);
@@ -837,9 +839,10 @@ function renderDieta(){
   if(so&&!OPEN.has(m.id)){const ig=ingr(so),kk=so.k-sk.reduce((a,i)=>a+(ig[i]?.k||0),0);
    return`<div class="meal done"><div class="mdone"><span class="ck" aria-hidden="true">✓</span><div class="mt"><b>${esc(m.name)}</b><span>${esc(so.n)} · ${Math.round(kk)} kcal · ≈${esc(so.p)} g prot.${sk.length?` · sin ${sk.map(i=>esc((ig[i]||{}).t||'')).join(', ')}`:''}</span></div><button data-mopen="${m.id}" class="small">Cambiar</button></div></div>`}
   const pick=so?`<div class="pick"><div class="small mut">Toca lo que no te comas: esas calorías quedan libres para más tarde.</div>`+ingr(so).map((g,i)=>{const off=sk.includes(i),em=(EMO.find(([kk])=>g.t.toLowerCase().includes(kk))||[,'🍽️'])[1];return`<label class="${off?'off':''}"><input type="checkbox" data-sk="${m.id}" data-i="${i}" ${off?'':'checked'}><span aria-hidden="true">${em}</span><span class="t">${esc(g.t)}</span><span class="kc">≈${Math.round(g.k)} kcal</span></label>`}).join('')+(sk.length?`<p class="sv">Te guardas ≈${Math.round(sk.reduce((a,i)=>a+(ingr(so)[i]?.k||0),0))} kcal para más tarde.</p>`:'')+'</div>':'';
-  return`<div class="meal"><div class="hd"><h3>${m.name}</h3><span class="hb"><button data-clear="${m.id}" class="small" ${sel?'':'hidden'}>Quitar</button>${sel?`<button data-mclose="${m.id}" class="small pri">Listo</button>`:''}</span></div>${m.note?`<p class="small mut" style="margin:2px 0 8px">${esc(m.note)}</p>`:''}<div class="opts">`+mealOpts(m.id).map(o=>`<button class="opt" data-m="${m.id}" data-o="${esc(o.id)}" aria-pressed="${sel===o.id}"><span class="n">${esc(o.n)}</span>${o.it?ingList(o.it):ingList(o.n)}<span class="k"><span>${esc(o.k)} kcal</span><span class="p">≈${esc(o.p)} g prot.</span></span></button>`).join('')+'</div>'+pick+'</div>';
+  return`<div class="meal"><div class="hd"><h3>${m.name}</h3><span class="hb"><button data-clear="${m.id}" class="small" ${sel?'':'hidden'}>Quitar</button>${sel?`<button data-mclose="${m.id}" class="small pri">Listo</button>`:''}</span></div>${m.note?`<p class="small mut" style="margin:2px 0 8px">${esc(m.note)}</p>`:''}<div class="opts" data-mid="${m.id}">`+mealOpts(m.id).map(o=>`<button class="opt" data-m="${m.id}" data-o="${esc(o.id)}" aria-pressed="${sel===o.id}"><span class="n">${esc(o.n)}</span>${o.it?ingList(o.it):ingList(o.n)}<span class="k"><span>${esc(o.k)} kcal</span><span class="p">≈${esc(o.p)} g prot.</span></span></button>`).join('')+'</div>'+pick+'</div>';
  }).join('');
  $('#exts').innerHTML=(r.extras||[]).map((e,i)=>`<div class="ext"><span>${esc(e.n)}${e.v?` · <span class="mut">${esc(e.v)}</span>`:''}</span><span>${esc(e.k)} kcal · ${esc(e.p)} g <button data-del="${i}" aria-label="Quitar">Quitar</button></span></div>`).join('')||'<p class="small mut">Nada fuera del plan hoy.</p>';
+ document.querySelectorAll('#meals .opts[data-mid]').forEach(o=>{const id=o.dataset.mid;if(SC[id]!=null){o.scrollLeft=SC[id];return}const b=o.querySelector('[aria-pressed=true]');if(b){const d=b.getBoundingClientRect().left-o.getBoundingClientRect().left;o.scrollLeft+=d-12}});
  renderNext();
 }
 function bindDieta(){
