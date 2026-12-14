@@ -431,6 +431,8 @@ const MEALS=[
 {id:'d4',n:'Tostada con jamón serrano',it:'80 g pan, 80 g jamón serrano, 50 g tomate, 5 g aceite',k:426,p:32},
 {id:'d5',n:'Yogur griego con fruta y miel',it:'250 g yogur griego ligero, 200 g fruta, 20 g frutos secos, 20 g miel, 10 g chocolate 85 %',k:430,p:20}]},
 {id:'comida',name:'Comida',opts:[
+{id:'c1',n:'Macarrones con carne picada',it:'200 g carne picada 95 %, 65 g macarrones, 100 g verdura, 100 g tomate triturado',k:554,p:53},
+{id:'c2',n:'Lomo de cerdo con arroz',it:'80 g arroz blanco, 180 g lomo de cerdo, 100 g verdura',k:550,p:47},
 {id:'c3',n:'Tortillas con pechuga',it:'90 g tortillas sin gluten, 230 g pechuga a la plancha, 100 g pimiento, 100 g tomate',k:544,p:55},
 {id:'c4',n:'Carne picada con patata',it:'190 g carne picada 95 %, 300 g patata cruda, 100 g verdura, 5 g aceite',k:538,p:44},
 {id:'c5',n:'Pescado azul con cereales',it:'70 g cereales, 150 g pescado azul, 100 g verdura, 5 g aceite',k:542,p:36},
@@ -442,6 +444,8 @@ const MEALS=[
 {id:'n3',n:'Ternera con aguacate y cereales',it:'70 g aguacate, 50 g cereales, 100 g verdura, 150 g ternera',k:515,p:36},
 {id:'n4',n:'Pechuga con patata',it:'330 g patata cruda, 200 g pechuga a la plancha, 100 g verdura, 5 g aceite',k:521,p:50}]},
 {id:'snack',name:'Snack',opts:[
+{id:'s1',n:'Yogur de proteínas con frutos secos',it:'250 g yogur +proteínas natural, 25 g frutos secos, 20 g chocolate 82 % con almendras',k:378,p:32},
+{id:'s2',n:'Pan con pechuga de pollo',it:'50 g pan, 100 g pechuga de pollo a la plancha, 5 g aceite',k:288,p:30},
 {id:'s3',n:'Pan con lomo embuchado',it:'50 g pan, 80 g lomo embuchado',k:323,p:32},
 {id:'s4',n:'Bagel con crema de cacahuete',it:'50 g bagel, 15 g crema de cacahuete, 10 g chocolate 85 %',k:275,p:10}]},
 {id:'pre',name:'Pre-entreno',opts:[
@@ -549,9 +553,9 @@ function undoT(msg){if(!UNDO)return;const u=UNDO;toast(msg,()=>{S.days[u.k]=u.v=
 
 /* Cálculos */
 const allOpts=()=>{const m={};MEALS.forEach(x=>x.opts.forEach(o=>m[o.id]=o));S.custom.forEach(o=>m[o.id]=o);return m};
-const EMO=[['crema de cacahuete','🥜'],['frutos secos','🌰'],['chocolate','🍫'],['hamburguesa','🍔'],['bagel','🥯'],['tortilla de huevo','🍳'],['huevos revueltos','🍳'],['tortilla','🌮'],['pavo','🦃'],['jamón','🍖'],['lomo','🥓'],['pechuga','🍗'],['pollo','🍗'],['carne','🥩'],['ternera','🥩'],['pescado','🐟'],['atún','🐟'],['huevo','🥚'],['mozzarella','🧀'],['queso','🧀'],['yogur','🥣'],['proteínas','🥣'],['leche','🥛'],['avena','🌾'],['cereales','🍚'],['arroz','🍚'],['gnocchi','🥟'],['pasta','🍝'],['pan','🍞'],['boniato','🍠'],['patata','🥔'],['aguacate','🥑'],['tomate','🍅'],['pimiento','🫑'],['verdura','🥦'],['plátano','🍌'],['fruta','🍎'],['miel','🍯'],['aceite','🫒']];
+const EMO=[['crema de cacahuete','🥜'],['frutos secos','🌰'],['chocolate','🍫'],['hamburguesa','🍔'],['bagel','🥯'],['tortilla de huevo','🍳'],['huevos revueltos','🍳'],['tortilla','🌮'],['pavo','🦃'],['jamón','🍖'],['lomo de cerdo','🥩'],['lomo','🥓'],['pechuga','🍗'],['pollo','🍗'],['carne','🥩'],['ternera','🥩'],['pescado','🐟'],['atún','🐟'],['huevo','🥚'],['mozzarella','🧀'],['queso','🧀'],['yogur','🥣'],['proteínas','🥣'],['leche','🥛'],['avena','🌾'],['cereales','🍚'],['arroz','🍚'],['gnocchi','🥟'],['macarrones','🍝'],['pasta','🍝'],['pan','🍞'],['boniato','🍠'],['patata','🥔'],['aguacate','🥑'],['tomate','🍅'],['pimiento','🫑'],['verdura','🥦'],['plátano','🍌'],['fruta','🍎'],['miel','🍯'],['aceite','🫒']];
 const ingList=s=>'<ul class="ing">'+String(s||'').split(/,\s*/).filter(Boolean).map(x=>{const t=x.trim(),l=t.toLowerCase(),e=(EMO.find(([k])=>l.includes(k))||[,'🍽️'])[1],m=t.match(/^([\d.,]+\s*(?:g|ml|kg)?)\s+(.*)$/);return`<li><span aria-hidden="true">${e}</span><span>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(t)}</span></li>`}).join('')+'</ul>';
-const NUT=[['crema de cacahuete',600,25],['frutos secos',600,18],['chocolate',600,10],['hamburguesa',160,18],['bagel',270,10],['tortilla de huevo',150,11],['huevos revueltos',150,11],['tortilla',300,8],['pavo',100,19],['jamón',240,31],['lomo',250,38],['pechuga',110,23],['pollo',110,23],['carne',137,21],['ternera',140,21],['pescado',180,20],['mozzarella light',160,19],['mozzarella',250,18],['queso',300,22],['yogur griego',70,6],['yogur',60,10],['proteínas',70,10],['leche',13,0.5],['avena',370,13],['cereales',370,9],['arroz',350,7],['gnocchi',150,3.5],['pasta',350,12],['pan',260,9],['boniato',86,1.6],['patata',80,2],['aguacate',160,2],['tomate',25,1],['pimiento',25,1],['verdura',30,2],['plátano',90,1],['fruta',50,0.6],['miel',304,0],['aceite',900,0]];
+const NUT=[['crema de cacahuete',600,25],['frutos secos',600,18],['chocolate',600,10],['hamburguesa',160,18],['bagel',270,10],['tortilla de huevo',150,11],['huevos revueltos',150,11],['tortilla',300,8],['pavo',100,19],['jamón',240,31],['lomo de cerdo',140,22],['lomo',250,38],['pechuga',110,23],['pollo',110,23],['carne',137,21],['ternera',140,21],['pescado',180,20],['mozzarella light',160,19],['mozzarella',250,18],['queso',300,22],['yogur griego',70,6],['yogur',60,10],['proteínas',70,10],['leche',13,0.5],['avena',370,13],['cereales',370,9],['arroz',350,7],['gnocchi',150,3.5],['macarrones',350,12],['pasta',350,12],['pan',260,9],['boniato',86,1.6],['patata',80,2],['aguacate',160,2],['tomate',25,1],['pimiento',25,1],['verdura',30,2],['plátano',90,1],['fruta',50,0.6],['miel',304,0],['aceite',900,0]];
 const ICACHE={};
 function ingr(o){
  if(ICACHE[o.id])return ICACHE[o.id];
