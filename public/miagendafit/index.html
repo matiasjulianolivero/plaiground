@@ -486,7 +486,9 @@ const MEALS=[
 {id:'s3',n:'Pan con lomo embuchado',it:'50 g pan, 80 g lomo embuchado',k:323,p:32},
 {id:'s4',n:'Bagel con crema de cacahuete',it:'50 g bagel, 15 g crema de cacahuete, 10 g chocolate 85 %',k:275,p:10}]},
 {id:'pre',name:'Snack extra (días de entreno)',note:'Antes era el pre-entreno de madrugada. Como ya no entrenas a primera hora, son 135 kcal más de snack para tomar cuando quieras. Pendiente de que tu coach lo confirme en Harbiz.',opts:[
-{id:'pr1',n:'Plátano con miel',it:'100 g plátano, 15 g miel',k:135,p:1}]}];
+{id:'pr1',n:'Plátano con miel',it:'100 g plátano, 15 g miel',k:135,p:1},
+{id:'pr2',n:'Otra fruta con miel',it:'1 pieza de fruta (manzana, pera…), 15 g miel',k:135,p:1},
+{id:'pr3',n:'Solo la miel',it:'15 g miel',k:45,p:0}]}];
 
 const DAYS={
 1:{t:'Día 1 · pecho, hombro y tríceps',d:'Fuerza máxima: pesos altos con buena técnica, sin llegar al fallo.',w:[['Movilidad de hombro deslizando en suelo','2 × 10–12','wslide'],['Activación de pecho con goma','2 × 10–12','wchest'],['Plancha abdominal con codos y rodillas','2 × 30 s','wplank']],ex:[
@@ -1261,6 +1263,10 @@ function nextMeal(){
  const MORDER=['desayuno','comida','snack','pre','cena'];
  const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings,eaten=r.meals||{};
  const rest=MORDER.filter(m=>(m!=='pre'||r.trainDay)&&!eaten[m]);if(!rest.length)return null;
+ // Fruta apuntada aparte (p. ej. una manzana): en días de entreno sustituye al plátano del snack extra
+ const FR=/manzana|fruta|pera\b|naranja|kiwi|pl[aá]tano|mandarina|uvas?\b|fresas?|melocot|nectarina|piña|mango|sandía|melón/i;
+ const fx=(r.extras||[]).findIndex(e=>FR.test(e.n));
+ if(rest.includes('pre')&&fx>=0)return{fruit:fx,fname:r.extras[fx].n};
  const mid=rest[0],avgK=m=>{const o=mealOpts(m);return o.reduce((a,x)=>a+x.k,0)/o.length},avgP=m=>{const o=mealOpts(m);return o.reduce((a,x)=>a+x.p,0)/o.length};
  const kLeft=Math.max(0,st.kcal-T.k),pLeft=Math.max(0,st.prot-T.p),sumK=rest.reduce((a,m)=>a+avgK(m),0),sumP=rest.reduce((a,m)=>a+avgP(m),0);
  const bK=kLeft*avgK(mid)/sumK,bP=pLeft*avgP(mid)/sumP;
@@ -1271,11 +1277,13 @@ function nextMeal(){
 }
 function renderNext(){
  const el=$('#nxt');if(!el)return;const N=nextMeal();
+ if(N&&N.fruit!=null){el.innerHTML=`<h3>🍎 Tu fruta cuenta como snack extra</h3><p class="small mut" style="margin:4px 0 10px">Apuntaste «${esc(N.fname)}» aparte. Hoy entrenas, así que puede ser la fruta de tu snack extra (en lugar del plátano): cuenta dentro del plan y te queda solo la miel, unas 45 kcal.</p><div class="cbtns"><button class="pri" data-fx="${N.fruit}">Sí, es mi snack extra</button></div>`;return}
  if(!N){el.innerHTML=`<h3>🍽️ Día completo</h3><p class="small mut" style="margin:4px 0 0">Ya has apuntado todas las comidas del plan de hoy.</p>`;return}
  el.innerHTML=`<div class="row"><h3 style="flex:2 1 200px">🍽️ ¿Qué como ahora?</h3><span class="tag">${N.name}</span></div>
  <p class="small mut" style="margin:4px 0 0">Te quedan <b>${Math.round(N.kLeft)} kcal</b> y <b>${Math.round(N.pLeft)} g de proteína</b> para ${N.rest} ${N.rest===1?'comida':'comidas'}. Para ${N.name.toLowerCase()} lo ideal son unas ${Math.round(N.bK/10)*10} kcal y ${Math.round(N.bP)} g de proteína.</p>
  <div class="nxo">${N.top.map((x,i)=>`<div class="nxi${i?'':' best'}"><div><b>${i?'También encaja':'⭐ Mejor opción'}: ${esc(x.o.n)}</b><span class="small mut">${x.o.k} kcal · ≈${x.o.p} g prot. · ${x.why.join(', ')}</span></div><button data-nx="${esc(x.o.id)}" data-m="${N.mid}"${i?'':' class="pri"'}>Elegir</button></div>`).join('')}</div>`;
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=today(),r=dayRec(k);snap(k);(r.extras||[]).splice(+b.dataset.fx,1);r.meals=r.meals||{};r.meals.pre='pr2';r.skip=r.skip||{};r.skip.pre=[1];save('day',k);renderDieta();renderHoy();undoT('Hecho: la miel queda pendiente; márcala cuando la tomes')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;const k=today(),r=dayRec(k);snap(k);r.meals=r.meals||{};r.meals[b.dataset.m]=b.dataset.nx;if(r.skip)delete r.skip[b.dataset.m];save('day',k);renderDieta();renderHoy();undoT('Comida apuntada')});
 
 /* Resumen para tu coach: con IA si está disponible; si no, plantilla con los datos */
