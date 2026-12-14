@@ -485,7 +485,7 @@ const MEALS=[
 {id:'s2',n:'Pan con pechuga de pollo',it:'50 g pan, 100 g pechuga de pollo a la plancha, 5 g aceite',k:288,p:30},
 {id:'s3',n:'Pan con lomo embuchado',it:'50 g pan, 80 g lomo embuchado',k:323,p:32},
 {id:'s4',n:'Bagel con crema de cacahuete',it:'50 g bagel, 15 g crema de cacahuete, 10 g chocolate 85 %',k:275,p:10}]},
-{id:'pre',name:'Pre-entreno',opts:[
+{id:'pre',name:'Snack extra (días de entreno)',note:'Antes era el pre-entreno de madrugada. Como ya no entrenas a primera hora, son 135 kcal más de snack para tomar cuando quieras. Pendiente de que tu coach lo confirme en Harbiz.',opts:[
 {id:'pr1',n:'Plátano con miel',it:'100 g plátano, 15 g miel',k:135,p:1}]}];
 
 const DAYS={
@@ -812,7 +812,7 @@ function renderDieta(){
   const sel=(r.meals||{})[m.id];
   const so=sel&&allOpts()[sel],sk=skipped(r,m.id);
   const pick=so?`<div class="pick"><div class="small mut">Toca lo que no te comas: esas calorías quedan libres para más tarde.</div>`+ingr(so).map((g,i)=>{const off=sk.includes(i),em=(EMO.find(([kk])=>g.t.toLowerCase().includes(kk))||[,'🍽️'])[1];return`<label class="${off?'off':''}"><input type="checkbox" data-sk="${m.id}" data-i="${i}" ${off?'':'checked'}><span aria-hidden="true">${em}</span><span class="t">${esc(g.t)}</span><span class="kc">≈${Math.round(g.k)} kcal</span></label>`}).join('')+(sk.length?`<p class="sv">Te guardas ≈${Math.round(sk.reduce((a,i)=>a+(ingr(so)[i]?.k||0),0))} kcal para más tarde.</p>`:'')+'</div>':'';
-  return`<div class="meal"><div class="hd"><h3>${m.name}</h3><button data-clear="${m.id}" class="small" ${sel?'':'hidden'}>Quitar</button></div><div class="opts">`+mealOpts(m.id).map(o=>`<button class="opt" data-m="${m.id}" data-o="${esc(o.id)}" aria-pressed="${sel===o.id}"><span class="n">${esc(o.n)}</span>${o.it?ingList(o.it):ingList(o.n)}<span class="k"><span>${esc(o.k)} kcal</span><span class="p">≈${esc(o.p)} g prot.</span></span></button>`).join('')+'</div>'+pick+'</div>';
+  return`<div class="meal"><div class="hd"><h3>${m.name}</h3><button data-clear="${m.id}" class="small" ${sel?'':'hidden'}>Quitar</button></div>${m.note?`<p class="small mut" style="margin:2px 0 8px">${esc(m.note)}</p>`:''}<div class="opts">`+mealOpts(m.id).map(o=>`<button class="opt" data-m="${m.id}" data-o="${esc(o.id)}" aria-pressed="${sel===o.id}"><span class="n">${esc(o.n)}</span>${o.it?ingList(o.it):ingList(o.n)}<span class="k"><span>${esc(o.k)} kcal</span><span class="p">≈${esc(o.p)} g prot.</span></span></button>`).join('')+'</div>'+pick+'</div>';
  }).join('');
  $('#exts').innerHTML=(r.extras||[]).map((e,i)=>`<div class="ext"><span>${esc(e.n)}${e.v?` · <span class="mut">${esc(e.v)}</span>`:''}</span><span>${esc(e.k)} kcal · ${esc(e.p)} g <button data-del="${i}" aria-label="Quitar">Quitar</button></span></div>`).join('')||'<p class="small mut">Nada fuera del plan hoy.</p>';
  renderNext();
