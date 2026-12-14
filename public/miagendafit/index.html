@@ -323,7 +323,7 @@ details ul{margin:0;padding-left:20px}
 <div id="exs"></div>
 <div class="wbar" id="wbot"></div>
 <p class="small mut">Los dibujos son orientativos; para la técnica, sigue los vídeos de tu coach en Harbiz.</p>
-<p class="small mut">Cómo lo plantea tu coach: un peso exigente y el mismo en todas las series. La primera serie, cerca del límite; en las siguientes las repeticiones bajan solas por la fatiga, no se reducen a propósito. En gris tienes lo de la última vez para igualarlo o superarlo; la serie se pone verde cuando lo consigues. Si en la primera serie pasas del tope del rango, la próxima vez sube peso; si no llegas al mínimo, bájalo. Si solo apuntas las reps, se usa el peso sugerido.</p>
+<p class="small mut">Cómo lo plantea tu coach: un peso exigente y el mismo en todas las series, buscando el tope del rango (en gris). Si en las siguientes las repeticiones bajan, que sea por la fatiga y nunca por debajo del mínimo. La serie se pone verde si igualas o superas la última vez con ese peso, o si te mantienes en el rango con un peso nuevo. Si en la primera serie llegas al tope, la próxima vez sube peso; si no llegas al mínimo, bájalo. Si solo apuntas las reps, se usa el peso sugerido.</p>
 </div></section>
 
 <style>
@@ -600,9 +600,9 @@ function plan(ex,last){
  if(!ex.bw&&r0>=ex.hi){kg=rd(k0+inc);mode='up'}
  else if(!ex.bw&&r0>0&&r0<ex.lo){kg=rd(k0-inc);mode='down'}
  const sets=Array.from({length:ex.s},(_,i)=>{const lr=last[Math.min(i,last.length-1)][1];
-  // con el mismo peso, la meta es igualar o superar lo de la última vez; con peso nuevo, llegar al mínimo en la primera
-  const r=mode==='same'?(i===0?Math.min(ex.hi,lr+1):lr):(i===0?ex.lo:null);
-  return{kg,r}});
+  // meta en todas las series: el tope del rango; si bajan por fatiga, que no sea por debajo del mínimo.
+  // Verde: con el mismo peso, igualar o superar la última vez; con peso nuevo, quedarse dentro del rango.
+  return{kg,ph:ex.hi,r:mode==='same'?Math.max(ex.lo,Math.min(ex.hi,lr)):ex.lo}});
  sets.mode=mode;sets.prev=last.map(x=>x[1]);
  return sets;
 }
@@ -784,8 +784,8 @@ function renderEntreno(){
   const last=lastSets(ex.id),adv=advice(ex,last),now=cur[ex.id];
   const lastTxt=last?`Última: ${ex.bw?'peso corporal':last[0][0]+' kg'} × ${last.map(s=>s[1]).join(', ')}`:'Sin registros previos';
   const pl=plan(ex,last);
-  const goal=pl?`<div class="goal">🎯 ${ex.bw?'Peso corporal':fmt(pl[0].kg)+' kg'} en todas las series${pl.mode==='up'?' (sube)':pl.mode==='down'?' (baja)':''}. ${pl.mode==='same'?`Para superar: ${pl.prev.join(' · ')} reps.`:`Primera serie: al menos ${ex.lo} reps.`}</div>`:'';
-  const rows=Array.from({length:ex.s},(_,i)=>{const v=now&&now[i]||{},g=pl&&pl[i]||{};const hit=v.r>0&&g.r&&v.r>=g.r&&(v.kg??g.kg)>=g.kg;return`<div class="set${hit?' hit':''}"><span>Serie ${i+1}</span><input aria-label="Serie ${i+1} kg" data-ex="${ex.id}" data-i="${i}" data-f="kg" data-g="${g.kg??''}" type="number" step="0.5" inputmode="decimal" placeholder="${g.kg!=null&&!(ex.bw&&!g.kg)?fmt(g.kg):'–'}" value="${esc(v.kg??'')}"><input aria-label="Serie ${i+1} repeticiones" data-ex="${ex.id}" data-i="${i}" data-f="r" data-g="${g.r??''}" type="number" inputmode="numeric" placeholder="${g.r??'máx'}" value="${esc(v.r??'')}"><button class="rt" data-rest="${ex.r}" data-id="${ex.id}-${i}" aria-label="Iniciar descanso de ${ex.r} segundos"><i class="f" style="width:0"></i><span>${restTxt(ex.r)}</span></button></div>`}).join('');
+  const goal=pl?`<div class="goal">🎯 ${ex.bw?'Peso corporal':fmt(pl[0].kg)+' kg'} en todas las series${pl.mode==='up'?' (sube)':pl.mode==='down'?' (baja)':''}. Busca ${ex.hi} reps en cada serie; si bajan por la fatiga, que no sea por debajo de ${ex.lo}.${pl.mode==='same'?` La última vez: ${pl.prev.join(' · ')}.`:''}</div>`:'';
+  const rows=Array.from({length:ex.s},(_,i)=>{const v=now&&now[i]||{},g=pl&&pl[i]||{};const hit=v.r>0&&g.r&&v.r>=g.r&&(v.kg??g.kg)>=g.kg;return`<div class="set${hit?' hit':''}"><span>Serie ${i+1}</span><input aria-label="Serie ${i+1} kg" data-ex="${ex.id}" data-i="${i}" data-f="kg" data-g="${g.kg??''}" type="number" step="0.5" inputmode="decimal" placeholder="${g.kg!=null&&!(ex.bw&&!g.kg)?fmt(g.kg):'–'}" value="${esc(v.kg??'')}"><input aria-label="Serie ${i+1} repeticiones" data-ex="${ex.id}" data-i="${i}" data-f="r" data-g="${g.r??''}" type="number" inputmode="numeric" placeholder="${g.ph??'–'}" value="${esc(v.r??'')}"><button class="rt" data-rest="${ex.r}" data-id="${ex.id}-${i}" aria-label="Iniciar descanso de ${ex.r} segundos"><i class="f" style="width:0"></i><span>${restTxt(ex.r)}</span></button></div>`}).join('');
   return`<div class="ex"><div class="eh">${ico(ex.id)}<div><div class="hd"><h3>${esc(ex.n)}</h3>${adv?`<span class="tag ${adv.c}">${adv.t}</span>`:''}</div><div class="mut small">${ex.s} × ${ex.lo}–${ex.hi} reps · descanso ${ex.r} s · ${esc(lastTxt)}</div>${ex.note?`<div class="small mut">${esc(ex.note)}</div>`:''}${goal}</div></div>${ex.warn?'<div class="warn">Carga la zona lumbar. Hazlo solo si tu coach o tu fisio te lo han dado de alta tras el dolor de espalda.</div>':''}<div class="sets"><div class="set h" aria-hidden="true"><span></span><span>${ex.bw?'lastre kg':'kg'}</span><span>reps</span><span>descanso</span></div>${rows}</div></div>`;
  }).join('')+elipCard();
  rtPaint();
