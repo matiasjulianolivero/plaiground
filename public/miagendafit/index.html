@@ -514,7 +514,7 @@ const DAYS={
 3:{t:'Día 3 · pierna',d:'Congestión y resistencia: concéntrate en la técnica.',w:[['Caminar en cinta','5 min','wtread'],['Sentadilla con peso corporal','2 × 12–15','wsquat'],['Estiramiento de flexor de cadera en caballero','10 por lado','whip']],ex:[
 {id:'sentadilla',n:'Sentadilla con barra',s:4,lo:6,hi:8,r:120,warn:1},
 {id:'prensa',n:'Prensa de piernas',s:3,lo:10,hi:12,r:90},
-{id:'pmr',n:'Peso muerto rumano con barra',s:3,lo:8,hi:10,r:90,warn:1},
+{id:'hipthrust',n:'Hip thrust en máquina',s:3,lo:10,hi:12,r:90,start:55,note:'Sustituye al peso muerto rumano para cuidar la lumbar. Espalda alta apoyada, empuja con los talones y arriba pelvis en retroversión, sin arquear la lumbar.'},
 {id:'femoral',n:'Curl femoral en máquina',s:3,lo:10,hi:12,r:90,note:'Cadera en retroversión todo el rato: pubis apretado contra el banco, glúteo contraído y abdomen firme. Que la cadera no se levante ni se arquee la zona lumbar.'},
 {id:'gemelos',n:'Gemelos en máquina',s:4,lo:12,hi:15,r:60}]}};
 const SPR={
@@ -543,6 +543,7 @@ wtread:[['R','f',16,76,84,7],['L','f',22,76,14,40],['L','f',14,40,28,40],['C','b
 wsquat:[['C','b',58,22,6],['L','b',56,29,44,56],['L','b',44,56,66,62],['L','b',66,62,58,85],['L','b',54,34,80,36]],
 whip:[['L','f',6,84,104,84],['C','b',55,16,6],['L','b',54,23,52,52],['L','b',52,52,74,54],['L','b',74,54,74,82],['L','b',52,52,40,82],['L','b',40,82,16,82],['L','b',54,30,46,42],['L','b',46,42,52,50]]});
 SPR.remobarra=SPR.remomanc;
+SPR.hipthrust=[['L','f',6,84,104,84],['R','f',8,52,20,32],['C','b',22,42,6],['L','b',28,48,60,50],['L','b',60,50,80,52],['L','b',80,52,82,84],['L','e',52,45,68,45]];
 // Segunda postura de cada dibujo (solo lo que se mueve): el dibujo va y vuelve entre las dos para enseñar el recorrido
 const SPR2={
 banca:{7:[40,56,40,48],8:[40,42]},
@@ -568,6 +569,7 @@ wtread:{5:[60,50,68,74],6:[60,50,54,74],7:[61,27,68,40],8:[61,27,55,40]},
 wsquat:{0:[56,10],1:[56,17,54,48],2:[54,48,58,66],3:[58,66,58,85],4:[54,22,78,24]},
 whip:{1:[59,16],2:[58,23,55,53],3:[55,53,74,54],5:[55,53,40,82],7:[58,30,50,42],8:[50,42,56,50]}};
 SPR2.remobarra=SPR2.remomanc;
+SPR2.hipthrust={3:[28,48,56,70],4:[56,70,78,56],5:[78,56,82,84],6:[48,65,64,65]};
 const MOVE=(()=>{try{return!matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return true}})();
 const ico=id=>{const s=SPR[id];if(!s)return'<div></div>';const o=MOVE&&SPR2[id]||{};
  const an=(attr,a,b)=>a===b?'':`<animate attributeName="${attr}" values="${a};${b};${b};${a}" keyTimes="0;.42;.58;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1;.45 0 .55 1" dur="2.6s" repeatCount="indefinite"/>`;
@@ -660,11 +662,12 @@ function lastSets(id){
 // Objetivo de hoy según tu coach: un peso exigente y el MISMO en todas las series.
 // La primera serie va cerca del límite; en las siguientes las reps bajan solo por la fatiga, no a propósito.
 // Si la primera serie pasa del tope del rango, toca subir; si no llega al mínimo, toca bajar.
-const INC={curl:2,prensa:5,gemelos:5};
-const MUSC={banca:'pecho, tríceps y hombro',militar:'hombros, tríceps y core',inclinado:'pecho alto y hombro',fondos:'tríceps y pecho',triceps:'tríceps',jalon:'dorsal y bíceps',remomanc:'espalda media, dorsal y bíceps',remobarra:'espalda media y dorsal',remopolea:'espalda media y dorsal',facepull:'hombro posterior y manguito rotador',curl:'bíceps',sentadilla:'cuádriceps, glúteo y core',prensa:'cuádriceps y glúteo',pmr:'isquios, glúteo y zona lumbar',femoral:'isquiotibiales',gemelos:'gemelos'};
+const INC={curl:2,prensa:5,gemelos:5,hipthrust:5};
+const MUSC={banca:'pecho, tríceps y hombro',militar:'hombros, tríceps y core',inclinado:'pecho alto y hombro',fondos:'tríceps y pecho',triceps:'tríceps',jalon:'dorsal y bíceps',remomanc:'espalda media, dorsal y bíceps',remobarra:'espalda media y dorsal',remopolea:'espalda media y dorsal',facepull:'hombro posterior y manguito rotador',curl:'bíceps',sentadilla:'cuádriceps, glúteo y core',prensa:'cuádriceps y glúteo',pmr:'isquios, glúteo y zona lumbar',hipthrust:'glúteo e isquios',femoral:'isquiotibiales',gemelos:'gemelos'};
 const DAYGOAL={1:'fuerza máxima de empuje (pecho, hombro y tríceps)',2:'volumen y músculo de espalda y bíceps, y mejor postura',3:'piernas y cadena posterior, que además protegen la zona lumbar'};
 const FEEL={3:['😎','Sobrado'],1:['💪','Justo'],0:['🥵','Al límite']};
 function plan(ex,last){
+ if((!last||!last.length)&&ex.start){const s0=Array.from({length:ex.s},()=>({kg:ex.start,ph:ex.hi,r:ex.lo}));s0.mode='start';s0.why='primera vez: peso de prueba; ajústalo tras la primera serie';s0.prev=[];return s0}
  if(!last||!last.length)return null;
  const inc=INC[ex.id]||2.5,rd=x=>Math.max(0,Math.round(x/inc)*inc);
  const k0=Math.max(...last.map(x=>x[0])),r0=last[0][1];
@@ -684,7 +687,7 @@ function plan(ex,last){
 }
 function advice(ex,sets){
  const pl=plan(ex,sets);if(!pl)return null;
- return pl.mode==='up'?{c:'up',t:'Sube peso'}:pl.mode==='down'?{c:'dn',t:'Baja peso'}:{c:'ok',t:'Mismo peso'};
+ return pl.mode==='start'?{c:'ok',t:'Nuevo'}:pl.mode==='up'?{c:'up',t:'Sube peso'}:pl.mode==='down'?{c:'dn',t:'Baja peso'}:{c:'ok',t:'Mismo peso'};
 }
 function weekly(){
  const m=new Map(WSEED.map(([d,v])=>[d,{s:v,n:1,seed:1}]));
@@ -931,7 +934,8 @@ sentadilla:['Respira hondo y bloquea el abdomen antes de bajar.','Espalda neutra
 prensa:['Lumbar pegada al respaldo todo el recorrido.','No bloquees las rodillas arriba.'],
 pmr:['Bisagra de cadera: culo atrás y espalda neutra.','La barra pegada a las piernas todo el recorrido.','Ojo con la lumbar: si molesta, baja el peso.'],
 femoral:['Cadera en retroversión: pubis contra el banco y glúteo apretado.','Que la cadera no se levante ni se arquee la lumbar.'],
-gemelos:['Pausa de un segundo arriba.','Baja hasta estirar del todo.']};
+gemelos:['Pausa de un segundo arriba.','Baja hasta estirar del todo.'],
+hipthrust:['Empuja con los talones y aprieta el glúteo arriba 1 segundo.','Arriba, pelvis en retroversión: costillas abajo y sin arquear la lumbar.','Baja controlado en 2 segundos.']};
 const MIND=['Una serie cada vez: esta es la que cuenta.','Tres respiraciones lentas antes de coger el peso.','Visualiza la primera repetición perfecta.','Misma intensidad que la primera serie.','Tú decides el ritmo: controla la bajada.','Hoy sumas: cada serie bien hecha cuenta.'];
 const FOCUS_FEEL={3:'😎 La anterior te sobró: aprieta más, acércate al límite.',1:'💪 Buen punto. Repite la técnica y busca las mismas reps.',0:'🥵 Fue al límite: si bajan las reps es normal; que no baje la técnica.'};
 function focusPaint(){
@@ -1045,7 +1049,7 @@ function renderProg(){
   F('Hasta '+K.goal+' kg',fmt(r1(Math.max(0,cur-K.goal))),'kg',`<div class="dl n"><span>${Math.round(Math.min(100,Math.max(0,(90.1-cur)/(90.1-K.goal)*100)))} % del camino</span></div>`)])+
  G('🏋️ Entrenamiento','1RM estimado, mejor '+(per==='w'?'de la semana':'del mes'),[
   F('Entrenos · '+PN,trn[trn.length-1],'/ '+tgt,cmp(trn,false,''),SP(trn)),
-  L('banca','Press banca'),L('militar','Press militar'),L('inclinado','Press inclinado'),L('jalon','Jalón al pecho'),L('remomanc','Remo mancuerna'),L('sentadilla','Sentadilla'),L('pmr','Peso muerto rumano'),L('prensa','Prensa')])+
+  L('banca','Press banca'),L('militar','Press militar'),L('inclinado','Press inclinado'),L('jalon','Jalón al pecho'),L('remomanc','Remo mancuerna'),L('sentadilla','Sentadilla'),L('hipthrust','Hip thrust'),L('prensa','Prensa')])+
  G('⚡ Boosters','opcionales si la dieta va al 85–90 %',[
   F('Elíptica · '+PN,eli[eli.length-1],'/ '+tgt,cmp(eli,false,''),SP(eli)),
   F('Pasos · media '+PN,cSt?fmt(Math.round(cSt/100)*100):'–','',cmp(stp,false,'',d=>Math.round(d/100)*100),SP(stp))])+
@@ -1056,7 +1060,7 @@ function renderProg(){
  lineChart($('#cw'),w,'kg');
  const FM={Cintura:'waist',Cadera:'hip',Muslo:'thigh',Brazo:'arm'},ms=MEAS.map(m=>[m[0],m[1],lastMeas(FM[m[0]])??m[2]]),mx=Math.max(...ms.map(m=>m[1]));
  $('#meas').innerHTML='<div class="mleg"><span><i style="background:light-dark(#A7AACB,#5D6190)"></i>Abril</span><span><i style="background:linear-gradient(90deg,#4338CA,#8B8CF8)"></i>Ahora</span></div>'+ms.map(([n,a,b])=>`<div class="mrow"><span>${n}</span><div class="tr"><div class="a" style="width:${a/mx*100}%"></div><div class="b" style="width:${b/mx*100}%"></div></div><span><b>${fmt(b)}</b> cm <span class="dch">${b<a?'▼ −':'▲ +'}${fmt(Math.round(Math.abs(a-b)*10)/10)}</span></span></div>`).join('')+'<p class="small mut">La barra gris es cómo estabas en abril y la azul, ahora. Se actualiza con las medidas de los viernes.</p>';
- const sel=$('#exsel');if(!sel.options.length){sel.innerHTML=Object.keys(HIST).map(id=>`<option value="${id}">${esc(EXNAME[id]||id)}</option>`).join('')}
+ const sel=$('#exsel');if(!sel.options.length){sel.innerHTML=[...new Set([...Object.keys(HIST),...Object.values(DAYS).flatMap(D=>D.ex.map(e=>e.id))])].map(id=>`<option value="${id}">${esc(EXNAME[id]||id)}</option>`).join('')}
  lineChart($('#ce'),exHistory(sel.value),sel.value==='fondos'?'reps':'kg');
 }
 
