@@ -274,7 +274,13 @@ details ul{margin:0;padding-left:20px}
 .tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--sf)}
 .tag.up{background:rgba(25,181,165,.15);color:var(--ok)}.tag.ok{color:var(--mut)}.tag.dn{background:rgba(255,122,89,.15);color:var(--bad)}
 .sets{display:grid;gap:8px;margin-top:12px;max-width:520px}
-.set{display:grid;grid-template-columns:58px minmax(0,1fr) minmax(0,1fr) 72px;gap:8px;align-items:center}
+.set{display:grid;grid-template-columns:58px minmax(0,1fr) minmax(0,1fr) 72px;gap:8px 8px;align-items:center}
+.set .feel{grid-column:2/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-2px 0 6px}
+.set .feel button{min-height:32px;padding:2px 4px;font-size:12.5px;font-weight:600;border-radius:999px;background:transparent;border:1px dashed var(--line);color:var(--mut);box-shadow:none;white-space:nowrap}
+.set .feel button:hover{transform:none;box-shadow:none}
+.set .feel button[aria-pressed=true]{border-style:solid;color:var(--ink);background:light-dark(#EEF0FF,#2A2E5A);border-color:light-dark(#8B8CF8,#8B8CF8)}
+.set .feel button[data-feel="3"][aria-pressed=true]{background:rgba(25,181,165,.14);border-color:#19B5A5}
+.set .feel button[data-feel="0"][aria-pressed=true]{background:rgba(229,72,77,.12);border-color:#E5484D}
 .rt{position:relative;min-height:48px;padding:0;border-radius:14px;font-variant-numeric:tabular-nums;font-size:15px;overflow:hidden;background:var(--paper);color:var(--mut);display:flex;align-items:center;justify-content:center;gap:4px}
 .rt svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
 .rt .f{position:absolute;inset:0 auto 0 0;background:rgba(25,181,165,.22);transition:width 1s linear}
@@ -323,7 +329,7 @@ details ul{margin:0;padding-left:20px}
 <div id="exs"></div>
 <div class="wbar" id="wbot"></div>
 <p class="small mut">Los dibujos son orientativos; para la técnica, sigue los vídeos de tu coach en Harbiz.</p>
-<p class="small mut">Cómo lo plantea tu coach: un peso exigente y el mismo en todas las series, buscando el tope del rango (en gris). Si en las siguientes las repeticiones bajan, que sea por la fatiga y nunca por debajo del mínimo. La serie se pone verde si igualas o superas la última vez con ese peso, o si te mantienes en el rango con un peso nuevo. Si en la primera serie llegas al tope, la próxima vez sube peso; si no llegas al mínimo, bájalo. Si solo apuntas las reps, se usa el peso sugerido.</p>
+<p class="small mut">Cómo lo plantea tu coach: un peso exigente y el mismo en todas las series, buscando el tope del rango (en gris). Si en las siguientes las repeticiones bajan, que sea por la fatiga y nunca por debajo del mínimo. La serie se pone verde si igualas o superas la última vez con ese peso, o si te mantienes en el rango con un peso nuevo. Si en la primera serie llegas al tope, la próxima vez sube peso; si no llegas al mínimo, bájalo. Si solo apuntas las reps, se usa el peso sugerido. Debajo de cada serie marca cómo la sentiste: 😎 sobrado (te quedaban 3 o más reps), 💪 justo (1–2) o 🥵 al límite (ninguna). Con eso afino la próxima: si la primera serie te sobra, toca subir aunque no llegues al tope; si llegas al tope pero al límite, toca consolidar el peso.</p>
 </div></section>
 
 <style>
@@ -585,33 +591,35 @@ function exHistory(id){
 }
 function lastSets(id){
  const ss=Object.values(S.sessions).filter(s=>s.done!==false&&(s.sets||{})[id]).sort((a,b)=>a.date<b.date?1:-1);
- if(ss.length)return ss[0].sets[id].map(x=>[+x.kg||0,+x.r||0]);
+ if(ss.length)return ss[0].sets[id].map(x=>[+x.kg||0,+x.r||0,x.e==null?null:+x.e]);
  return LASTSETS[id]||null;
 }
 // Objetivo de hoy según tu coach: un peso exigente y el MISMO en todas las series.
 // La primera serie va cerca del límite; en las siguientes las reps bajan solo por la fatiga, no a propósito.
 // Si la primera serie pasa del tope del rango, toca subir; si no llega al mínimo, toca bajar.
 const INC={curl:2,prensa:5,gemelos:5};
+const FEEL={3:['😎','Sobrado'],1:['💪','Justo'],0:['🥵','Al límite']};
 function plan(ex,last){
  if(!last||!last.length)return null;
  const inc=INC[ex.id]||2.5,rd=x=>Math.max(0,Math.round(x/inc)*inc);
  const k0=Math.max(...last.map(x=>x[0])),r0=last[0][1];
- let kg=k0,mode='same';
- if(!ex.bw&&r0>=ex.hi){kg=rd(k0+inc);mode='up'}
- else if(!ex.bw&&r0>0&&r0<ex.lo){kg=rd(k0-inc);mode='down'}
+ // Sensación de la primera serie (repeticiones en reserva): 3 = sobrado, 1 = justo, 0 = al límite
+ const e0=last[0][2]??null;
+ let kg=k0,mode='same',why='';
+ if(!ex.bw&&r0>=ex.hi&&e0===0){why='llegaste al tope pero al límite: consolida este peso'}
+ else if(!ex.bw&&r0>=ex.hi){kg=rd(k0+inc);mode='up';why=e0===3?'llegaste al tope y sobrado':'llegaste al tope del rango'}
+ else if(!ex.bw&&r0>0&&r0<ex.lo){kg=rd(k0-inc);mode='down';why='no llegaste al mínimo'}
+ else if(!ex.bw&&e0===3){kg=rd(k0+inc);mode='up';why='la primera serie te sobró: falta intensidad'}
  const sets=Array.from({length:ex.s},(_,i)=>{const lr=last[Math.min(i,last.length-1)][1];
   // meta en todas las series: el tope del rango; si bajan por fatiga, que no sea por debajo del mínimo.
   // Verde: con el mismo peso, igualar o superar la última vez; con peso nuevo, quedarse dentro del rango.
   return{kg,ph:ex.hi,r:mode==='same'?Math.max(ex.lo,Math.min(ex.hi,lr)):ex.lo}});
- sets.mode=mode;sets.prev=last.map(x=>x[1]);
+ sets.mode=mode;sets.why=why;sets.prev=last.map(x=>x[1]+(x[2]==null?'':FEEL[x[2]][0]));
  return sets;
 }
 function advice(ex,sets){
- if(!sets||!sets.length)return null;
- const r0=sets[0][1];
- if(!ex.bw&&r0>=ex.hi)return{c:'up',t:'Sube peso'};
- if(!ex.bw&&r0>0&&r0<ex.lo)return{c:'dn',t:'Baja peso'};
- return{c:'ok',t:'Mismo peso, más intensidad'};
+ const pl=plan(ex,sets);if(!pl)return null;
+ return pl.mode==='up'?{c:'up',t:'Sube peso'}:pl.mode==='down'?{c:'dn',t:'Baja peso'}:{c:'ok',t:'Mismo peso'};
 }
 function weekly(){
  const m=new Map(WSEED.map(([d,v])=>[d,{s:v,n:1,seed:1}]));
@@ -784,8 +792,8 @@ function renderEntreno(){
   const last=lastSets(ex.id),adv=advice(ex,last),now=cur[ex.id];
   const lastTxt=last?`Última: ${ex.bw?'peso corporal':last[0][0]+' kg'} × ${last.map(s=>s[1]).join(', ')}`:'Sin registros previos';
   const pl=plan(ex,last);
-  const goal=pl?`<div class="goal">🎯 ${ex.bw?'Peso corporal':fmt(pl[0].kg)+' kg'} en todas las series${pl.mode==='up'?' (sube)':pl.mode==='down'?' (baja)':''}. Busca ${ex.hi} reps en cada serie; si bajan por la fatiga, que no sea por debajo de ${ex.lo}.${pl.mode==='same'?` La última vez: ${pl.prev.join(' · ')}.`:''}</div>`:'';
-  const rows=Array.from({length:ex.s},(_,i)=>{const v=now&&now[i]||{},g=pl&&pl[i]||{};const hit=v.r>0&&g.r&&v.r>=g.r&&(v.kg??g.kg)>=g.kg;return`<div class="set${hit?' hit':''}"><span>Serie ${i+1}</span><input aria-label="Serie ${i+1} kg" data-ex="${ex.id}" data-i="${i}" data-f="kg" data-g="${g.kg??''}" type="number" step="0.5" inputmode="decimal" placeholder="${g.kg!=null&&!(ex.bw&&!g.kg)?fmt(g.kg):'–'}" value="${esc(v.kg??'')}"><input aria-label="Serie ${i+1} repeticiones" data-ex="${ex.id}" data-i="${i}" data-f="r" data-g="${g.r??''}" type="number" inputmode="numeric" placeholder="${g.ph??'–'}" value="${esc(v.r??'')}"><button class="rt" data-rest="${ex.r}" data-id="${ex.id}-${i}" aria-label="Iniciar descanso de ${ex.r} segundos"><i class="f" style="width:0"></i><span>${restTxt(ex.r)}</span></button></div>`}).join('');
+  const goal=pl?`<div class="goal">🎯 ${ex.bw?'Peso corporal':fmt(pl[0].kg)+' kg'} en todas las series${pl.mode==='up'?' (sube)':pl.mode==='down'?' (baja)':''}. Busca ${ex.hi} reps en cada serie; si bajan por la fatiga, que no sea por debajo de ${ex.lo}.${pl.why?` <span class="mut">(${pl.why})</span>`:''}${pl.mode==='same'?` La última vez: ${pl.prev.join(' · ')}.`:''}</div>`:'';
+  const rows=Array.from({length:ex.s},(_,i)=>{const v=now&&now[i]||{},g=pl&&pl[i]||{};const hit=v.r>0&&g.r&&v.r>=g.r&&(v.kg??g.kg)>=g.kg;return`<div class="set${hit?' hit':''}"><span>Serie ${i+1}</span><input aria-label="Serie ${i+1} kg" data-ex="${ex.id}" data-i="${i}" data-f="kg" data-g="${g.kg??''}" type="number" step="0.5" inputmode="decimal" placeholder="${g.kg!=null&&!(ex.bw&&!g.kg)?fmt(g.kg):'–'}" value="${esc(v.kg??'')}"><input aria-label="Serie ${i+1} repeticiones" data-ex="${ex.id}" data-i="${i}" data-f="r" data-g="${g.r??''}" type="number" inputmode="numeric" placeholder="${g.ph??'–'}" value="${esc(v.r??'')}"><button class="rt" data-rest="${ex.r}" data-id="${ex.id}-${i}" aria-label="Iniciar descanso de ${ex.r} segundos"><i class="f" style="width:0"></i><span>${restTxt(ex.r)}</span></button><input type="hidden" data-ex="${ex.id}" data-i="${i}" data-f="e" value="${v.e??''}"><div class="feel" role="group" aria-label="Cómo te sentiste en la serie ${i+1}">${[3,1,0].map(n=>`<button type="button" data-feel="${n}" aria-pressed="${v.e===n}">${FEEL[n][0]} ${FEEL[n][1]}</button>`).join('')}</div></div>`}).join('');
   return`<div class="ex"><div class="eh">${ico(ex.id)}<div><div class="hd"><h3>${esc(ex.n)}</h3>${adv?`<span class="tag ${adv.c}">${adv.t}</span>`:''}</div><div class="mut small">${ex.s} × ${ex.lo}–${ex.hi} reps · descanso ${ex.r} s · ${esc(lastTxt)}</div>${ex.note?`<div class="small mut">${esc(ex.note)}</div>`:''}${goal}</div></div>${ex.warn?'<div class="warn">Carga la zona lumbar. Hazlo solo si tu coach o tu fisio te lo han dado de alta tras el dolor de espalda.</div>':''}<div class="sets"><div class="set h" aria-hidden="true"><span></span><span>${ex.bw?'lastre kg':'kg'}</span><span>reps</span><span>descanso</span></div>${rows}</div></div>`;
  }).join('')+elipCard();
  rtPaint();
@@ -804,6 +812,7 @@ function bindEntreno(){
  const key=()=>today()+'-'+curDay;
  // Al apuntar reps sin peso, se usa el peso sugerido; la serie se pone verde si llega al objetivo
  const hitPaint=row=>{if(!row)return;const [kg,r]=row.querySelectorAll('input');const gk=kg.dataset.g===''?null:+kg.dataset.g,gr=+r.dataset.g||0,vk=kg.value===''?gk:+kg.value;row.classList.toggle('hit',r.value!==''&&gr>0&&+r.value>=gr&&(gk==null||vk>=gk))};
+ $('#exs').addEventListener('click',e=>{const b=e.target.closest('[data-feel]');if(!b)return;const row=b.closest('.set'),h=row.querySelector('input[data-f=e]');const n=b.dataset.feel;h.value=h.value===n?'':n;row.querySelectorAll('[data-feel]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.feel===h.value));if(!S.sessions[key()])toast('Pulsa «Iniciar entreno» para guardar las series');h.dispatchEvent(new Event('change',{bubbles:true}))});
  $('#exs').addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.ex)hitPaint(i.closest('.set'))});
  $('#exs').addEventListener('change',e=>{const i=e.target;if(i.dataset&&i.dataset.f==='r'&&i.value!==''){const kg=i.closest('.set').querySelector('[data-f=kg]');if(kg.value===''&&kg.dataset.g!=='')kg.value=kg.dataset.g;hitPaint(i.closest('.set'))}},true);
  $('#exs').addEventListener('change',()=>{const s=S.sessions[key()];if(!s||s.done)return;Object.assign(s,collect());save('ses',key());renderHoy()});
