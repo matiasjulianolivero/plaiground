@@ -356,6 +356,10 @@ details ul{margin:0;padding-left:20px}
 .focus .fx{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px;box-shadow:none}
 @keyframes fin{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 .post{margin-top:14px}
+.pins{display:grid;gap:10px;margin-top:14px}
+.insc{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.insc .ii{flex:none;width:28px;text-align:center;font-size:21px;line-height:1.2}.insc>div{display:flex;flex-direction:column;gap:3px;min-width:0}.insc>div span{font-size:14px;color:var(--mut);line-height:1.4}
+.nx2{display:grid;gap:8px;margin-top:12px;font-size:14.5px;line-height:1.45}.nx2 .l{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 .meal.done{margin:10px 0}
 .ex.exdone{padding:0;border:0;background:none;box-shadow:none}
 .eht .hb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -1415,46 +1419,55 @@ document.addEventListener('input',e=>{if(e.target.id==='coachtxt')e.target.datas
 /* Análisis al terminar el entreno: base con reglas (siempre) y, si hay IA, análisis de Claude */
 function sessReport(key){
  const s=S.sessions[key];if(!s||!s.done)return null;const D=DAYS[s.day]||{ex:[]},r1=x=>Math.round(x*10)/10;
- const prevOf=id=>{const h=exHistory(id).filter(p=>p.d<s.date);return h.length?h[h.length-1].v:null};
- const ex=Object.entries(s.sets||{}).map(([id,a])=>{const def=D.ex.find(e=>e.id===id)||{n:EXNAME[id]||id,lo:0,hi:99,s:a.length};
-  const best=Math.max(...a.filter(x=>x.r>0).map(x=>e1(+x.kg||0,+x.r))),prev=prevOf(id),kg=a[0]&&a[0].kg;
-  return{id,def,a,best,prev,delta:prev?best-prev:null,feel0:a[0]?a[0].e:null,anyLimit:a.some(x=>x.e===0),low:a.some(x=>x.r>0&&x.r<def.lo),short:a.length<def.s,kg}});
- const up=ex.filter(x=>x.delta!=null&&x.delta>0.4).length,down=ex.filter(x=>x.delta!=null&&x.delta<-0.4).length;
- const titular=!ex.length?'Entreno apuntado':up>down?`Buen entreno: mejoras en ${up} de ${ex.length} ${ex.length===1?'ejercicio':'ejercicios'}`:down>up?`Sesión más floja: ${down} ${down===1?'ejercicio':'ejercicios'} por debajo de la anterior`:'Sesión sólida: mantienes tus marcas';
- const fl=ex.map(x=>x.a.map(y=>y.e)).flat().filter(v=>v!=null),cnt=v=>fl.filter(z=>z===v).length;
- const como=`${s.min?s.min+' minutos, ':''}${ex.length} ejercicios y ${ex.reduce((a,x)=>a+x.a.length,0)} series.${fl.length?` Sensaciones: ${cnt(3)} sobrado, ${cnt(1)} justo y ${cnt(0)} al límite.`:''}`;
- const evol=ex.map(x=>({ejercicio:x.def.n,comentario:`${x.a.map(y=>`${y.kg??'?'}×${y.r}`).join(', ')} · 1RM est. ${Math.round(x.best)}${x.def.id==='fondos'?' reps':' kg'}${x.delta==null?' (primer registro)':Math.abs(x.delta)<0.5?' (igual que la anterior)':` (${x.delta>0?'+':'−'}${fmt(r1(Math.abs(x.delta)))}${x.def.id==='fondos'?'':' kg'} frente a la anterior)`}`}));
- const mej=[];ex.forEach(x=>{const n=x.def.n;
-  if(x.feel0===3)mej.push(`${n}: la primera serie te sobró; la próxima vez sube peso.`);
-  else if(x.low)mej.push(`${n}: alguna serie quedó por debajo de ${x.def.lo} reps; mantén o baja un poco el peso.`);
-  if(s.day==='1'&&x.anyLimit&&['banca','militar'].includes(x.id))mej.push(`${n}: día de fuerza; intenta dejar 1 repetición en reserva en vez de ir al límite.`);
-  if(x.short)mej.push(`${n}: hiciste ${x.a.length} de ${x.def.s} series.`)});
- if(!mej.length)mej.push('Nada que corregir: misma técnica y a sumar la próxima vez.');
- const fort=`Hoy has trabajado ${(a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a.join(''))([...new Set(ex.flatMap(x=>(MUSC[x.id]||'').split(/, | y /)).filter(Boolean))])}. El día ${s.day} busca ${DAYGOAL[s.day]||'progresar de forma constante'}. En déficit calórico, mantener o subir la fuerza significa que conservas músculo mientras pierdes grasa.`;
- const obj=ex.filter(x=>x.def.id!=='fondos'&&x.best>0).slice(0,4).map(x=>{const t=x.best*1.03,inc=INC[x.id]||2.5,mid=(x.def.lo+x.def.hi)/2,w=Math.round(t/(1+mid/30)/inc)*inc;return`${x.def.n}: ≈${fmt(w)} kg × ${Math.round(mid)} reps en 4 semanas (1RM est. ${Math.round(t)} kg)`});
- return{titular,como_fue:como,evolucion:evol,mejorar:mej.slice(0,4),fortaleciendo:fort,objetivo_corto:obj,_ex:ex};
+ const ex=Object.entries(s.sets||{}).map(([id,a])=>{const def=D.ex.find(e=>e.id===id)||{id,n:EXNAME[id]||id,lo:0,hi:99,s:a.length};
+  const best=Math.max(...a.filter(x=>x.r>0).map(x=>e1(+x.kg||0,+x.r))),hist=exHistory(id).filter(p=>p.d<s.date),prev=hist.length?hist[hist.length-1].v:null,top=hist.length?Math.max(...hist.map(p=>p.v)):null;
+  const reps=a.map(x=>+x.r||0),drop=reps[0]?(reps[0]-Math.min(...reps))/reps[0]:0;
+  return{id,def,a,best,prev,top,hist,drop,reps,feel0:a[0]?a[0].e:null,anyLimit:a.some(x=>x.e===0),low:a.some(x=>x.r>0&&x.r<def.lo),kg:+(a[0]&&a[0].kg)||0}});
+ // Insights candidatos con prioridad: récords, listo para subir, bajar, fatiga, estancamiento
+ const SHORT={banca:'Banca',militar:'Militar',inclinado:'Inclinado',fondos:'Fondos',triceps:'Tríceps',jalon:'Jalón',remomanc:'Remo mancuerna',remobarra:'Remo barra',remopolea:'Remo polea',facepull:'Face pull',curl:'Curl',sentadilla:'Sentadilla',prensa:'Prensa',pmr:'Rumano',hipthrust:'Hip thrust',femoral:'Femoral',gemelos:'Gemelos'};
+ const C=[],UP=[],DN=[],nm=x=>SHORT[x.id]||x.def.n;
+ ex.forEach(x=>{const n=nm(x),bw=x.def.id==='fondos';
+  if(x.top!=null&&x.best>x.top+0.4)C.push({p:10,i:'🏆',t:`Récord en ${n}`,d:`1RM estimado ${Math.round(x.best)}${bw?' reps':' kg'}, ${fmt(r1(x.best-x.top))} por encima de tu mejor marca.`});
+  const pl=plan(x.def,x.a.map(y=>[+y.kg||0,+y.r||0,y.e??null]));
+  if(pl&&pl.mode==='up'&&!bw)UP.push(`${n} → ${fmt(pl[0].kg)} kg`);
+  if(pl&&pl.mode==='down'&&!bw)DN.push(`${n} → ${fmt(pl[0].kg)} kg`);
+  if(x.drop>=0.3&&x.reps.length>2)C.push({p:6,i:'📉',t:`Mucha fatiga en ${n}`,d:`De ${x.reps[0]} a ${Math.min(...x.reps)} reps. Usa el descanso completo antes de cada serie.`});
+  if(s.day==='1'&&x.anyLimit&&['banca','militar'].includes(x.id))C.push({p:6,i:'⚠️',t:`${n} al límite en día de fuerza`,d:'Deja 1 repetición en reserva: es fuerza, no fallo.'});
+  const h3=x.hist.slice(-2).map(p=>p.v).concat([x.best]);if(h3.length===3&&h3[2]<=h3[0]+0.4&&h3[1]<=h3[0]+0.4&&!C.some(c=>c.t.includes(n)))C.push({p:5,i:'⏸️',t:`${n} lleva 3 sesiones sin progresar`,d:'Céntrate en ganar 1 rep por serie con el mismo peso antes de subir.'});
+ });
+ if(UP.length)C.push({p:8,i:'🔼',t:UP.length===1?'Listo para subir':`${UP.length} ejercicios listos para subir`,d:`La primera serie llegó al tope o te sobró: ${UP.join(', ')}.`});
+ if(DN.length)C.push({p:7,i:'🔽',t:DN.length===1?'Un peso se te queda grande':`${DN.length} pesos se te quedan grandes`,d:`No llegaste al mínimo en la primera serie: ${DN.join(', ')}, con técnica limpia.`});
+ const vol=ex.reduce((a,x)=>a+x.a.reduce((b,y)=>b+(+y.kg||0)*(+y.r||0),0),0),prevS=Object.values(S.sessions).filter(o=>o.done!==false&&o.day===s.day&&o.date<s.date).sort((a,b)=>a.date<b.date?1:-1)[0];
+ if(prevS){const pv=Object.values(prevS.sets||{}).reduce((a,arr)=>a+arr.reduce((b,y)=>b+(+y.kg||0)*(+y.r||0),0),0);if(pv>0){const d=(vol-pv)/pv*100;if(Math.abs(d)>=8)C.push({p:4,i:'📊',t:`Volumen ${d>0?'+':'−'}${Math.round(Math.abs(d))} % frente al último ${DAYS[s.day].t.split(' · ')[0].toLowerCase()}`,d:d>0?'Más trabajo total: buena señal si la técnica se mantiene.':'Menos trabajo total; si fue por la espalda o el cansancio, bien gestionado.'})}}
+ if(ex.some(x=>['sentadilla','hipthrust','prensa'].includes(x.id))&&s.day==='3')C.push({p:3,i:'🛡️',t:'Lumbar',d:'Si no has notado molestias, buena señal: mantén la técnica antes de subir peso.'});
+ const ins=C.sort((a,b)=>b.p-a.p).slice(0,3);
+ if(!ins.length)ins.push({i:'✅',t:'Sesión sólida',d:'Mantienes tus marcas en todos los ejercicios. Misma técnica y a sumar la próxima vez.'});
+ const prs=C.filter(c=>c.i==='🏆').length,ups=UP.length,downs=DN.length;
+ const titular=prs?`${prs===1?'Un récord':prs+' récords'} hoy 💥`:ups>downs?'Buen entreno: estás listo para subir':downs?'Entreno exigente: toca ajustar pesos':'Entreno sólido';
+ const up1=ex.map(x=>({x,pl:plan(x.def,x.a.map(y=>[+y.kg||0,+y.r||0,y.e??null]))})).filter(o=>o.pl&&o.pl.mode!=='same'&&o.x.def.id!=='fondos').slice(0,2);
+ const proxima=up1.length?up1.map(o=>`${nm(o.x)} a ${fmt(o.pl[0].kg)} kg`).join(' y ')+'.':'Mismos pesos: busca 1 repetición más en cada serie.';
+ const main=ex.filter(x=>x.def.id!=='fondos'&&x.best>0).sort((a,b)=>b.best-a.best)[0];
+ const meta=main?(()=>{const t=main.best*1.03,inc=INC[main.id]||2.5,mid=Math.round((main.def.lo+main.def.hi)/2),w=Math.round(t/(1+mid/30)/inc)*inc;return`${nm(main)}: ${fmt(w)} kg × ${mid} (≈3 % más de fuerza, prudente en déficit).`})():'';
+ return{titular,insights:ins.map(({i,t,d})=>({icono:i,titulo:t,detalle:d})),proxima,meta_4_semanas:meta,_ex:ex,_min:s.min,_series:ex.reduce((a,x)=>a+x.a.length,0)};
 }
 function renderPost(){
  const el=$('#post');if(!el)return;const key=today()+'-'+curDay,s=S.sessions[key];
  if(!s||!s.done){el.innerHTML='';el.className='';return}
- const base=sessReport(key),R=s.ai&&s.ai.res?s.ai.res:base,E=x=>esc(String(x||'')),li=a=>(a||[]).map(x=>`<li>${x}</li>`).join('');
+ const base=sessReport(key),R=s.ai&&s.ai.res&&s.ai.res.insights?s.ai.res:base,E=x=>esc(String(x||''));
  el.className='card aic post';
- el.innerHTML=`<div class="row"><h3 style="flex:2 1 200px">📊 Análisis del entreno</h3>${aiReady()?`<button id="postai" class="${s.ai?'':'pri'}">${s.ai?'Volver a analizar':'✨ Analizar con IA'}</button>`:''}</div>
- <h4 class="ait">${E(R.titular)}</h4><p>${E(R.como_fue)}</p>
- <h5>📈 Cómo evoluciona</h5><ul>${li((R.evolucion||[]).map(x=>`<b>${E(x.ejercicio)}</b>: ${E(x.comentario)}`))}</ul>
- <h5>🎯 Para la próxima</h5><ul>${li((R.mejorar||[]).map(E))}</ul>
- <h5>💪 Qué estás fortaleciendo</h5><p>${E(R.fortaleciendo)}</p>
- <h5>🚀 Dónde puedes llegar en 4 semanas</h5><ul>${li((R.objetivo_corto||[]).map(E))}</ul>
- <p class="small mut" style="margin-top:10px">${s.ai?'Análisis de Claude con tus datos.':'Calculado con tus series; las metas son estimaciones (≈3 % más de fuerza en 4 semanas, prudente en déficit).'}</p>`;
+ el.innerHTML=`<div class="row"><h3 style="flex:2 1 200px">📊 Tu entreno</h3>${aiReady()?`<button id="postai" class="small${s.ai&&s.ai.res&&s.ai.res.insights?'':' pri'}">${s.ai&&s.ai.res&&s.ai.res.insights?'Volver a analizar':'✨ Analizar con IA'}</button>`:''}</div>
+ <h4 class="ait">${E(R.titular)}</h4><p class="small mut" style="margin:0">${base._min?base._min+' min · ':''}${base._ex.length} ejercicios · ${base._series} series</p>
+ <div class="pins">${(R.insights||[]).slice(0,3).map(x=>`<div class="insc"><span class="ii">${E(x.icono)}</span><div><b>${E(x.titulo)}</b><span>${E(x.detalle)}</span></div></div>`).join('')}</div>
+ <div class="nx2"><div><span class="l">Próxima vez</span>${E(R.proxima)}</div>${R.meta_4_semanas?`<div><span class="l">Meta a 4 semanas</span>${E(R.meta_4_semanas)}</div>`:''}</div>`;
 }
 async function postAI(key){
  const s=S.sessions[key];if(!s||!s.done||!aiReady())return;const b=$('#postai');if(b){b.disabled=true;b.textContent='Analizando…'}
  const base=sessReport(key);
  const data={entreno:{fecha:s.date,dia:DAYS[s.day]&&DAYS[s.day].t,minutos:s.min,series:Object.fromEntries((base._ex||[]).map(x=>[x.def.n,{rango:`${x.def.s}×${x.def.lo}–${x.def.hi}`,series:x.a.map(y=>`${y.kg??'?'} kg × ${y.r}${y.e!=null&&FEEL[y.e]?' ('+FEEL[y.e][1]+')':''}`),historico:exHistory(x.id).filter(p=>p.d<s.date).slice(-5).map(p=>`${p.d}: 1RM est. ${Math.round(p.v)}`)}]))},
-  analisis_base:{titular:base.titular,mejorar:base.mejorar,objetivo_corto:base.objetivo_corto},peso_medio_semanal:weekly().slice(-6).map(x=>[x.d,Math.round(x.v*10)/10]),
+  insights_base:base.insights,proxima_base:base.proxima,peso_medio_semanal:weekly().slice(-6).map(x=>[x.d,Math.round(x.v*10)/10]),
   contexto:'Dolor lumbar en el lado izquierdo tras el día de pierna del 10 de diciembre, ya mejor. Está en déficit calórico para perder grasa manteniendo músculo.'};
  try{let res;
-  if(!aiWeb&&typeof claude!=='undefined'&&sample){const o=await sample(AI_SYS+'\n\nAcabo de terminar este entrenamiento. Analízalo y devuelve SOLO un JSON válido con esta forma: {"titular":"","como_fue":"2-3 frases","evolucion":[{"ejercicio":"","comentario":""}],"mejorar":["hasta 4"],"fortaleciendo":"2-3 frases","objetivo_corto":["hasta 4 metas a 4 semanas con pesos y reps, prudentes en déficit"]}\n\nDatos (JSON):\n'+JSON.stringify(data),{modelTier:'default',cache:false});const m=o.text.match(/\{[\s\S]*\}/);res=JSON.parse(m?m[0]:o.text)}
+  if(!aiWeb&&typeof claude!=='undefined'&&sample){const o=await sample(AI_SYS+'\n\nAcabo de terminar este entrenamiento. Dame solo lo importante, breve: NO describas las series ni repitas las repeticiones; busca patrones (récords, fatiga, estancamiento, listo para subir, técnica, lumbar). Devuelve SOLO un JSON válido: {"titular":"máx 8 palabras","insights":[{"icono":"un emoji","titulo":"máx 7 palabras","detalle":"1 frase con el porqué y qué hacer"}],"proxima":"1 frase con pesos concretos","meta_4_semanas":"1 frase prudente en déficit"} con 2 o 3 insights.\n\nDatos (JSON):\n'+JSON.stringify(data),{modelTier:'default',cache:false});const m=o.text.match(/\{[\s\S]*\}/);res=JSON.parse(m?m[0]:o.text)}
   else{const r=await api('agenda/ai',{method:'POST',body:JSON.stringify({kind:'sesion',data})});if(!r.ok)throw Object.assign(new Error('ai'),{code:r.j.error==='ai_limit'?'rate_limited':r.j.error});res=r.j.result}
   if(!res||!SAFE(JSON.stringify(res)))throw new Error('x');s.ai={ts:Date.now(),res};save('ses',key);
  }catch(err){toast(err&&err.code==='rate_limited'?'Límite de IA de hoy alcanzado':'No se pudo analizar con IA; tienes el análisis con tus datos')}
