@@ -171,13 +171,17 @@ async function currentUser(req, env) {
 
 /* ---------- email ---------- */
 // Email de acceso a Mi Agenda: reutiliza la plantilla de Data y cambia los textos
-function agendaEmail(link) {
+function agendaEmail(link, code) {
   const e = loginEmail(link, 'es', 'Mi Agenda');
+  const pretty = code.slice(0, 3) + ' ' + code.slice(3);
+  // El código sirve cuando el enlace se abre en otro navegador (Chrome, Gmail) o desde la app en la pantalla de inicio
+  const codeRow = `<tr><td style="padding:0 0 22px;font-size:15px;line-height:1.55;color:#555A7A">¿Se abre en otro navegador? Escribe este código en la app, donde pediste el acceso:<div style="margin-top:10px;font-size:30px;font-weight:bold;letter-spacing:6px;color:#14162E">${pretty}</div></td></tr>`;
   return {
-    subject: 'Tu enlace para entrar en Mi Agenda',
+    subject: `${pretty} es tu código para Mi Agenda`,
     html: e.html.replace('>AI Brand Barometer<', '>Mi Agenda<').replace('Entra en Data plaiground', 'Entra en Mi Agenda')
-      .replace('Pulsa el botón para entrar. El enlace', 'Pulsa el botón para entrar y tener tus datos en todos tus dispositivos. El enlace'),
-    text: 'Entra en Mi Agenda (enlace válido 15 minutos): ' + link
+      .replace('Pulsa el botón para entrar. El enlace', 'Pulsa el botón para entrar y tener tus datos en todos tus dispositivos. El enlace')
+      .replace('<tr><td style="font-size:13px;line-height:1.5;color:#555A7A">', codeRow + '<tr><td style="font-size:13px;line-height:1.5;color:#555A7A">'),
+    text: `Tu código para Mi Agenda: ${pretty} (válido 15 minutos). O entra con este enlace: ${link}`
   };
 }
 function loginEmail(link, lang, product, save) {
@@ -552,7 +556,14 @@ async function requestLogin(req, env, url) {
   const base = (env.APP_URL || url.origin).replace(/\/$/, '');
   const aibb = body.next === '/ai-barometer/', agenda = body.next === '/miagendafit/';
   const link = aibb ? `${base}/ai-barometer/?login=${token}` : agenda ? `${base}/miagendafit/?login=${token}` : `${base}/data/app/?login=${token}`;
-  const ok = await sendEmail(env, email, Object.assign(agenda ? agendaEmail(link) : loginEmail(link, lang, aibb ? 'AI Brand Barometer' : ''), { kind: 'acceso' }));
+  let code = '';
+  if (agenda) {
+    // Código de 6 cifras, de un solo uso y con la misma caducidad que el enlace
+    const n = new Uint32Array(1); crypto.getRandomValues(n); code = String(n[0] % 1e6).padStart(6, '0');
+    await env.DB.prepare('INSERT INTO login_tokens (token_hash, email, created_at, expires_at, ip, accepted, lang) VALUES (?,?,?,?,?,?,?)')
+      .bind(await sha256('code:' + email + ':' + code), email, now, now + TOKEN_TTL_MIN * 60e3, ip, 1, lang).run();
+  }
+  const ok = await sendEmail(env, email, Object.assign(agenda ? agendaEmail(link, code) : loginEmail(link, lang, aibb ? 'AI Brand Barometer' : ''), { kind: 'acceso' }));
   await linkVisitor(req, env, email);
   if (!ok) return json({ error: 'email_failed' }, 502);
   return json({ ok: true });
@@ -560,14 +571,31 @@ async function requestLogin(req, env, url) {
 
 async function verifyLogin(req, env) {
   const body = await readJson(req);
-  const token = String(body.token || '');
-  if (!/^[a-f0-9]{64}$/.test(token)) return json({ error: 'invalid_token' }, 400);
   const now = Date.now();
-  const hash = await sha256(token);
+  let hash, codeEmail = null;
+  if (body.code != null) {
+    // Acceso con el código del email (Mi Agenda): máximo 5 intentos fallidos cada 15 minutos por email
+    codeEmail = String(body.email || '').trim().toLowerCase();
+    const code = String(body.code).replace(/\D/g, '');
+    if (!validEmail(codeEmail) || code.length !== 6) return json({ error: 'invalid_code' }, 400);
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS code_attempts (email TEXT NOT NULL, at INTEGER NOT NULL)').run();
+    const fails = await env.DB.prepare('SELECT COUNT(*) AS n FROM code_attempts WHERE email = ? AND at > ?').bind(codeEmail, now - 15 * 60e3).first();
+    if (fails.n >= 5) return json({ error: 'too_many_attempts' }, 429);
+    hash = await sha256('code:' + codeEmail + ':' + code);
+  } else {
+    const token = String(body.token || '');
+    if (!/^[a-f0-9]{64}$/.test(token)) return json({ error: 'invalid_token' }, 400);
+    hash = await sha256(token);
+  }
   // Marca el token como usado de forma atómica (solo funciona una vez)
   const used = await env.DB.prepare('UPDATE login_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING email, lang, accepted')
     .bind(now, hash, now).first();
-  if (!used) return json({ error: 'expired_or_used' }, 400);
+  if (!used) {
+    if (codeEmail) await env.DB.prepare('INSERT INTO code_attempts (email, at) VALUES (?, ?)').bind(codeEmail, now).run();
+    return json({ error: codeEmail ? 'wrong_code' : 'expired_or_used' }, 400);
+  }
+  // Enlace y código van juntos: al usar uno, el otro deja de valer
+  await env.DB.prepare('UPDATE login_tokens SET used_at = ? WHERE email = ? AND used_at IS NULL AND expires_at > ?').bind(now, used.email, now).run();
 
   let user = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(used.email).first();
   if (!user) {
@@ -605,6 +633,8 @@ async function deleteAccount(env, user) {
     env.DB.prepare('DELETE FROM dashboards WHERE user_id = ?').bind(user.id),
     env.DB.prepare(AGENDA_SCHEMA),
     env.DB.prepare('DELETE FROM agenda_items WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS code_attempts (email TEXT NOT NULL, at INTEGER NOT NULL)'),
+    env.DB.prepare('DELETE FROM code_attempts WHERE email = ?').bind(user.email),
     env.DB.prepare('DELETE FROM shares WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM email_log WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM ai_usage WHERE user_id = ?').bind(user.id),
