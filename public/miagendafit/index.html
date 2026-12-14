@@ -809,7 +809,7 @@ function renderWeek(){
   ['Elíptica','días de entreno',k=>planned(k)?!!(S.days[k]||{}).elip:null,'e'],
   ['Peso','pesarse cada día',k=>+(S.days[k]||{}).weight>0,'d'],
   ['Medidas','los viernes',k=>parseD(k).getDay()===5?weekMeasured(k):null,'w']];
- let tot=0,skip=0;
+ let tot=0,skip=0,totA=0;
  const html=rows.map(([l,s,f,kind])=>{
   const v=days.map(k=>k>tk?'f':(k===tk&&f(k)===false?'p':f(k)));
   let pct;
@@ -818,16 +818,18 @@ function renderWeek(){
   else if(kind==='e'){const td=v.filter(x=>x!==null&&x!=='f'&&x!=='p');if(!td.length){skip++;pct=null}else pct=td.filter(Boolean).length/td.length}
   else{const ok=v.filter(x=>x===true).length,dn=past.length-v.filter(x=>x==='p').length;if(!dn&&!ok){skip++;pct=null}else pct=ok/Math.max(dn,ok)}
   tot+=pct||0;
+  // Acumulado sobre el total de la semana: 7 días, 3 entrenos, 3 elípticas, 1 medición
+  const okN=v.filter(x=>x===true).length,pa=kind==='w'?(weekMeasured(days[4])?1:0):kind==='t'||kind==='e'?Math.min(1,okN/3):okN/7;totA+=pa;
   const cells=v.map(x=>x==='f'?'<div class="c"></div>':x==='p'?'<div class="c p" title="Hoy, en curso">…</div>':x===true?'<div class="c y">✓</div>':x===null?'<div class="c na"></div>':'<div class="c n"></div>').join('');
-  return`<div class="lb">${l}<small>${s}</small></div>${cells}<div class="pc">${pct==null?'–':Math.round(pct*100)+'%'}</div>`;
+  return`<div class="lb">${l}<small>${s}</small></div>${cells}<div class="pc">${Math.round(pa*100)}%</div>`;
  }).join('');
- const avg=Math.round(tot/Math.max(1,rows.length-skip)*100);
+ const avg=Math.round(totA/rows.length*100),pace=Math.round(tot/Math.max(1,rows.length-skip)*100);
  const f=d=>parseD(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
  $('#wk').innerHTML=`<div class="hd"><h3>${wkOff===0?'Esta semana':wkOff===-1?'Semana pasada':'Semana del '+f(days[0])}</h3><div class="nav2" style="display:flex;gap:6px;flex:none"><button id="wkp" aria-label="Semana anterior">‹</button><button id="wkn" aria-label="Semana siguiente" ${wkOff>=0?'disabled':''}>›</button></div></div>
  <div class="small mut">${f(days[0])} – ${f(days[6])}</div>
- <div class="wkt"><b>${avg}%</b><div class="big"><i style="width:${avg}%"></i></div><span class="small mut">cumplimiento ${wkOff===0?'hasta hoy':'de la semana'}</span></div>
+ <div class="wkt"><b>${avg}%</b><div class="big"><i style="width:${avg}%"></i></div><span class="small mut">${wkOff===0?`de la semana completa · ritmo hasta hoy: <b>${pace} %</b>`:'de la semana'}</span></div>
  <div class="scroll"><div class="wg"><div></div>${days.map(k=>`<div class="dh ${k===tk?'td':''}">${esc(parseD(k).toLocaleDateString('es-ES',{weekday:'narrow'}))}</div>`).join('')}<div></div>${html}</div></div>
- <p class="small mut" style="margin-bottom:0">Verde: cumplido. Coral: no cumplido. Borde azul con «…»: hoy, aún en curso (no resta hasta que acabe el día). Gris discontinuo: no aplica (día sin entreno). El entreno cuenta sobre 3 sesiones; el resto, sobre los días ya cerrados.</p>`;
+ <p class="small mut" style="margin-bottom:0">Verde: cumplido. Coral: no cumplido. Borde azul con «…»: hoy, aún en curso (no resta hasta que acabe el día). Gris discontinuo: no aplica (día sin entreno). Cada porcentaje es lo acumulado sobre el total de la semana: 7 días, 3 entrenos, 3 elípticas y 1 medición los viernes. El «ritmo hasta hoy» compara con lo que era posible hasta ahora.</p>`;
 }
 
 /* Pestaña Dieta */
