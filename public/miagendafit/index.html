@@ -239,6 +239,7 @@ details ul{margin:0;padding-left:20px}
 <section id="t-dieta" class="band hide"><div class="wrap">
 <div class="tot"><span><b id="dk">0</b> / <span id="dkt">1956</span> kcal</span><span><b id="dp" style="color:var(--bl)">0</b> / <span id="dpt">140</span> g proteína</span><span id="dleft" class="mut"></span></div>
 <p class="small mut">Calorías del plan de tu coach. La proteína de cada opción es una estimación mía (≈) a partir de los ingredientes.</p>
+<div class="card nx" id="nxt"></div>
 <div id="meals"></div>
 
 <div class="card">
@@ -347,6 +348,13 @@ details ul{margin:0;padding-left:20px}
 .fig{background:var(--gl);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--sh)}
 .fig{display:flex;flex-direction:column;gap:2px}
 .fig .sp2{display:block;width:100%;height:30px;margin-top:6px;overflow:visible}
+.nx{border-color:light-dark(#BFE9E3,#1E5A55)}
+.nxo{display:grid;gap:8px;margin-top:12px}
+.nxi{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--paper)}
+.nxi>div{display:flex;flex-direction:column;gap:2px;min-width:0}.nxi.best{border-color:#19B5A5;background:light-dark(#F0FBF9,#123A38)}
+.nxi button{flex:none}
+#coachtxt{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.5;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--paper);color:inherit;resize:vertical}
+.cbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .aic{border-color:light-dark(#C9CBF7,#3A3E7A);background:linear-gradient(160deg,light-dark(#F7F7FF,#1A1D45),light-dark(#EEF0FF,#15183A))}
 .aic .ait{font-family:'Bricolage Grotesque',sans-serif;font-size:21px;line-height:1.25;margin:6px 0 4px}
 .aic h5{margin:16px 0 4px;font-size:15px}.aic ul{margin:4px 0 0;padding-left:20px;line-height:1.5}.aic li{margin:4px 0}.aic p{line-height:1.5}
@@ -370,6 +378,7 @@ details ul{margin:0;padding-left:20px}
 <section id="t-progreso" class="band hide"><div class="wrap">
 <h2 id="ptitle">Tu evolución</h2><p class="mut" id="psub" style="margin:6px 0 0"></p>
 <div class="card aic hide" id="aic"><div class="row"><h3 style="flex:2 1 200px">🧠 Análisis con IA</h3><button id="aib" class="pri hide">Analizar mis últimas semanas</button></div><p class="small mut" style="margin:6px 0 0">Claude revisa tus pesos, series con sensaciones, dieta y pasos de las últimas 6 semanas, con las reglas de tu coach, y te dice qué ajustar.</p><div id="aiout"></div></div>
+<div class="card" id="coachc"><h3>💬 Resumen para tu coach</h3><p class="small mut" style="margin:4px 0 10px">Tu semana en un mensaje listo para WhatsApp. Puedes editarlo antes de enviarlo.</p><textarea id="coachtxt" rows="9" aria-label="Mensaje para tu coach"></textarea><div class="cbtns"><button id="coachgen" class="pri">Actualizar</button><button id="coachcopy">Copiar</button><button id="coachwa">Abrir WhatsApp</button></div></div>
 <div class="days kper" id="kper" style="margin-top:16px;max-width:300px;grid-template-columns:repeat(2,minmax(0,1fr))"><button data-p="w" aria-pressed="true"><b>Semanal</b></button><button data-p="m" aria-pressed="false"><b>Mensual</b></button></div><div id="figs"></div>
 <div class="card"><h3>Peso medio semanal</h3><svg id="cw" class="chart" role="img" aria-label="Peso medio semanal"></svg></div>
 <div class="card"><h3>Medidas desde abril</h3><div id="meas"></div></div>
@@ -806,6 +815,7 @@ function renderDieta(){
   return`<div class="meal"><div class="hd"><h3>${m.name}</h3><button data-clear="${m.id}" class="small" ${sel?'':'hidden'}>Quitar</button></div><div class="opts">`+mealOpts(m.id).map(o=>`<button class="opt" data-m="${m.id}" data-o="${esc(o.id)}" aria-pressed="${sel===o.id}"><span class="n">${esc(o.n)}</span>${o.it?ingList(o.it):ingList(o.n)}<span class="k"><span>${esc(o.k)} kcal</span><span class="p">≈${esc(o.p)} g prot.</span></span></button>`).join('')+'</div>'+pick+'</div>';
  }).join('');
  $('#exts').innerHTML=(r.extras||[]).map((e,i)=>`<div class="ext"><span>${esc(e.n)}${e.v?` · <span class="mut">${esc(e.v)}</span>`:''}</span><span>${esc(e.k)} kcal · ${esc(e.p)} g <button data-del="${i}" aria-label="Quitar">Quitar</button></span></div>`).join('')||'<p class="small mut">Nada fuera del plan hoy.</p>';
+ renderNext();
 }
 function bindDieta(){
  $('#meals').addEventListener('click',e=>{
@@ -936,7 +946,7 @@ let kper='w';
 function buckets(per,n){const out=[],t=new Date();for(let i=n-1;i>=0;i--){let a,b;if(per==='w'){a=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)-7*i);b=new Date(a);b.setDate(a.getDate()+6)}else{a=new Date(t.getFullYear(),t.getMonth()-i,1);b=new Date(t.getFullYear(),t.getMonth()-i+1,0)}out.push({a:dkey(a),b:dkey(b)})}return out}
 document.addEventListener('click',e=>{const b=e.target.closest('#kper button');if(!b)return;kper=b.dataset.p;document.querySelectorAll('#kper button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderProg()});
 function renderProg(){
- try{renderAi()}catch(e){}
+ try{renderAi();renderCoach()}catch(e){}
  const K=kpis(),w=K.w,cur=K.cur,r1=x=>Math.round(x*10)/10;
  const tr=Math.abs(K.slope)<0.15?'peso estable':K.slope<0?`bajando ≈${fmt(r1(-K.slope))} kg por semana`:`subiendo ≈${fmt(r1(K.slope))} kg por semana`;
  $('#psub').textContent=`Desde abril: −${fmt(r1(90.1-cur))} kg y −${fmt(r1(MEAS[0][1]-K.waist))} cm de cintura. Últimas 8 semanas: ${tr}.`;
@@ -1245,6 +1255,63 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#aib');if(
   const k=today(),r=dayRec(k);r.ai={ts:Date.now(),res};save('day',k);renderAi();$('#aic').scrollIntoView({behavior:'smooth',block:'start'})}
  catch(err){toast(err&&err.code==='rate_limited'?'Has llegado al límite de hoy; prueba mañana':err&&err.code==='ai_owner_only'?'La IA solo está activa para la cuenta del titular':err&&err.code==='ai_not_configured'?'Falta configurar la clave de Anthropic en el servidor':'No se pudo hacer el análisis; prueba otra vez')}
  b.disabled=false;b.textContent=t0});
+
+/* ¿Qué como ahora? — elige la opción del plan que mejor encaja con lo que queda hoy (sin IA) */
+function nextMeal(){
+ const MORDER=['desayuno','comida','snack','pre','cena'];
+ const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings,eaten=r.meals||{};
+ const rest=MORDER.filter(m=>(m!=='pre'||r.trainDay)&&!eaten[m]);if(!rest.length)return null;
+ const mid=rest[0],avgK=m=>{const o=mealOpts(m);return o.reduce((a,x)=>a+x.k,0)/o.length},avgP=m=>{const o=mealOpts(m);return o.reduce((a,x)=>a+x.p,0)/o.length};
+ const kLeft=Math.max(0,st.kcal-T.k),pLeft=Math.max(0,st.prot-T.p),sumK=rest.reduce((a,m)=>a+avgK(m),0),sumP=rest.reduce((a,m)=>a+avgP(m),0);
+ const bK=kLeft*avgK(mid)/sumK,bP=pLeft*avgP(mid)/sumP;
+ // variedad: lo comido en los últimos 3 días resta puntos
+ const recent={};for(let i=1;i<=3;i++){const d=new Date();d.setDate(d.getDate()-i);const m=((S.days[dkey(d)]||{}).meals||{})[mid];if(m)recent[m]=(recent[m]||0)+1}
+ const sc=mealOpts(mid).map(o=>{const kd=Math.abs(o.k-bK)/Math.max(bK,150),pd=Math.max(0,bP-o.p)/Math.max(bP,10);return{o,s:kd+2*pd+0.15*(recent[o.id]||0),why:[o.k<=bK*1.1?'entra en lo que te queda':'algo por encima de lo que te queda',o.p>=bP?'cubre tu proteína':'',recent[o.id]?'':'no la has repetido estos días'].filter(Boolean)}}).sort((a,b)=>a.s-b.s);
+ return{mid,name:MEALS.find(x=>x.id===mid).name,kLeft,pLeft,bK,bP,top:sc.slice(0,2),rest:rest.length};
+}
+function renderNext(){
+ const el=$('#nxt');if(!el)return;const N=nextMeal();
+ if(!N){el.innerHTML=`<h3>🍽️ Día completo</h3><p class="small mut" style="margin:4px 0 0">Ya has apuntado todas las comidas del plan de hoy.</p>`;return}
+ el.innerHTML=`<div class="row"><h3 style="flex:2 1 200px">🍽️ ¿Qué como ahora?</h3><span class="tag">${N.name}</span></div>
+ <p class="small mut" style="margin:4px 0 0">Te quedan <b>${Math.round(N.kLeft)} kcal</b> y <b>${Math.round(N.pLeft)} g de proteína</b> para ${N.rest} ${N.rest===1?'comida':'comidas'}. Para ${N.name.toLowerCase()} lo ideal son unas ${Math.round(N.bK/10)*10} kcal y ${Math.round(N.bP)} g de proteína.</p>
+ <div class="nxo">${N.top.map((x,i)=>`<div class="nxi${i?'':' best'}"><div><b>${i?'También encaja':'⭐ Mejor opción'}: ${esc(x.o.n)}</b><span class="small mut">${x.o.k} kcal · ≈${x.o.p} g prot. · ${x.why.join(', ')}</span></div><button data-nx="${esc(x.o.id)}" data-m="${N.mid}"${i?'':' class="pri"'}>Elegir</button></div>`).join('')}</div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;const k=today(),r=dayRec(k);snap(k);r.meals=r.meals||{};r.meals[b.dataset.m]=b.dataset.nx;if(r.skip)delete r.skip[b.dataset.m];save('day',k);renderDieta();renderHoy();undoT('Comida apuntada')});
+
+/* Resumen para tu coach: con IA si está disponible; si no, plantilla con los datos */
+function coachData(){
+ const K=kpis(),r1=x=>Math.round(x*10)/10,wk=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);wk.push(dkey(d))}
+ const ses=Object.values(S.sessions).filter(s=>s.done!==false&&s.date&&s.date>=wk[6]).sort((a,b)=>a.date<b.date?-1:1);
+ const best=ses.flatMap(s=>Object.entries(s.sets||{}).map(([id,a])=>{const t=a[0];return t?`${EXNAME[id]||id} ${t.kg??'?'}×${a.map(x=>x.r).join('/')}${a.some(x=>x.e===0)?' (al límite)':a[0].e===3?' (sobrado)':''}`:null})).filter(Boolean);
+ const closed=wk.filter(k=>k<today()&&Object.keys((S.days[k]||{}).meals||{}).length),pAvg=closed.length?closed.reduce((a,k)=>a+dayTot(k).p,0)/closed.length:null;
+ return{K,r1,ses,best,pAvg,elip:wk.filter(k=>(S.days[k]||{}).elip).length};
+}
+function coachTemplate(){
+ const {K,r1,ses,best,elip,pAvg}=coachData();
+ return [`¡Buenas! Te paso el resumen de la semana:`,
+ `• Peso: ${String(r1(K.cur)).replace('.',',')} kg de media (${K.cur-K.prev<=0?'−':'+'}${String(r1(Math.abs(K.cur-K.prev))).replace('.',',')} kg vs la anterior). Cintura: ${String(K.waist).replace('.',',')} cm.`,
+ `• Dieta: ${K.diet==null?'sin datos suficientes':Math.round(K.diet*100)+' % de comidas del plan'} (objetivo 85–90 %). ${pAvg?'Proteína media: '+Math.round(pAvg)+' g.':''}`,
+ `• Entrenos: ${ses.length} de 3${elip?` · elíptica ${elip} ${elip===1?'día':'días'}`:''}.`,
+ best.length?`• Series: ${best.slice(0,6).join(' · ')}.`:'',
+ `¿Algo que cambiar para la semana que viene?`].filter(Boolean).join('\n');
+}
+function renderCoach(){
+ const el=$('#coachc');if(!el)return;const L=Object.entries(S.days).filter(([,r])=>r&&r.coachMsg).sort((a,b)=>a[0]<b[0]?1:-1)[0];
+ const ta=$('#coachtxt');if(!ta.dataset.dirty&&document.activeElement!==ta)ta.value=L?L[1].coachMsg:coachTemplate();
+ $('#coachgen').textContent=aiReady()?'✨ Redactar con IA':'Actualizar con mis datos';
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('#coachgen,#coachcopy,#coachwa');if(!b)return;const ta=$('#coachtxt');
+ if(b.id==='coachcopy'){try{await navigator.clipboard.writeText(ta.value);toast('Copiado: pégalo en WhatsApp')}catch(_){ta.select();toast('Selecciona y copia el texto')}return}
+ if(b.id==='coachwa'){window.open('https://wa.me/?text='+encodeURIComponent(ta.value),'_blank');return}
+ if(!aiReady()){const k=today(),r=dayRec(k);r.coachMsg=coachTemplate();save('day',k);delete $('#coachtxt').dataset.dirty;renderCoach();toast('Resumen actualizado');return}
+ b.disabled=true;const t0=b.textContent;b.textContent='Redactando…';
+ try{const out=await aiCall('texto',{prompt:`Escribe el mensaje de WhatsApp que Matías le manda a su entrenador con el resumen de su semana. En primera persona, español de España, tono cercano pero directo, máximo 120 palabras, con viñetas cortas (•). Incluye: peso medio y tendencia, cintura si hay dato, % de cumplimiento de la dieta frente al 85–90 %, entrenos hechos y lo más destacado de las series (progresos, sensaciones, si alguna fue al límite), molestias si las hay, y termina con 1-2 preguntas útiles para el entrenador. No inventes datos; si falta algo, no lo menciones. Devuelve solo el mensaje.\n\nResumen base:\n${coachTemplate()}\n\nDatos (JSON):\n${JSON.stringify(aiData())}`});
+  const t=String(out.texto||'').trim();if(!t||!SAFE(t))throw new Error('x');const k=today(),r=dayRec(k);r.coachMsg=t.slice(0,1500);save('day',k);delete $('#coachtxt').dataset.dirty;renderCoach();toast('Resumen listo')}
+ catch(err){toast(err&&err.code==='rate_limited'?'Límite de hoy alcanzado; prueba mañana':'No se pudo redactar; tienes la versión con tus datos')}
+ b.disabled=false;b.textContent=t0;
+});
+document.addEventListener('input',e=>{if(e.target.id==='coachtxt')e.target.dataset.dirty='1'});
 
 /* Conexión con Claude: db privado y análisis */
 (async()=>{
