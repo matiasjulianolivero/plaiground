@@ -295,9 +295,15 @@ details ul{margin:0;padding-left:20px}
 .set input{text-align:center;font-size:18px;min-height:48px;font-weight:700;color:var(--ink)}
 .set input::placeholder{color:light-dark(#A7AACB,#6B6F9C);font-weight:500;opacity:1}
 .set.hit input{color:var(--ok);border-color:rgba(25,181,165,.55);background:rgba(25,181,165,.08)}
-.goal{margin-top:6px;font-size:14px;font-weight:600;color:var(--ink)}
+.goal{font-weight:600;color:var(--ink)}
 .set.h span{font-size:13px;text-align:center;font-weight:500}.set.h span:first-child{text-align:left}
-.eh{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.eh{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
+.eh .ico{width:76px;height:62px}
+.eht{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.eht h3{margin:0;line-height:1.15}
+.emeta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:14px;color:var(--mut)}
+.enote{margin-top:8px;font-size:14px;color:var(--mut);line-height:1.45}
+.ex .goal{margin-top:10px;padding:10px 12px;border-radius:14px;background:light-dark(#EEF0FF,#22254A);font-size:14.5px;line-height:1.45}
+.ex .goal .mut{font-weight:500}
 .ico{width:96px;height:79px;background:var(--paper);border-radius:18px;border:1px solid var(--line)}
 .ico .b{stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;fill:none}.ico circle.b{fill:var(--ink)}
 .ico .e{stroke:var(--or);stroke-width:4;stroke-linecap:round;fill:none}.ico circle.e,.ico rect.e{fill:var(--or2)}
@@ -799,7 +805,7 @@ function renderEntreno(){
   const pl=plan(ex,last);
   const goal=pl?`<div class="goal">🎯 ${ex.bw?'Peso corporal':fmt(pl[0].kg)+' kg'} en todas las series${pl.mode==='up'?' (sube)':pl.mode==='down'?' (baja)':''}. Busca ${ex.hi} reps en cada serie; si bajan por la fatiga, que no sea por debajo de ${ex.lo}.${pl.why?` <span class="mut">(${pl.why})</span>`:''}${pl.mode==='same'?` La última vez: ${pl.prev.join(' · ')}.`:''}</div>`:'';
   const rows=Array.from({length:ex.s},(_,i)=>{const v=now&&now[i]||{},g=pl&&pl[i]||{};const hit=v.r>0&&g.r&&v.r>=g.r&&(v.kg??g.kg)>=g.kg;return`<div class="set${hit?' hit':''}"><span>Serie ${i+1}</span><input aria-label="Serie ${i+1} kg" data-ex="${ex.id}" data-i="${i}" data-f="kg" data-g="${g.kg??''}" type="number" step="0.5" inputmode="decimal" placeholder="${g.kg!=null&&!(ex.bw&&!g.kg)?fmt(g.kg):'–'}" value="${esc(v.kg??'')}"><input aria-label="Serie ${i+1} repeticiones" data-ex="${ex.id}" data-i="${i}" data-f="r" data-g="${g.r??''}" type="number" inputmode="numeric" placeholder="${g.ph??'–'}" value="${esc(v.r??'')}"><button class="rt" data-rest="${ex.r}" data-id="${ex.id}-${i}" aria-label="Iniciar descanso de ${ex.r} segundos"><i class="f" style="width:0"></i><span>${restTxt(ex.r)}</span></button><input type="hidden" data-ex="${ex.id}" data-i="${i}" data-f="e" value="${v.e??''}"><div class="feel" role="group" aria-label="Cómo te sentiste en la serie ${i+1}">${[3,1,0].map(n=>`<button type="button" data-feel="${n}" aria-pressed="${v.e===n}">${FEEL[n][0]} ${FEEL[n][1]}</button>`).join('')}</div></div>`}).join('');
-  return`<div class="ex"><div class="eh">${ico(ex.id)}<div><div class="hd"><h3>${esc(ex.n)}</h3>${adv?`<span class="tag ${adv.c}">${adv.t}</span>`:''}</div><div class="mut small">${ex.s} × ${ex.lo}–${ex.hi} reps · descanso ${ex.r} s · ${esc(lastTxt)}</div>${ex.note?`<div class="small mut">${esc(ex.note)}</div>`:''}${goal}</div></div>${ex.warn?'<div class="warn">Carga la zona lumbar. Hazlo solo si tu coach o tu fisio te lo han dado de alta tras el dolor de espalda.</div>':''}<div class="sets"><div class="set h" aria-hidden="true"><span></span><span>${ex.bw?'lastre kg':'kg'}</span><span>reps</span><span>descanso</span></div>${rows}</div></div>`;
+  return`<div class="ex"><div class="eh">${ico(ex.id)}<div class="eht"><h3>${esc(ex.n)}</h3>${adv?`<span class="tag ${adv.c}">${adv.t}</span>`:''}</div></div><div class="emeta"><span>${ex.s} × ${ex.lo}–${ex.hi} reps</span><span>⏱ ${ex.r} s</span><span>${esc(lastTxt)}</span></div>${ex.note?`<div class="enote">${esc(ex.note)}</div>`:''}${goal}${ex.warn?'<div class="warn">Carga la zona lumbar. Hazlo solo si tu coach o tu fisio te lo han dado de alta tras el dolor de espalda.</div>':''}<div class="sets"><div class="set h" aria-hidden="true"><span></span><span>${ex.bw?'lastre kg':'kg'}</span><span>reps</span><span>descanso</span></div>${rows}</div></div>`;
  }).join('')+elipCard();
  rtPaint();
 }
