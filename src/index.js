@@ -73,14 +73,12 @@ const AGENDA_TOOL = { name: 'analisis', description: 'Análisis de las últimas 
   dieta: { type: 'string', description: '1-3 frases sobre la dieta y el cumplimiento frente al 85-90 %' },
   para_coach: { type: 'array', items: { type: 'string' }, description: 'Hasta 3 temas o preguntas para comentar con el entrenador' }
 }, required: ['titular', 'resumen', 'bien', 'mejorar', 'entreno', 'dieta', 'para_coach'] } };
-const SESSION_TOOL = { name: 'sesion', description: 'Análisis del entrenamiento recién terminado', input_schema: { type: 'object', properties: {
-  titular: { type: 'string', description: 'Una frase sobre cómo fue el entreno' },
-  como_fue: { type: 'string', description: '2-3 frases: intensidad, sensaciones y comparación con la sesión anterior' },
-  evolucion: { type: 'array', items: { type: 'object', properties: { ejercicio: { type: 'string' }, comentario: { type: 'string' } }, required: ['ejercicio', 'comentario'] }, description: 'Un comentario por ejercicio con datos (1RM estimado, reps, frente a la anterior)' },
-  mejorar: { type: 'array', items: { type: 'string' }, description: 'Hasta 4 ajustes concretos para la próxima vez' },
-  fortaleciendo: { type: 'string', description: '2-3 frases: qué músculos y capacidades está desarrollando y para qué le sirve' },
-  objetivo_corto: { type: 'array', items: { type: 'string' }, description: 'Hasta 4 metas realistas para las próximas 4 semanas, con pesos y reps' }
-}, required: ['titular', 'como_fue', 'evolucion', 'mejorar', 'fortaleciendo', 'objetivo_corto'] } };
+const SESSION_TOOL = { name: 'sesion', description: 'Insights clave del entrenamiento recién terminado', input_schema: { type: 'object', properties: {
+  titular: { type: 'string', description: 'Veredicto en 8 palabras como máximo' },
+  insights: { type: 'array', maxItems: 3, items: { type: 'object', properties: { icono: { type: 'string', description: 'Un emoji' }, titulo: { type: 'string', description: 'Máximo 7 palabras' }, detalle: { type: 'string', description: 'Una frase: por qué importa y qué hacer' } }, required: ['icono', 'titulo', 'detalle'] }, description: '2 o 3 insights: récords, fatiga, estancamiento, listo para subir, técnica, lumbar. Nada de describir series.' },
+  proxima: { type: 'string', description: 'Una frase con los pesos concretos para la próxima sesión' },
+  meta_4_semanas: { type: 'string', description: 'Una frase con una meta prudente a 4 semanas (está en déficit)' }
+}, required: ['titular', 'insights', 'proxima', 'meta_4_semanas'] } };
 const TEXT_TOOL = { name: 'responder', description: 'Respuesta en texto', input_schema: { type: 'object', properties: { texto: { type: 'string' } }, required: ['texto'] } };
 async function agendaAi(req, env, user) {
   if (!env.ANTHROPIC_API_KEY) return json({ error: 'ai_not_configured' }, 503);
@@ -92,7 +90,7 @@ async function agendaAi(req, env, user) {
   const res = kind === 'texto'
     ? await callClaude(env, { maxTokens: 900, system: AGENDA_SYS, user: String(body.prompt || '').slice(0, 12000), tool: TEXT_TOOL })
     : kind === 'sesion'
-    ? await callClaude(env, { maxTokens: 2000, system: AGENDA_SYS, user: 'Acabo de terminar este entrenamiento. Analízalo: cómo fue, cómo evoluciona cada ejercicio, qué mejorar, qué estoy fortaleciendo y metas realistas para las próximas 4 semanas (en déficit calórico la fuerza sube despacio: sé prudente).\nDatos (JSON):\n' + clip(body.data, 60000), tool: SESSION_TOOL })
+    ? await callClaude(env, { maxTokens: 900, system: AGENDA_SYS, user: 'Acabo de terminar este entrenamiento. Dame solo lo importante y breve: 2 o 3 insights clave (récords, fatiga, estancamiento, listo para subir, técnica, lumbar), qué hacer la próxima vez y una meta prudente a 4 semanas (estoy en déficit). No describas las series ni repitas las repeticiones.\nDatos (JSON):\n' + clip(body.data, 60000), tool: SESSION_TOOL })
     : await callClaude(env, { maxTokens: 2500, system: AGENDA_SYS, user: `Analiza mis últimas semanas y dime qué ajustar. Hoy es ${new Date().toISOString().slice(0, 10)}.\nDatos de la app (JSON):\n` + clip(body.data, 80000), tool: AGENDA_TOOL });
   await logAi(env, user, 'agenda_' + kind, res);
   if (!res.input) return json({ error: 'ai_failed' }, 502);
