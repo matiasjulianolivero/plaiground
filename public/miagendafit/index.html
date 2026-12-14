@@ -437,6 +437,8 @@ const MEALS=[
 {id:'c6',n:'Gnocchi con pechuga',it:'150 g gnocchi, 10 g aceite, 100 g verdura, 160 g pechuga de pollo',k:546,p:42},
 {id:'c7',n:'Hamburguesa de pollo con boniato',it:'60 g pan, 160 g hamburguesa de pollo, 100 g verdura, 25 g mozzarella, 150 g boniato',k:621,p:40}]},
 {id:'cena',name:'Cena',opts:[
+{id:'n1',n:'Pan de molde con huevo y pavo',it:'70 g pan de molde sin gluten, 100 g huevo cocido, 100 g tomate, 100 g fruta, 130 g pechuga de pavo',k:554,p:47},
+{id:'n2',n:'Tortilla con queso y pan',it:'150 g tortilla de huevos o huevos revueltos, 40 g queso havarti light, 100 g tomate, 50 g pan tostado',k:508,p:34},
 {id:'n3',n:'Ternera con aguacate y cereales',it:'70 g aguacate, 50 g cereales, 100 g verdura, 150 g ternera',k:515,p:36},
 {id:'n4',n:'Pechuga con patata',it:'330 g patata cruda, 200 g pechuga a la plancha, 100 g verdura, 5 g aceite',k:521,p:50}]},
 {id:'snack',name:'Snack',opts:[
@@ -547,9 +549,9 @@ function undoT(msg){if(!UNDO)return;const u=UNDO;toast(msg,()=>{S.days[u.k]=u.v=
 
 /* Cálculos */
 const allOpts=()=>{const m={};MEALS.forEach(x=>x.opts.forEach(o=>m[o.id]=o));S.custom.forEach(o=>m[o.id]=o);return m};
-const EMO=[['crema de cacahuete','🥜'],['frutos secos','🌰'],['chocolate','🍫'],['hamburguesa','🍔'],['bagel','🥯'],['tortilla','🌮'],['pavo','🦃'],['jamón','🍖'],['lomo','🥓'],['pechuga','🍗'],['pollo','🍗'],['carne','🥩'],['ternera','🥩'],['pescado','🐟'],['atún','🐟'],['huevo','🥚'],['mozzarella','🧀'],['queso','🧀'],['yogur','🥣'],['proteínas','🥣'],['leche','🥛'],['avena','🌾'],['cereales','🍚'],['arroz','🍚'],['gnocchi','🥟'],['pasta','🍝'],['pan','🍞'],['boniato','🍠'],['patata','🥔'],['aguacate','🥑'],['tomate','🍅'],['pimiento','🫑'],['verdura','🥦'],['plátano','🍌'],['fruta','🍎'],['miel','🍯'],['aceite','🫒']];
+const EMO=[['crema de cacahuete','🥜'],['frutos secos','🌰'],['chocolate','🍫'],['hamburguesa','🍔'],['bagel','🥯'],['tortilla de huevo','🍳'],['huevos revueltos','🍳'],['tortilla','🌮'],['pavo','🦃'],['jamón','🍖'],['lomo','🥓'],['pechuga','🍗'],['pollo','🍗'],['carne','🥩'],['ternera','🥩'],['pescado','🐟'],['atún','🐟'],['huevo','🥚'],['mozzarella','🧀'],['queso','🧀'],['yogur','🥣'],['proteínas','🥣'],['leche','🥛'],['avena','🌾'],['cereales','🍚'],['arroz','🍚'],['gnocchi','🥟'],['pasta','🍝'],['pan','🍞'],['boniato','🍠'],['patata','🥔'],['aguacate','🥑'],['tomate','🍅'],['pimiento','🫑'],['verdura','🥦'],['plátano','🍌'],['fruta','🍎'],['miel','🍯'],['aceite','🫒']];
 const ingList=s=>'<ul class="ing">'+String(s||'').split(/,\s*/).filter(Boolean).map(x=>{const t=x.trim(),l=t.toLowerCase(),e=(EMO.find(([k])=>l.includes(k))||[,'🍽️'])[1],m=t.match(/^([\d.,]+\s*(?:g|ml|kg)?)\s+(.*)$/);return`<li><span aria-hidden="true">${e}</span><span>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(t)}</span></li>`}).join('')+'</ul>';
-const NUT=[['crema de cacahuete',600,25],['frutos secos',600,18],['chocolate',600,10],['hamburguesa',160,18],['bagel',270,10],['tortilla',300,8],['pavo',100,19],['jamón',240,31],['lomo',250,38],['pechuga',110,23],['pollo',110,23],['carne',137,21],['ternera',140,21],['pescado',180,20],['mozzarella light',160,19],['mozzarella',250,18],['queso',300,22],['yogur griego',70,6],['yogur',60,10],['proteínas',70,10],['leche',13,0.5],['avena',370,13],['cereales',370,9],['arroz',350,7],['gnocchi',150,3.5],['pasta',350,12],['pan',260,9],['boniato',86,1.6],['patata',80,2],['aguacate',160,2],['tomate',25,1],['pimiento',25,1],['verdura',30,2],['plátano',90,1],['fruta',50,0.6],['miel',304,0],['aceite',900,0]];
+const NUT=[['crema de cacahuete',600,25],['frutos secos',600,18],['chocolate',600,10],['hamburguesa',160,18],['bagel',270,10],['tortilla de huevo',150,11],['huevos revueltos',150,11],['tortilla',300,8],['pavo',100,19],['jamón',240,31],['lomo',250,38],['pechuga',110,23],['pollo',110,23],['carne',137,21],['ternera',140,21],['pescado',180,20],['mozzarella light',160,19],['mozzarella',250,18],['queso',300,22],['yogur griego',70,6],['yogur',60,10],['proteínas',70,10],['leche',13,0.5],['avena',370,13],['cereales',370,9],['arroz',350,7],['gnocchi',150,3.5],['pasta',350,12],['pan',260,9],['boniato',86,1.6],['patata',80,2],['aguacate',160,2],['tomate',25,1],['pimiento',25,1],['verdura',30,2],['plátano',90,1],['fruta',50,0.6],['miel',304,0],['aceite',900,0]];
 const ICACHE={};
 function ingr(o){
  if(ICACHE[o.id])return ICACHE[o.id];
@@ -1041,8 +1043,8 @@ async function cloudStart(){
  if(await cloudPull()!==false){await cloudPush();if(!Object.keys(cloud.dirty).length)syncTxt('☁️ En la nube')}
  else syncTxt('Sin conexión · guardado aquí');
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloud.on)cloudPull().then(cloudPush)});
-addEventListener('online',()=>{if(cloud.on)cloudPull().then(cloudPush)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloud.on)cloudPull().then(cloudPush).catch(()=>{})});
+addEventListener('online',()=>{if(cloud.on)cloudPull().then(cloudPush).catch(()=>{})});
 function accOpen(){
  const d=document.createElement('div');d.id='acc';
  d.innerHTML=cloud.on?`<div class="box"><h3>☁️ Tu agenda está en la nube</h3><p>Sesión iniciada como <b>${cloud.email.replace(/[<>&]/g,'')}</b>. Lo que apuntas se guarda en tu cuenta y lo ves en cualquier dispositivo en el que entres con este email.</p><div class="row2"><button data-a="out">Cerrar sesión aquí</button><button class="pri" data-a="x">Listo</button></div></div>`
@@ -1062,7 +1064,7 @@ function accOpen(){
 
 /* Conexión con Claude: db privado y análisis */
 (async()=>{
- if(typeof claude==='undefined'){cloudStart();return}
+ if(typeof claude==='undefined'){cloudStart().catch(()=>syncTxt('Sin conexión · guardado aquí'));return}
  const to=setTimeout(()=>{if(!store)$('#sync').textContent='Guardado en este navegador'},10000);
  try{
   const [db,us,sm]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample')]);
