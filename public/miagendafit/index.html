@@ -234,7 +234,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 details ul{margin:0;padding-left:20px}
 </style>
 <section id="t-dieta" class="band hide"><div class="wrap">
-<div class="tot"><span><b id="dk">0</b> / <span id="dkt">1956</span> kcal</span><span><b id="dp" style="color:var(--bl)">0</b> / <span id="dpt">118</span> g proteína</span><span id="dleft" class="mut"></span></div>
+<div class="tot"><span><b id="dk">0</b> / <span id="dkt">1956</span> kcal</span><span><b id="dp" style="color:var(--bl)">0</b> / <span id="dpt">140</span> g proteína</span><span id="dleft" class="mut"></span></div>
 <p class="small mut">Calorías del plan de tu coach. La proteína de cada opción es una estimación mía (≈) a partir de los ingredientes.</p>
 <div id="meals"></div>
 
@@ -337,7 +337,8 @@ details ul{margin:0;padding-left:20px}
 @media(max-width:520px){.figs{grid-template-columns:1fr 1fr}.fig b{font-size:27px}.figs>.fig:last-child:nth-child(odd){grid-column:1/-1}}
 .fig{background:var(--gl);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--sh)}
 .fig{display:flex;flex-direction:column;gap:2px}
-.kh{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font-size:18px}.kh small{font-size:13px;font-weight:500;color:var(--mut)}
+.fig .sp2{display:block;width:100%;height:30px;margin-top:6px;overflow:visible}
+.kh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:24px 0 10px;font-size:18px}.kh small{font-size:13px;font-weight:500;color:var(--mut)}
 .fig .l{font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .fig b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:32px;line-height:1.1}
 .fig b small{font-size:16px;font-weight:700;margin-left:3px;color:var(--mut)}
@@ -356,7 +357,7 @@ details ul{margin:0;padding-left:20px}
 </style>
 <section id="t-progreso" class="band hide"><div class="wrap">
 <h2 id="ptitle">Tu evolución</h2><p class="mut" id="psub" style="margin:6px 0 0"></p>
-<div id="figs"></div>
+<div class="days kper" id="kper" style="margin-top:16px;max-width:300px;grid-template-columns:repeat(2,minmax(0,1fr))"><button data-p="w" aria-pressed="true"><b>Semanal</b></button><button data-p="m" aria-pressed="false"><b>Mensual</b></button></div><div id="figs"></div>
 <div class="card"><h3>Peso medio semanal</h3><svg id="cw" class="chart" role="img" aria-label="Peso medio semanal"></svg></div>
 <div class="card"><h3>Medidas desde abril</h3><div id="meas"></div></div>
 <div class="card"><div class="row"><h3>Fuerza por ejercicio</h3><select id="exsel" aria-label="Ejercicio"></select></div>
@@ -535,7 +536,7 @@ const WSEED=[['2026-04-08',90.1],['2026-07-06',83.9],['2026-07-13',83.7],['2026-
 const MEAS=[['Cintura',105,88.5],['Cadera',103,93.5],['Muslo',60.5,54],['Brazo',34.5,30.5]];
 
 /* Estado */
-let S={settings:{kcal:1956,prot:118,steps:10000,goal:80},days:{},sessions:{},custom:[]};
+let S={settings:{kcal:1956,prot:140,steps:10000,goal:80},days:{},sessions:{},custom:[]};
 let tab='hoy',curDay=null,store=null,uid=null,sample=null;
 const cloud={on:false,pending:false,email:'',last:0,ts:{},dirty:{},t:null};
 try{cloud.ts=JSON.parse(localStorage.getItem('miplan-ts')||'{}');cloud.dirty=JSON.parse(localStorage.getItem('miplan-dirty')||'{}');cloud.last=+localStorage.getItem('miplan-last')||0}catch(e){}
@@ -889,31 +890,53 @@ function kpis(){
  const lift=id=>{const h=exHistory(id);return{v:h.length?h[h.length-1].v:null,p:h.length>1?h[h.length-2].v:null}};
  return{lift,elN,elP,elMin,k7,diet,dietN:dl.length,w,cur,prev,goal,m4,p4,slope,waist,waistPrev,trW,trL,s7,s14,p7,pp7,b1,b0};
 }
+let kper='w';
+function buckets(per,n){const out=[],t=new Date();for(let i=n-1;i>=0;i--){let a,b;if(per==='w'){a=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)-7*i);b=new Date(a);b.setDate(a.getDate()+6)}else{a=new Date(t.getFullYear(),t.getMonth()-i,1);b=new Date(t.getFullYear(),t.getMonth()-i+1,0)}out.push({a:dkey(a),b:dkey(b)})}return out}
+document.addEventListener('click',e=>{const b=e.target.closest('#kper button');if(!b)return;kper=b.dataset.p;document.querySelectorAll('#kper button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderProg()});
 function renderProg(){
  const K=kpis(),w=K.w,cur=K.cur,r1=x=>Math.round(x*10)/10;
  const tr=Math.abs(K.slope)<0.15?'peso estable':K.slope<0?`bajando ≈${fmt(r1(-K.slope))} kg por semana`:`subiendo ≈${fmt(r1(K.slope))} kg por semana`;
  $('#psub').textContent=`Desde abril: −${fmt(r1(90.1-cur))} kg y −${fmt(r1(MEAS[0][1]-K.waist))} cm de cintura. Últimas 8 semanas: ${tr}.`;
  // d: cambio; down: true si bajar es bueno
  const D=(d,down,unit,ctx)=>{if(d==null||isNaN(d))return`<div class="dl n">${ctx?`<span>${ctx}</span>`:'&nbsp;'}</div>`;const z=Math.abs(d)<0.05;const good=down?d<0:d>0;return`<div class="dl ${z?'n':good?'g':'r'}">${z?'=':d>0?'▲ +':'▼ −'}${z?'':fmt(r1(Math.abs(d)))}${z?'':unit}${ctx?` <span>${ctx}</span>`:''}</div>`};
- const F=(l,v,u,dl)=>`<div class="fig"><span class="l">${l}</span><b>${v}<small>${u}</small></b>${dl}</div>`;
- const L=(id,n)=>{const x=K.lift(id);return F(n,x.v?fmt(Math.round(x.v)):'–','kg',(x.v&&x.p?D(x.v-x.p,false,' kg','vs sesión anterior'):'<div class="dl n"><span>primer registro</span></div>'))};
+ const F=(l,v,u,dl,sp)=>`<div class="fig"><span class="l">${l}</span><b>${v}<small>${u}</small></b>${dl}${sp||''}</div>`;
+ // Evolución por semanas (8) o meses (6): cada KPI se calcula por periodo y se compara con el anterior
+ const per=kper,B=buckets(per,per==='w'?8:6),PN=per==='w'?'semana':'mes',vsP=per==='w'?'vs sem. anterior':'vs mes anterior';
+ const days=b=>{const o=[];for(let d=parseD(b.a);dkey(d)<=b.b&&dkey(d)<=today();d.setDate(d.getDate()+1))o.push(dkey(d));return o};
+ const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+ const ser=fn=>B.map(b=>fn(b,days(b)));
+ const SP=v=>{const pts=v.map((x,i)=>[i,x]).filter(p=>p[1]!=null);if(pts.length<2)return'';const mn=Math.min(...pts.map(p=>p[1])),mx=Math.max(...pts.map(p=>p[1])),h=mx-mn||1,X=i=>i/(v.length-1)*100,Y=x=>26-(x-mn)/h*22;const l=pts[pts.length-1];return`<svg class="sp2" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="#8B8CF8" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${X(l[0])}" cy="${Y(l[1])}" r="2.5" fill="#4338CA" vector-effect="non-scaling-stroke"/></svg>`};
+ const last2=v=>{const n=v.map((x,i)=>[i,x]).filter(p=>p[1]!=null);return{c:n.length?n[n.length-1][1]:null,p:n.length>1?n[n.length-2][1]:null,adj:n.length>1&&n[n.length-1][0]-n[n.length-2][0]===1}};
+ const cmp=(v,down,unit,dec)=>{const c=v[v.length-1],p=v[v.length-2];return c!=null&&p!=null?D(dec?dec(c-p):c-p,down,unit,vsP):`<div class="dl n"><span>${c==null?'sin datos este '+PN:'sin datos del '+PN+' anterior'}</span></div>`};
+ const wP=ser(b=>avg(w.filter(x=>x.d>=b.a&&x.d<=b.b).map(x=>x.v)));
+ const wz=ser((b,ds)=>{const v=ds.map(k=>+(S.days[k]||{}).waist).filter(x=>x>0);return v.length?v[v.length-1]:null});
+ const done=Object.values(S.sessions).filter(s=>s.done!==false&&s.date);
+ const trn=ser(b=>done.filter(s=>s.date>=b.a&&s.date<=b.b).length);
+ const eli=ser((b,ds)=>ds.filter(k=>(S.days[k]||{}).elip).length);
+ const stp=ser((b,ds)=>avg(ds.map(k=>stepsEq(S.days[k]||{})).filter(v=>v>0)));
+ const logged=ds=>ds.filter(k=>Object.keys((S.days[k]||{}).meals||{}).length);
+ const prt=ser((b,ds)=>avg(logged(ds).filter(k=>k<today()).map(k=>dayTot(k).p))),kcs=ser((b,ds)=>avg(logged(ds).filter(k=>k<today()).map(k=>dayTot(k).k)));
+ const dit=ser((b,ds)=>{let pm=0,ex=0;ds.forEach(k=>{const r=S.days[k]||{};pm+=Object.keys(r.meals||{}).length;ex+=(r.extras||[]).length});return pm+ex?pm/(pm+ex)*100:null});
+ const tgt=per==='w'?3:Math.round(3*(parseD(B[B.length-1].b).getDate())/7);
+ const L=(id,n)=>{const h=exHistory(id),v=ser(b=>{const x=h.filter(p=>p.d>=b.a&&p.d<=b.b).map(p=>p.v);return x.length?Math.max(...x):null}),z=last2(v);return F(n,z.c?fmt(Math.round(z.c)):'–','kg',z.c&&z.p?D(z.c-z.p,false,' kg',z.adj?vsP:'vs registro anterior'):`<div class="dl n"><span>${z.c?'primer registro':'sin registros'}</span></div>`,SP(v))};
  const G=(t,sub,items)=>`<h3 class="kh">${t}<small>${sub}</small></h3><div class="figs">${items.join('')}</div>`;
+ const cw=wP[wP.length-1]??cur,cK=dit[dit.length-1],cKc=kcs[kcs.length-1],cPr=prt[prt.length-1],cSt=stp[stp.length-1];
  $('#figs').innerHTML=
  G('💪 Físico','',[
-  F('Peso · semana',fmt(r1(cur)),'kg',D(cur-K.prev,true,' kg','vs sem. anterior')),
-  F('Cintura',fmt(K.waist),'cm',(K.waistPrev!=null?D(K.waist-K.waistPrev,true,' cm','vs medida anterior'):D(K.waist-MEAS[0][1],true,' cm','desde abril'))),
-  F('Media 4 sem.',fmt(r1(K.m4)),'kg',D(K.p4!=null?K.m4-K.p4:null,true,' kg','vs 4 anteriores')),
+  (z=>F('Peso · '+PN,fmt(r1(z.c??cur)),'kg',z.c!=null&&z.p!=null?D(z.c-z.p,true,' kg',z.adj?vsP:'vs registro anterior'):'<div class="dl n"><span>media del '+PN+'</span></div>',SP(wP)))(last2(wP)),
+  F('Cintura',fmt(K.waist),'cm',(K.waistPrev!=null?D(K.waist-K.waistPrev,true,' cm','vs medida anterior'):D(K.waist-MEAS[0][1],true,' cm','desde abril')),SP(wz)),
+  F('Ritmo · 8 sem.',(K.slope>0?'+':K.slope<0?'−':'')+fmt(r1(Math.abs(K.slope))),'kg/sem',`<div class="dl ${Math.abs(K.slope)<0.15?'n':K.slope<0?'g':'r'}">${Math.abs(K.slope)<0.15?'estable':K.slope<0?'bajando':'subiendo'}</div>`),
   F('Hasta '+K.goal+' kg',fmt(r1(Math.max(0,cur-K.goal))),'kg',`<div class="dl n"><span>${Math.round(Math.min(100,Math.max(0,(90.1-cur)/(90.1-K.goal)*100)))} % del camino</span></div>`)])+
- G('🏋️ Entrenamiento','1RM estimado',[
-  F('Entrenos',K.trW,'/ 3',D(K.trW-K.trL,false,'','vs semana anterior')),
-  L('banca','Press banca'),L('militar','Press militar'),L('jalon','Jalón al pecho'),L('sentadilla','Sentadilla'),L('remomanc','Remo mancuerna')])+
+ G('🏋️ Entrenamiento','1RM estimado, mejor '+(per==='w'?'de la semana':'del mes'),[
+  F('Entrenos · '+PN,trn[trn.length-1],'/ '+tgt,cmp(trn,false,''),SP(trn)),
+  L('banca','Press banca'),L('militar','Press militar'),L('inclinado','Press inclinado'),L('jalon','Jalón al pecho'),L('remomanc','Remo mancuerna'),L('sentadilla','Sentadilla'),L('pmr','Peso muerto rumano'),L('prensa','Prensa')])+
  G('⚡ Boosters','opcionales si la dieta va al 85–90 %',[
-  F('Elíptica · 7 días',K.elN,K.elN===1?'sesión':'sesiones',K.elN||K.elP?D(K.elN-K.elP,false,'','vs 7 días antes'):`<div class="dl n"><span>${K.elMin?K.elMin+' min':'250 kcal tras entrenar'}</span></div>`),
-  F('Pasos · 7 días',K.s7?fmt(Math.round(K.s7/100)*100):'–','',K.s7&&K.s14?D(Math.round((K.s7-K.s14)/100)*100,false,'','vs 7 días antes'):`<div class="dl n"><span>objetivo ${fmt(S.settings.steps)}</span></div>`)])+
- G('🥗 Dieta','',[
-  F('En plan · 7 días',K.diet==null?'–':Math.round(K.diet*100),'%',K.diet==null?'<div class="dl n"><span>objetivo 85–90 %</span></div>':`<div class="dl ${K.diet>=.85?'g':'r'}">${K.diet>=.85?'✓ en objetivo':'▼ objetivo 85–90 %'} <span>· ${K.dietN} días</span></div>`),
-  F('Proteína · 7 días',K.p7?Math.round(K.p7):'–','g',K.p7&&K.pp7?D(K.p7-K.pp7,false,' g','vs 7 días antes'):`<div class="dl n"><span>objetivo ${S.settings.prot} g</span></div>`),
-  F('Calorías · 7 días',K.k7?fmt(Math.round(K.k7)):'–','kcal',K.k7?`<div class="dl ${Math.abs(K.k7-S.settings.kcal)<=S.settings.kcal*.1?'g':'r'}">${Math.abs(K.k7-S.settings.kcal)<=S.settings.kcal*.1?'✓ en el plan':'fuera del ±10 %'} <span>· plan ${fmt(S.settings.kcal)}</span></div>`:`<div class="dl n"><span>plan ${fmt(S.settings.kcal)} kcal</span></div>`)]);
+  F('Elíptica · '+PN,eli[eli.length-1],'/ '+tgt,cmp(eli,false,''),SP(eli)),
+  F('Pasos · media '+PN,cSt?fmt(Math.round(cSt/100)*100):'–','',cmp(stp,false,'',d=>Math.round(d/100)*100),SP(stp))])+
+ G('🥗 Dieta','días cerrados',[
+  F('En plan · '+PN,cK==null?'–':Math.round(cK),'%',cK==null?'<div class="dl n"><span>objetivo 85–90 %</span></div>':`<div class="dl ${cK>=85?'g':'r'}">${cK>=85?'✓ en objetivo':'▼ objetivo 85–90 %'}</div>`,SP(dit)),
+  F('Proteína · media',cPr?Math.round(cPr):'–','g',cmp(prt,false,' g'),SP(prt)),
+  F('Calorías · media',cKc?fmt(Math.round(cKc)):'–','kcal',cKc?`<div class="dl ${Math.abs(cKc-S.settings.kcal)<=S.settings.kcal*.1?'g':'r'}">${Math.abs(cKc-S.settings.kcal)<=S.settings.kcal*.1?'✓ en el plan':'fuera del ±10 %'} <span>· plan ${fmt(S.settings.kcal)}</span></div>`:`<div class="dl n"><span>plan ${fmt(S.settings.kcal)} kcal</span></div>`,SP(kcs))]);
  lineChart($('#cw'),w,'kg');
  const FM={Cintura:'waist',Cadera:'hip',Muslo:'thigh',Brazo:'arm'},ms=MEAS.map(m=>[m[0],m[1],lastMeas(FM[m[0]])??m[2]]),mx=Math.max(...ms.map(m=>m[1]));
  $('#meas').innerHTML='<div class="mleg"><span><i style="background:light-dark(#A7AACB,#5D6190)"></i>Abril</span><span><i style="background:linear-gradient(90deg,#4338CA,#8B8CF8)"></i>Ahora</span></div>'+ms.map(([n,a,b])=>`<div class="mrow"><span>${n}</span><div class="tr"><div class="a" style="width:${a/mx*100}%"></div><div class="b" style="width:${b/mx*100}%"></div></div><span><b>${fmt(b)}</b> cm <span class="dch">${b<a?'▼ −':'▲ +'}${fmt(Math.round(Math.abs(a-b)*10)/10)}</span></span></div>`).join('')+'<p class="small mut">La barra gris es cómo estabas en abril y la azul, ahora. Se actualiza con las medidas de los viernes.</p>';
@@ -1042,7 +1065,7 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $('#exsel').addEventListener('change',renderProg);
 const roC=new ResizeObserver(()=>{if(tab==='progreso')renderProg();if(tab==='logros')renderLogros()});roC.observe($('#path'));roC.observe($('#cw'));
 
-function renderAll(){renderHoy();renderDieta();renderEntreno();if(tab==='progreso')renderProg();if(tab==='habitos')renderHab()}
+function renderAll(){if(S.settings.prot===118)S.settings.prot=140;renderHoy();renderDieta();renderEntreno();if(tab==='progreso')renderProg();if(tab==='habitos')renderHab()}
 bindHoy();bindDieta();bindEntreno();
 lsLoad();renderAll();show(location.hash.slice(1)||'hoy');
 
