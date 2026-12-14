@@ -11,6 +11,8 @@ import { crmTrack, linkVisitor, logEmail, crmApi, CRM_SCHEMA } from './crm.js';
  *   POST   /api/auth/verify    { token }                   → valida el enlace y abre sesión (cookie)
  *   POST   /api/auth/logout                                → cierra la sesión
  *   GET    /api/me                                         → { email } o 401
+ *   GET    /api/agenda?since=                              → Mi Agenda: registros guardados (días, entrenos, ajustes) cambiados desde `since`
+ *   POST   /api/agenda        { items: [{ k, data, ts }] } → Mi Agenda: guarda registros (data null = borrado)
  *   DELETE /api/me                                         → borra la cuenta y todos sus datos
  *   GET    /api/dashboards                                 → lista de dashboards del usuario
  *   POST   /api/dashboards     { id, title, ... }          → crea o actualiza un dashboard
@@ -50,6 +52,37 @@ const MAX_READY_EMAILS_PER_DAY = 15;
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
 let schemaReady = false;
+
+/* ---------- Mi Agenda (/miagendafit/): un registro por día, entreno o ajuste ---------- */
+const AGENDA_SCHEMA = 'CREATE TABLE IF NOT EXISTS agenda_items (user_id TEXT NOT NULL, k TEXT NOT NULL, data TEXT, ts INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, k))';
+const AGENDA_KEY = /^(day\|\d{4}-\d{2}-\d{2}|ses\|[\w-]{1,40}|cfg\|(settings|custom))$/;
+const AGENDA_MAX_ITEM = 64 * 1024, AGENDA_MAX_BATCH = 200, AGENDA_MAX_ROWS = 6000;
+async function agendaGet(env, user, url) {
+  const since = Math.max(0, +url.searchParams.get('since') || 0);
+  const { results } = await env.DB.prepare('SELECT k, data, ts, updated_at FROM agenda_items WHERE user_id = ? AND updated_at > ? ORDER BY updated_at LIMIT ?')
+    .bind(user.id, since, AGENDA_MAX_ROWS).all();
+  return json({ now: Date.now(), items: results.map(r => ({ k: r.k, ts: r.ts, u: r.updated_at, data: r.data == null ? null : JSON.parse(r.data) })) });
+}
+async function agendaPut(req, env, user) {
+  const body = await readJson(req);
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (!items.length || items.length > AGENDA_MAX_BATCH) return json({ error: 'invalid_items' }, 400);
+  const now = Date.now(), stmts = [];
+  for (const it of items) {
+    if (!it || typeof it.k !== 'string' || !AGENDA_KEY.test(it.k)) return json({ error: 'invalid_key' }, 400);
+    const data = it.data == null ? null : JSON.stringify(it.data);
+    if (data && data.length > AGENDA_MAX_ITEM) return json({ error: 'too_large', k: it.k }, 413);
+    const ts = Math.min(now, Math.max(0, +it.ts || now));
+    // Gana la versión editada más tarde: un dispositivo atrasado no pisa lo nuevo
+    stmts.push(env.DB.prepare(`INSERT INTO agenda_items (user_id, k, data, ts, updated_at) VALUES (?,?,?,?,?)
+      ON CONFLICT(user_id, k) DO UPDATE SET data = excluded.data, ts = excluded.ts, updated_at = excluded.updated_at WHERE excluded.ts >= agenda_items.ts`)
+      .bind(user.id, it.k, data, ts, now));
+  }
+  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM agenda_items WHERE user_id = ?').bind(user.id).first();
+  if (count.n + items.length > AGENDA_MAX_ROWS) return json({ error: 'limit_reached' }, 409);
+  await env.DB.batch(stmts);
+  return json({ ok: true, now });
+}
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.batch([
@@ -88,6 +121,7 @@ async function ensureSchema(db) {
     db.prepare(METRICS_SCHEMA),
     ...CRM_SCHEMA.map(q => db.prepare(q)),
     db.prepare('CREATE TABLE IF NOT EXISTS owner_ips (h TEXT PRIMARY KEY, last_seen INTEGER NOT NULL)'),
+    db.prepare(AGENDA_SCHEMA),
     db.prepare(`CREATE TABLE IF NOT EXISTS newsletter_votes (issue TEXT NOT NULL, voter TEXT NOT NULL, opt TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (issue, voter))`)
   ]);
   schemaReady = true;
@@ -136,6 +170,16 @@ async function currentUser(req, env) {
 }
 
 /* ---------- email ---------- */
+// Email de acceso a Mi Agenda: reutiliza la plantilla de Data y cambia los textos
+function agendaEmail(link) {
+  const e = loginEmail(link, 'es', 'Mi Agenda');
+  return {
+    subject: 'Tu enlace para entrar en Mi Agenda',
+    html: e.html.replace('>AI Brand Barometer<', '>Mi Agenda<').replace('Entra en Data plaiground', 'Entra en Mi Agenda')
+      .replace('Pulsa el botón para entrar. El enlace', 'Pulsa el botón para entrar y tener tus datos en todos tus dispositivos. El enlace'),
+    text: 'Entra en Mi Agenda (enlace válido 15 minutos): ' + link
+  };
+}
 function loginEmail(link, lang, product, save) {
   const en = lang === 'en';
   const P = product || 'Data plaiground', tag = product ? 'AI Brand Barometer' : 'Data';
@@ -506,9 +550,9 @@ async function requestLogin(req, env, url) {
     .bind(await sha256(token), email, now, now + TOKEN_TTL_MIN * 60e3, ip, 1, lang).run();
 
   const base = (env.APP_URL || url.origin).replace(/\/$/, '');
-  const aibb = body.next === '/ai-barometer/';
-  const link = aibb ? `${base}/ai-barometer/?login=${token}` : `${base}/data/app/?login=${token}`;
-  const ok = await sendEmail(env, email, Object.assign(loginEmail(link, lang, aibb ? 'AI Brand Barometer' : ''), { kind: 'acceso' }));
+  const aibb = body.next === '/ai-barometer/', agenda = body.next === '/miagendafit/';
+  const link = aibb ? `${base}/ai-barometer/?login=${token}` : agenda ? `${base}/miagendafit/?login=${token}` : `${base}/data/app/?login=${token}`;
+  const ok = await sendEmail(env, email, Object.assign(agenda ? agendaEmail(link) : loginEmail(link, lang, aibb ? 'AI Brand Barometer' : ''), { kind: 'acceso' }));
   await linkVisitor(req, env, email);
   if (!ok) return json({ error: 'email_failed' }, 502);
   return json({ ok: true });
@@ -530,7 +574,7 @@ async function verifyLogin(req, env) {
     user = { id: crypto.randomUUID() };
     await env.DB.prepare('INSERT INTO users (id, email, created_at, terms_accepted_at, last_login_at, lang) VALUES (?,?,?,?,?,?)')
       .bind(user.id, used.email, now, used.accepted ? now : null, now, used.lang).run();
-    const via = body.src === 'aibb' ? 'AI Brand Barometer' : 'Data plaiground';
+    const via = body.src === 'aibb' ? 'AI Brand Barometer' : body.src === 'miagendafit' ? 'Mi Agenda' : 'Data plaiground';
     await notifyOwner(env, `🆕 Nuevo registro: ${used.email} (${via})`, [['Email', used.email], ['Se registró en', via], ['Idioma', used.lang], ['Fecha', new Date(now).toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })]], used.email);
   } else {
     await env.DB.prepare('UPDATE users SET last_login_at = ?, terms_accepted_at = COALESCE(terms_accepted_at, ?) WHERE id = ?').bind(now, now, user.id).run();
@@ -559,6 +603,8 @@ async function logout(req, env) {
 async function deleteAccount(env, user) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM dashboards WHERE user_id = ?').bind(user.id),
+    env.DB.prepare(AGENDA_SCHEMA),
+    env.DB.prepare('DELETE FROM agenda_items WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM shares WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM email_log WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM ai_usage WHERE user_id = ?').bind(user.id),
@@ -801,6 +847,8 @@ async function api(req, env, url, ctx) {
   }
   if (!user) return json({ error: 'unauthorized' }, 401);
   if (pathname === '/api/me' && m === 'DELETE') return deleteAccount(env, user);
+  if (pathname === '/api/agenda' && m === 'GET') return agendaGet(env, user, url);
+  if (pathname === '/api/agenda' && m === 'POST') return agendaPut(req, env, user);
 
   if (pathname === '/api/dashboards' && m === 'GET') {
     const { results } = await env.DB.prepare('SELECT data FROM dashboards WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?').bind(user.id, MAX_DASHBOARDS).all();

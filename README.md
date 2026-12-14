@@ -27,6 +27,13 @@ Cada push a `main` se despliega automáticamente.
 - **Secreto necesario**: `RESEND_API_KEY` en Cloudflare → Workers → plaiground → Settings → Variables and Secrets.
 - Sin el secreto o sin la base de datos, `/data/app/` funciona en **modo demo** (todo en el navegador).
 
+## Mi Agenda, sin excusas (`/miagendafit/`)
+
+App personal de entreno y dieta, fuera del menú y con `noindex`. Sin sesión guarda en el navegador; con sesión (el mismo enlace mágico de Data, con `next: '/miagendafit/'`) sincroniza en la nube:
+
+- `GET /api/agenda?since=` y `POST /api/agenda { items: [{ k, data, ts }] }`. Un registro por día (`day|AAAA-MM-DD`), entreno (`ses|…`) o ajuste (`cfg|…`) en la tabla D1 `agenda_items`; gana la versión editada más tarde, así dos dispositivos no se pisan.
+- Al borrar la cuenta (`DELETE /api/me`) se borran también estos datos.
+
 ## Career Radar (servidor)
 
 `src/radar.js` atiende `/api/radar/*`; la página está en `public/career-radar/`.

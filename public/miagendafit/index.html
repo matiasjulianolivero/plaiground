@@ -56,6 +56,16 @@ nav button:hover{transform:none;box-shadow:none;color:var(--ink)}
 nav button[aria-current=page]{color:var(--ink)}
 nav .thumb{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.95),rgba(139,140,248,.42)),light-dark(rgba(236,238,255,.75),rgba(67,56,202,.32)));border:1px solid light-dark(rgba(255,255,255,1),rgba(255,255,255,.22));box-shadow:inset 0 1px 1px light-dark(#fff,rgba(255,255,255,.35)),inset 0 -6px 12px light-dark(rgba(139,140,248,.18),rgba(0,0,0,.15)),0 4px 14px light-dark(rgba(67,56,202,.22),rgba(0,0,0,.35));transition:left .45s cubic-bezier(.3,1.4,.5,1),width .45s cubic-bezier(.3,1.4,.5,1)}
 #sync{font-size:13px;text-align:right;color:var(--mut)}
+#sync button{font:inherit;font-size:13px;font-weight:600;background:none;border:0;padding:0;color:light-dark(#4338CA,#8B8CF8);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#acc{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(11,13,31,.45);backdrop-filter:blur(6px)}
+#acc .box{width:min(420px,100%);background:light-dark(#fff,#15183A);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#acc h3{margin:0 0 6px;font-size:20px}#acc p{margin:0 0 14px;color:var(--mut);font-size:14px;line-height:1.5}
+#acc input[type=email]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:light-dark(#F4F5FB,#0B0D1F);color:inherit}
+#acc label{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mut);margin:12px 0 16px}
+#acc .row2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#acc .row2 button{font:inherit;font-weight:700;border-radius:999px;padding:11px 18px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}
+#acc .row2 .pri{background:#4338CA;border-color:#4338CA;color:#fff}
+#acc .msg{font-size:14px;margin-top:12px}
 </style>
 <header class="top band"><div class="wrap">
 <div><h1>Mi Agenda, <span class="boli">sin excusas</span></h1></div><p id="hdate" style="margin:0">Hoy</p>
@@ -507,6 +517,8 @@ const MEAS=[['Cintura',105,88.5],['Cadera',103,93.5],['Muslo',60.5,54],['Brazo',
 /* Estado */
 let S={settings:{kcal:1956,prot:118,steps:10000,goal:80},days:{},sessions:{},custom:[]};
 let tab='hoy',curDay=null,store=null,uid=null,sample=null;
+const cloud={on:false,pending:false,email:'',last:0,ts:{},dirty:{},t:null};
+try{cloud.ts=JSON.parse(localStorage.getItem('miplan-ts')||'{}');cloud.dirty=JSON.parse(localStorage.getItem('miplan-dirty')||'{}');cloud.last=+localStorage.getItem('miplan-last')||0}catch(e){}
 const dayRec=k=>S.days[k]||(S.days[k]={meals:{},extras:[]});
 
 /* Guardado: db privado, o este navegador si no hay db */
@@ -516,6 +528,7 @@ const lsLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)
 const timers={};
 function save(kind,key){
  lsSave();
+ if(cloud.on||cloud.pending)cloudMark(kind+'|'+key);
  if(!store)return;
  const id=kind+'|'+key;clearTimeout(timers[id]);
  timers[id]=setTimeout(async()=>{
@@ -788,7 +801,7 @@ function bindEntreno(){
   if(b.dataset.w==='start'){S.sessions[k]=Object.assign({date:today(),day:curDay,sets:{},warm:[]},s||{},collect(),{start:Date.now(),done:false,end:null});r.trainDay=curDay;save('day',today());save('ses',k);renderEntreno();renderHoy();window.scrollTo({top:0,behavior:'smooth'})}
   else if(b.dataset.w==='end'){const c=collect();if(!Object.keys(c.sets).length){toast('Apunta al menos una serie con repeticiones');return}const end=Date.now();Object.assign(s,c,{end,done:true,min:Math.max(1,Math.round((end-s.start)/60000)),ts:end});save('ses',k);renderEntreno();renderHoy();renderProg();toast(`Entreno terminado: ${s.min} min`,()=>{s.done=false;s.end=null;delete s.min;save('ses',k);renderEntreno();renderHoy();toast('Entreno reabierto')})}
   else if(b.dataset.w==='reopen'){s.done=false;s.end=null;delete s.min;save('ses',k);renderEntreno();renderHoy()}
-  else if(b.dataset.w==='cancel'){delete S.sessions[k];lsSave();if(store)store.ses.doc(k).delete().catch(()=>{});renderEntreno();renderHoy()}};
+  else if(b.dataset.w==='cancel'){delete S.sessions[k];lsSave();cloudMark('ses|'+k);if(store)store.ses.doc(k).delete().catch(()=>{});renderEntreno();renderHoy()}};
  $('#wtop').addEventListener('click',act);$('#wbot').addEventListener('click',act);
  setInterval(()=>{const s=S.sessions[today()+'-'+curDay];if(s&&s.start&&!s.done&&tab==='entreno')document.querySelectorAll('.wbar .clk').forEach(el=>el.textContent=clock(Date.now()-s.start))},1000);
 }
@@ -971,8 +984,85 @@ function renderAll(){renderHoy();renderDieta();renderEntreno();if(tab==='progres
 bindHoy();bindDieta();bindEntreno();
 lsLoad();renderAll();show(location.hash.slice(1)||'hoy');
 
+/* Nube de plaiground (fuera de claude.ai): sesión por enlace al email y un registro por día, entreno o ajuste */
+const cloudKeep=()=>{try{localStorage.setItem('miplan-ts',JSON.stringify(cloud.ts));localStorage.setItem('miplan-dirty',JSON.stringify(cloud.dirty));localStorage.setItem('miplan-last',String(cloud.last))}catch(e){}};
+function cloudVal(k){const [kind,key]=k.split('|');if(kind==='day')return S.days[key]??null;if(kind==='ses')return S.sessions[key]??null;return key==='settings'?S.settings:{list:S.custom}}
+function cloudSet(k,v){const [kind,key]=k.split('|');
+ if(kind==='day'){if(v==null)delete S.days[key];else S.days[key]=v}
+ else if(kind==='ses'){if(v==null)delete S.sessions[key];else S.sessions[key]=v}
+ else if(key==='settings'&&v)S.settings=Object.assign({},S.settings,v);else if(key==='custom'&&v)S.custom=(v.list||[]).slice()}
+function cloudMark(k){cloud.ts[k]=Date.now();cloud.dirty[k]=1;cloudKeep();if(!cloud.on)return;clearTimeout(cloud.t);cloud.t=setTimeout(cloudPush,800)}
+const syncTxt=t=>{$('#sync').innerHTML='';const s=document.createElement('button');s.textContent=t;s.onclick=accOpen;$('#sync').append(s)};
+async function api(path,opt){const r=await fetch('/api/'+path,Object.assign({credentials:'same-origin',headers:{'content-type':'application/json'}},opt||{}));let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
+async function cloudPush(){
+ const keys=Object.keys(cloud.dirty);if(!keys.length||!cloud.on)return;
+ if(!navigator.onLine){syncTxt('Sin conexión · se subirá luego');return}
+ try{
+  for(let i=0;i<keys.length;i+=150){
+   const part=keys.slice(i,i+150),r=await api('agenda',{method:'POST',body:JSON.stringify({items:part.map(k=>({k,ts:cloud.ts[k]||Date.now(),data:JSON.parse(JSON.stringify(cloudVal(k)))}))})});
+   if(r.status===401){cloudOff();return}
+   if(!r.ok)throw 0;
+   part.forEach(k=>delete cloud.dirty[k]);cloudKeep();
+  }
+  syncTxt('☁️ En la nube');
+ }catch(e){syncTxt('No se pudo subir · reintento');clearTimeout(cloud.t);cloud.t=setTimeout(cloudPush,15000)}
+}
+async function cloudPull(){
+ const r=await api('agenda?since='+cloud.last);
+ if(r.status===401){cloudOff();return false}
+ if(!r.ok)return false;
+ let changed=false;
+ for(const it of r.j.items||[]){
+  // Lo editado aquí y aún sin subir solo se pisa si la nube tiene una versión más nueva
+  if(cloud.dirty[it.k]&&(cloud.ts[it.k]||0)>it.ts)continue;
+  cloudSet(it.k,it.data);cloud.ts[it.k]=it.ts;delete cloud.dirty[it.k];changed=true;
+  cloud.last=Math.max(cloud.last,it.u);
+ }
+ cloudKeep();if(changed){lsSave();renderAll();if(tab==='progreso')renderProg();if(tab==='logros')renderLogros()}
+ return true;
+}
+function cloudOff(){cloud.on=false;syncTxt('☁️ Guardar en la nube')}
+async function cloudStart(){
+ const q=new URLSearchParams(location.search).get('login');
+ if(q){history.replaceState(null,'',location.pathname+location.hash);syncTxt('Entrando…');
+  const v=await api('auth/verify',{method:'POST',body:JSON.stringify({token:q,src:'miagendafit'})});
+  if(!v.ok)toast('El enlace ha caducado o ya se usó. Pide otro.')}
+ const me=await api('me');
+ if(!me.ok){cloud.pending=me.j&&me.j.configured!==false;cloudOff();return}
+ const first=!cloud.on&&!localStorage.getItem('miplan-cloud');
+ cloud.on=true;cloud.email=me.j.email;syncTxt('Sincronizando…');
+ if(first){
+  // Primera vez en este dispositivo: lo que ya había en el navegador también sube
+  Object.keys(S.days).forEach(k=>{cloud.dirty['day|'+k]=1;cloud.ts['day|'+k]=cloud.ts['day|'+k]||1});
+  Object.keys(S.sessions).forEach(k=>{cloud.dirty['ses|'+k]=1;cloud.ts['ses|'+k]=cloud.ts['ses|'+k]||1});
+  if(S.custom.length){cloud.dirty['cfg|custom']=1;cloud.ts['cfg|custom']=cloud.ts['cfg|custom']||1}
+  try{localStorage.setItem('miplan-cloud','1')}catch(e){}
+ }
+ if(await cloudPull()!==false){await cloudPush();if(!Object.keys(cloud.dirty).length)syncTxt('☁️ En la nube')}
+ else syncTxt('Sin conexión · guardado aquí');
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloud.on)cloudPull().then(cloudPush)});
+addEventListener('online',()=>{if(cloud.on)cloudPull().then(cloudPush)});
+function accOpen(){
+ const d=document.createElement('div');d.id='acc';
+ d.innerHTML=cloud.on?`<div class="box"><h3>☁️ Tu agenda está en la nube</h3><p>Sesión iniciada como <b>${cloud.email.replace(/[<>&]/g,'')}</b>. Lo que apuntas se guarda en tu cuenta y lo ves en cualquier dispositivo en el que entres con este email.</p><div class="row2"><button data-a="out">Cerrar sesión aquí</button><button class="pri" data-a="x">Listo</button></div></div>`
+ :`<div class="box"><h3>☁️ Guarda tu agenda en la nube</h3><p>Escribe tu email y te mandamos un enlace para entrar, sin contraseña. Así no pierdes nada y lo tienes en el móvil y en el ordenador. Lo que ya has apuntado aquí se sube solo.</p><input type="email" id="accm" placeholder="tu@email.com" autocomplete="email"><label><input type="checkbox" id="acct"> Acepto los <a href="/legal/terminos/" target="_blank">términos</a> y la <a href="/legal/privacidad/" target="_blank">política de privacidad</a>.</label><div class="row2"><button data-a="x">Ahora no</button><button class="pri" data-a="send">Enviar enlace</button></div><div class="msg" id="accmsg"></div></div>`;
+ d.addEventListener('click',async e=>{
+  const a=e.target.dataset&&e.target.dataset.a;if(e.target===d||a==='x'){d.remove();return}
+  if(a==='out'){await api('auth/logout',{method:'POST'});try{localStorage.removeItem('miplan-cloud')}catch(_){}cloudOff();d.remove();toast('Sesión cerrada; los datos siguen en la nube')}
+  if(a==='send'){const m=$('#accm').value.trim(),msg=$('#accmsg');
+   if(!$('#acct').checked){msg.textContent='Marca la casilla para continuar.';return}
+   e.target.disabled=true;msg.textContent='Enviando…';
+   const r=await api('auth/request',{method:'POST',body:JSON.stringify({email:m,accepted:true,lang:'es',next:'/miagendafit/'})});
+   e.target.disabled=false;
+   msg.textContent=r.ok?'✉️ Listo. Abre el enlace del email en este dispositivo (caduca en 15 minutos).':r.j.error==='invalid_email'?'Revisa el email.':r.j.error==='too_many_requests'?'Demasiados intentos; prueba en un rato.':'No se pudo enviar ahora. Inténtalo más tarde.'}
+ });
+ document.body.append(d);const i=d.querySelector('#accm');if(i)i.focus();
+}
+
 /* Conexión con Claude: db privado y análisis */
 (async()=>{
+ if(typeof claude==='undefined'){cloudStart();return}
  const to=setTimeout(()=>{if(!store)$('#sync').textContent='Guardado en este navegador'},10000);
  try{
   const [db,us,sm]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample')]);
