@@ -13,7 +13,7 @@ import { crmTrack, linkVisitor, logEmail, crmApi, CRM_SCHEMA } from './crm.js';
  *   GET    /api/me                                         → { email } o 401
  *   GET    /api/agenda?since=                              → Mi Agenda: registros guardados (días, entrenos, ajustes) cambiados desde `since`
  *   POST   /api/agenda        { items: [{ k, data, ts }] } → Mi Agenda: guarda registros (data null = borrado)
- *   POST   /api/agenda/ai     { kind: 'semana'|'texto', data|prompt } → Mi Agenda: análisis con Claude (solo el titular, 20 al día)
+ *   POST   /api/agenda/ai     { kind: 'semana'|'sesion'|'texto', data|prompt } → Mi Agenda: análisis con Claude (solo el titular, 20 al día)
  *   DELETE /api/me                                         → borra la cuenta y todos sus datos
  *   GET    /api/dashboards                                 → lista de dashboards del usuario
  *   POST   /api/dashboards     { id, title, ... }          → crea o actualiza un dashboard
@@ -73,6 +73,14 @@ const AGENDA_TOOL = { name: 'analisis', description: 'Análisis de las últimas 
   dieta: { type: 'string', description: '1-3 frases sobre la dieta y el cumplimiento frente al 85-90 %' },
   para_coach: { type: 'array', items: { type: 'string' }, description: 'Hasta 3 temas o preguntas para comentar con el entrenador' }
 }, required: ['titular', 'resumen', 'bien', 'mejorar', 'entreno', 'dieta', 'para_coach'] } };
+const SESSION_TOOL = { name: 'sesion', description: 'Análisis del entrenamiento recién terminado', input_schema: { type: 'object', properties: {
+  titular: { type: 'string', description: 'Una frase sobre cómo fue el entreno' },
+  como_fue: { type: 'string', description: '2-3 frases: intensidad, sensaciones y comparación con la sesión anterior' },
+  evolucion: { type: 'array', items: { type: 'object', properties: { ejercicio: { type: 'string' }, comentario: { type: 'string' } }, required: ['ejercicio', 'comentario'] }, description: 'Un comentario por ejercicio con datos (1RM estimado, reps, frente a la anterior)' },
+  mejorar: { type: 'array', items: { type: 'string' }, description: 'Hasta 4 ajustes concretos para la próxima vez' },
+  fortaleciendo: { type: 'string', description: '2-3 frases: qué músculos y capacidades está desarrollando y para qué le sirve' },
+  objetivo_corto: { type: 'array', items: { type: 'string' }, description: 'Hasta 4 metas realistas para las próximas 4 semanas, con pesos y reps' }
+}, required: ['titular', 'como_fue', 'evolucion', 'mejorar', 'fortaleciendo', 'objetivo_corto'] } };
 const TEXT_TOOL = { name: 'responder', description: 'Respuesta en texto', input_schema: { type: 'object', properties: { texto: { type: 'string' } }, required: ['texto'] } };
 async function agendaAi(req, env, user) {
   if (!env.ANTHROPIC_API_KEY) return json({ error: 'ai_not_configured' }, 503);
@@ -80,9 +88,11 @@ async function agendaAi(req, env, user) {
   const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM ai_usage WHERE user_id = ? AND ts > ? AND kind LIKE 'agenda%'").bind(user.id, Date.now() - 864e5).first();
   if (used.n >= AGENDA_AI_PER_DAY) return json({ error: 'ai_limit' }, 429);
   const body = await readJson(req);
-  const kind = body.kind === 'texto' ? 'texto' : 'semana';
+  const kind = body.kind === 'texto' ? 'texto' : body.kind === 'sesion' ? 'sesion' : 'semana';
   const res = kind === 'texto'
     ? await callClaude(env, { maxTokens: 900, system: AGENDA_SYS, user: String(body.prompt || '').slice(0, 12000), tool: TEXT_TOOL })
+    : kind === 'sesion'
+    ? await callClaude(env, { maxTokens: 2000, system: AGENDA_SYS, user: 'Acabo de terminar este entrenamiento. Analízalo: cómo fue, cómo evoluciona cada ejercicio, qué mejorar, qué estoy fortaleciendo y metas realistas para las próximas 4 semanas (en déficit calórico la fuerza sube despacio: sé prudente).\nDatos (JSON):\n' + clip(body.data, 60000), tool: SESSION_TOOL })
     : await callClaude(env, { maxTokens: 2500, system: AGENDA_SYS, user: `Analiza mis últimas semanas y dime qué ajustar. Hoy es ${new Date().toISOString().slice(0, 10)}.\nDatos de la app (JSON):\n` + clip(body.data, 80000), tool: AGENDA_TOOL });
   await logAi(env, user, 'agenda_' + kind, res);
   if (!res.input) return json({ error: 'ai_failed' }, 502);
