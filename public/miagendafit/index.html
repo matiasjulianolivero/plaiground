@@ -1135,12 +1135,19 @@ function accOpen(){
  d.addEventListener('click',async e=>{
   const a=e.target.dataset&&e.target.dataset.a;if(e.target===d||a==='x'){d.remove();return}
   if(a==='out'){await api('auth/logout',{method:'POST'});try{localStorage.removeItem('miplan-cloud')}catch(_){}cloudOff();d.remove();toast('Sesión cerrada; los datos siguen en la nube')}
+  if(a==='code'){const c=$('#acccode').value.replace(/\D/g,''),msg=$('#accmsg');if(c.length!==6){msg.textContent='Son 6 cifras.';return}
+   e.target.disabled=true;msg.textContent='Comprobando…';
+   const r=await api('auth/verify',{method:'POST',body:JSON.stringify({email:d.dataset.email,code:c,src:'miagendafit'})});
+   e.target.disabled=false;
+   if(r.ok){d.remove();toast('¡Dentro! Sincronizando tu agenda');cloudStart().catch(()=>{});return}
+   msg.textContent=r.j.error==='too_many_attempts'?'Demasiados intentos. Pide un código nuevo en un rato.':r.j.error==='wrong_code'?'Código incorrecto o caducado.':'No se pudo comprobar. Inténtalo de nuevo.';return}
   if(a==='send'){const m=$('#accm').value.trim(),msg=$('#accmsg');
    if(!$('#acct').checked){msg.textContent='Marca la casilla para continuar.';return}
    e.target.disabled=true;msg.textContent='Enviando…';
    const r=await api('auth/request',{method:'POST',body:JSON.stringify({email:m,accepted:true,lang:'es',next:'/miagendafit/'})});
    e.target.disabled=false;
-   msg.textContent=r.ok?'✉️ Listo. Abre el enlace del email en este dispositivo (caduca en 15 minutos).':r.j.error==='invalid_email'?'Revisa el email.':r.j.error==='too_many_requests'?'Demasiados intentos; prueba en un rato.':'No se pudo enviar ahora. Inténtalo más tarde.'}
+   if(r.ok){const box=d.querySelector('.box');box.innerHTML=`<h3>✉️ Revisa tu email</h3><p>Te hemos mandado un código de 6 cifras a <b>${m.replace(/[<>&]/g,'')}</b>. Escríbelo aquí (o abre el enlace del email en este mismo navegador). Caduca en 15 minutos.</p><input id="acccode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" style="width:100%;box-sizing:border-box;font:inherit;font-size:26px;letter-spacing:6px;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:light-dark(#F4F5FB,#0B0D1F);color:inherit"><div class="row2" style="margin-top:16px"><button data-a="x">Cancelar</button><button class="pri" data-a="code">Entrar</button></div><div class="msg" id="accmsg"></div>`;d.dataset.email=m;const ci=box.querySelector('#acccode');ci.focus();ci.addEventListener('input',()=>{if(ci.value.replace(/\D/g,'').length===6)box.querySelector('[data-a=code]').click()});return}
+   msg.textContent=r.j.error==='invalid_email'?'Revisa el email.':r.j.error==='too_many_requests'?'Demasiados intentos; prueba en un rato.':'No se pudo enviar ahora. Inténtalo más tarde.'}
  });
  document.body.append(d);const i=d.querySelector('#accm');if(i)i.focus();
 }
