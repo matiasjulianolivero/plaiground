@@ -481,11 +481,11 @@ const MEALS=[
 {id:'n3',n:'Ternera con aguacate y cereales',it:'70 g aguacate, 50 g cereales, 100 g verdura, 150 g ternera',k:515,p:36},
 {id:'n4',n:'Pechuga con patata',it:'330 g patata cruda, 200 g pechuga a la plancha, 100 g verdura, 5 g aceite',k:521,p:50}]},
 {id:'snack',name:'Snack',opts:[
-{id:'s1',n:'Yogur de proteínas con frutos secos',it:'250 g yogur +proteínas natural, 25 g frutos secos, 20 g chocolate 82 % con almendras',k:378,p:32},
-{id:'s2',n:'Pan con pechuga de pollo',it:'50 g pan, 100 g pechuga de pollo a la plancha, 5 g aceite',k:288,p:30},
-{id:'s3',n:'Pan con lomo embuchado',it:'50 g pan, 80 g lomo embuchado',k:323,p:32},
-{id:'s4',n:'Bagel con crema de cacahuete',it:'50 g bagel, 15 g crema de cacahuete, 10 g chocolate 85 %',k:275,p:10}]},
-{id:'pre',name:'Snack extra (días de entreno)',note:'Antes era el pre-entreno de madrugada. Como ya no entrenas a primera hora, son 135 kcal más de snack para tomar cuando quieras. Pendiente de que tu coach lo confirme en Harbiz.',opts:[
+{id:'s1',n:'Yogur de proteínas con frutos secos',it:'250 g yogur +proteínas natural, 25 g frutos secos, 20 g chocolate 82 % con almendras, 150 g fruta (1 pieza)',k:458,p:33},
+{id:'s2',n:'Pan con pechuga de pollo',it:'50 g pan, 100 g pechuga de pollo a la plancha, 5 g aceite, 150 g fruta (1 pieza)',k:368,p:31},
+{id:'s3',n:'Pan con lomo embuchado',it:'50 g pan, 80 g lomo embuchado, 150 g fruta (1 pieza)',k:403,p:33},
+{id:'s4',n:'Bagel con crema de cacahuete',it:'50 g bagel, 15 g crema de cacahuete, 10 g chocolate 85 %, 150 g fruta (1 pieza)',k:355,p:11}]},
+{id:'pre',name:'Pre-entreno (ya no se usa)',retired:true,opts:[
 {id:'pr1',n:'Plátano con miel',it:'100 g plátano, 15 g miel',k:135,p:1},
 {id:'pr2',n:'Otra fruta con miel',it:'1 pieza de fruta (manzana, pera…), 15 g miel',k:135,p:1},
 {id:'pr3',n:'Solo la miel',it:'15 g miel',k:45,p:0}]}];
@@ -810,7 +810,7 @@ function renderDieta(){
  const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings;
  $('#dk').textContent=Math.round(T.k);$('#dkt').textContent=st.kcal;$('#dp').textContent=Math.round(T.p);$('#dpt').textContent=st.prot;
  const left=st.kcal-T.k;$('#dleft').textContent=left>=0?`Te quedan ${Math.round(left)} kcal`:`${Math.round(-left)} kcal por encima`;
- $('#meals').innerHTML=MEALS.filter(m=>m.id!=='pre'||r.trainDay).map(m=>{
+ $('#meals').innerHTML=MEALS.filter(m=>!m.retired||(r.meals||{})[m.id]).map(m=>{
   const sel=(r.meals||{})[m.id];
   const so=sel&&allOpts()[sel],sk=skipped(r,m.id);
   const pick=so?`<div class="pick"><div class="small mut">Toca lo que no te comas: esas calorías quedan libres para más tarde.</div>`+ingr(so).map((g,i)=>{const off=sk.includes(i),em=(EMO.find(([kk])=>g.t.toLowerCase().includes(kk))||[,'🍽️'])[1];return`<label class="${off?'off':''}"><input type="checkbox" data-sk="${m.id}" data-i="${i}" ${off?'':'checked'}><span aria-hidden="true">${em}</span><span class="t">${esc(g.t)}</span><span class="kc">≈${Math.round(g.k)} kcal</span></label>`}).join('')+(sk.length?`<p class="sv">Te guardas ≈${Math.round(sk.reduce((a,i)=>a+(ingr(so)[i]?.k||0),0))} kcal para más tarde.</p>`:'')+'</div>':'';
@@ -1260,13 +1260,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#aib');if(
 
 /* ¿Qué como ahora? — elige la opción del plan que mejor encaja con lo que queda hoy (sin IA) */
 function nextMeal(){
- const MORDER=['desayuno','comida','snack','pre','cena'];
+ const MORDER=['desayuno','comida','snack','cena'];
  const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings,eaten=r.meals||{};
  const rest=MORDER.filter(m=>(m!=='pre'||r.trainDay)&&!eaten[m]);if(!rest.length)return null;
- // Fruta apuntada aparte (p. ej. una manzana): en días de entreno sustituye al plátano del snack extra
- const FR=/manzana|fruta|pera\b|naranja|kiwi|pl[aá]tano|mandarina|uvas?\b|fresas?|melocot|nectarina|piña|mango|sandía|melón/i;
- const fx=(r.extras||[]).findIndex(e=>FR.test(e.n));
- if(rest.includes('pre')&&fx>=0)return{fruit:fx,fname:r.extras[fx].n};
  const mid=rest[0],avgK=m=>{const o=mealOpts(m);return o.reduce((a,x)=>a+x.k,0)/o.length},avgP=m=>{const o=mealOpts(m);return o.reduce((a,x)=>a+x.p,0)/o.length};
  const kLeft=Math.max(0,st.kcal-T.k),pLeft=Math.max(0,st.prot-T.p),sumK=rest.reduce((a,m)=>a+avgK(m),0),sumP=rest.reduce((a,m)=>a+avgP(m),0);
  const bK=kLeft*avgK(mid)/sumK,bP=pLeft*avgP(mid)/sumP;
