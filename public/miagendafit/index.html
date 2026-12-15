@@ -755,7 +755,10 @@ function motivation(r,T){
 }
 function bindHoy(){
  const k=()=>today();
- const num=(id,f)=>$(id).addEventListener('change',e=>{const r=dayRec(k());snap(k());r[f]=e.target.value===''?null:+e.target.value;save('day',k());renderHoy()});
+ const num=(id,f)=>{const el=$(id);let t=null;const put=(re)=>{const v=el.value===''?null:+el.value,r=dayRec(k());if(r[f]===v)return;r[f]=v;save('day',k());if(re)renderHoy()};
+  el.addEventListener('change',()=>{clearTimeout(t);snap(k());put(true)});
+  el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>put(false),600)});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&document.activeElement===el){clearTimeout(t);put(false)}})};
  num('#iw','weight');
  $('#measc').addEventListener('change',e=>{const f=e.target.dataset.m;if(!f)return;const kk=k(),r=dayRec(kk);r[f]=e.target.value===''?null:+e.target.value;save('day',kk);e.target.blur&&0;renderWeek();if(MF.every(([x])=>+r[x]>0)){document.activeElement.blur();renderMeas();toast('Medidas de la semana guardadas')}});num('#ist','steps');
  $('#itd').addEventListener('change',e=>{const r=dayRec(k());snap(k());r.trainDay=e.target.value||null;save('day',k());renderHoy();renderDieta();curDay=r.trainDay||curDay;renderEntreno()});
@@ -1079,6 +1082,7 @@ function renderProg(){
  $('#figs').innerHTML=
  G('💪 Físico','',[
   (z=>F('Peso · '+PN,fmt(r1(z.c??cur)),'kg',z.c!=null&&z.p!=null?D(z.c-z.p,true,' kg',z.adj?vsP:'vs registro anterior'):'<div class="dl n"><span>media del '+PN+'</span></div>',SP(wP)))(last2(wP)),
+  (()=>{const ws=Object.entries(S.days).filter(([,r])=>+r.weight>0).sort((a,b)=>a[0]<b[0]?-1:1);if(!ws.length)return'';const [d,r]=ws[ws.length-1],pv=ws.length>1?+ws[ws.length-2][1].weight:null,lbl=d===today()?'hoy':parseD(d).toLocaleDateString('es-ES',{weekday:'long'});return F('Último pesaje · '+lbl,fmt(+r.weight),'kg',pv?D(+r.weight-pv,true,' kg','vs pesaje anterior'):'<div class="dl n"><span>primer pesaje</span></div>')})(),
   F('Cintura',fmt(K.waist),'cm',(K.waistPrev!=null?D(K.waist-K.waistPrev,true,' cm','vs medida anterior'):D(K.waist-MEAS[0][1],true,' cm','desde abril')),SP(wz)),
   F('Ritmo · 8 sem.',(K.slope>0?'+':K.slope<0?'−':'')+fmt(r1(Math.abs(K.slope))),'kg/sem',`<div class="dl ${Math.abs(K.slope)<0.15?'n':K.slope<0?'g':'r'}">${Math.abs(K.slope)<0.15?'estable':K.slope<0?'bajando':'subiendo'}</div>`),
   F('Hasta '+K.goal+' kg',fmt(r1(Math.max(0,cur-K.goal))),'kg',`<div class="dl n"><span>${Math.round(Math.min(100,Math.max(0,(90.1-cur)/(90.1-K.goal)*100)))} % del camino</span></div>`)])+
