@@ -141,7 +141,9 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 .wk .c.p{background:transparent;border:2px dashed light-dark(#8B8CF8,#5D6190);color:light-dark(#4338CA,#8B8CF8);display:grid;place-items:center;font-weight:700}
 .wk .nav2 button{min-height:40px;min-width:44px;padding:0 12px;font-size:18px}
 .wkt{display:flex;align-items:center;gap:18px;margin:12px 0 4px;flex-wrap:wrap}
-.wkt b{font-family:'Bricolage Grotesque',sans-serif;font-size:44px;font-weight:800;line-height:1}
+.wkt>b{font-family:'Bricolage Grotesque',sans-serif;font-size:44px;font-weight:800;line-height:1}
+.wkt .wks{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:-6px;font-size:14px;color:var(--mut)}
+.wkt .wks span+span{padding:5px 12px;border-radius:999px;background:var(--sf)}.wkt .wks b{color:var(--ink);font-weight:700}
 .wkt .big{flex:1 1 180px;height:12px;border-radius:999px;background:var(--sf);overflow:hidden}
 .wkt .big i{display:block;height:100%;background:linear-gradient(90deg,#4338CA,#8B8CF8);border-radius:999px}
 .wg{display:grid;grid-template-columns:minmax(78px,1.3fr) repeat(7,minmax(0,1fr)) 52px;gap:6px 4px;align-items:center;margin-top:12px;font-size:14px}
@@ -202,7 +204,6 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 <div class="lr"><span class="ic2" aria-hidden="true">🏋️</span><label for="itd">Entreno<small>qué toca hoy</small></label><select id="itd" class="sel2"><option value="">Descanso</option><option value="1">Día 1</option><option value="2">Día 2</option><option value="3">Día 3</option></select></div>
 <button id="rsday" class="lnk">Restablecer hoy</button>
 </div>
-<div class="card cic" id="cic"></div>
 <div class="bars" id="bars"></div><div class="cf" id="cf"></div>
 <div class="card meas hide" id="measc"></div>
 <div class="msg"><span id="mlab" class="mlab hide"></span><p id="motiv"></p><button id="askMotiv" class="hide">Pedir un mensaje a Claude</button></div>
@@ -434,7 +435,7 @@ details ul{margin:0;padding-left:20px}
 <div class="hfg" id="hfg"></div><div class="hfd" id="hfd" aria-live="polite"></div>
 <details><summary class="small">De dónde salen los objetivos</summary><p class="small mut" style="margin:0">Son orientativos, según las recomendaciones de la AESAN (2022) para adultos sanos; el tope de dulces es una guía de la app. Cada ingrediente que registras cuenta como una ración, así que mide variedad, no cantidades exactas.</p></details></div>
 <div class="card"><h3>Tus horarios</h3><p class="small mut" style="margin:4px 0 0" id="hhn"></p><div id="hhor"></div></div>
-<div class="card"><h3>Cómo te sientes</h3><p class="small mut" style="margin:4px 0 0" id="hsn"></p><div id="hsen"></div></div>
+<div class="card"><h3>Cómo te sientes</h3><p class="small mut" style="margin:4px 0 0" id="hsn"></p><div id="hsen"></div><div class="cic" id="cic"></div></div>
 <div class="card"><h3>Tu repertorio</h3><div id="hvar"></div></div>
 <div class="card"><div class="row"><h3>Ideas de cambio</h3><button id="asktips" class="pri hide">Pedir sugerencias a Claude</button></div>
 <p class="small mut">A partir de tu histórico, Claude propone cambios que respetan las calorías usando las equivalencias de tu coach. Coméntalos con él antes de cambiar el plan.</p><div id="tips"></div></div>
@@ -517,10 +518,7 @@ details ul{margin:0;padding-left:20px}
 #toast:not(:has(button)){padding:12px 18px}
 </style>
 <style>
-.cic .tp{display:flex;align-items:center;gap:12px}.cic .tp h3{flex:1}
-.cil{display:grid;margin-top:10px}.cil>div{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0;font-size:15px}.cil b{font-variant-numeric:tabular-nums}.cil span{flex:1;line-height:1.35}
-.cil button{min-height:36px;min-width:36px;padding:0;border:0;background:transparent;color:var(--mut)}
-.cic .chk{font-size:14px;color:var(--mut);margin-top:4px}
+.cic .chk{font-size:14px;color:var(--mut);margin-top:12px}
 #ci{position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;background:rgba(11,13,31,.5)}
 #ci .box{width:min(520px,100%);max-height:88vh;overflow:auto;background:light-dark(#fff,#15183A);border-radius:28px 28px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 50px rgba(0,0,0,.35);animation:fin .25s ease}
 @media(min-width:701px){#ci{align-items:center}#ci .box{border-radius:28px}}
@@ -785,7 +783,6 @@ function weekly(){
 /* Pestaña Hoy */
 const bar=(l,v,t,u,col)=>`<div class="bar"><div class="lab"><span>${l}</span><span>${fmt(v)} / ${fmt(t)} ${u}</span></div><div class="tr"><div class="fi" style="width:${Math.min(100,t?v/t*100:0)}%;background:${col}"></div></div></div>`;
 function renderHoy(){
- renderCi();
  renderWeek();
  renderMeas();
  const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings;
@@ -906,7 +903,7 @@ function renderWeek(){
  const f=d=>parseD(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
  $('#wk').innerHTML=`<div class="hd"><h3>${wkOff===0?'Esta semana':wkOff===-1?'Semana pasada':'Semana del '+f(days[0])}</h3><div class="nav2" style="display:flex;gap:6px;flex:none"><button id="wkp" aria-label="Semana anterior">‹</button><button id="wkn" aria-label="Semana siguiente" ${wkOff>=0?'disabled':''}>›</button></div></div>
  <div class="small mut">${f(days[0])} – ${f(days[6])}</div>
- <div class="wkt"><b>${avg}%</b><div class="big"><i style="width:${avg}%"></i></div><span class="small mut">${wkOff===0?`de la semana completa · ritmo hasta hoy: <b>${pace} %</b>`:'de la semana'}</span></div>
+ <div class="wkt"><b>${avg}%</b><div class="big"><i style="width:${avg}%"></i></div><div class="wks"><span>de la semana${wkOff===0?' completa':''}</span>${wkOff===0?`<span>Ritmo hasta hoy <b>${pace}%</b></span>`:''}</div></div>
  <div class="scroll"><div class="wg"><div></div>${days.map(k=>`<div class="dh ${k===tk?'td':''}">${esc(parseD(k).toLocaleDateString('es-ES',{weekday:'narrow'}))}</div>`).join('')}<div></div>${html}</div></div>
  <p class="small mut" style="margin-bottom:0">Verde: cumplido. Coral: no cumplido. Borde azul con «…»: hoy, aún en curso (no resta hasta que acabe el día). Gris discontinuo: no aplica (día sin entreno). Cada porcentaje es lo acumulado sobre el total de la semana: 7 días, 3 entrenos, 3 elípticas y 1 medición los viernes. El «ritmo hasta hoy» compara con lo que era posible hasta ahora.</p>`;
 }
@@ -943,7 +940,7 @@ $('#ci').addEventListener('click',e=>{
  const f=e.target.closest('[data-fe]');if(f){const id=f.dataset.fe;if(ciSel.has(id))ciSel.delete(id);else{ciSel.add(id);ciSel.delete(CIX[id])}document.querySelectorAll('#ci [data-fe]').forEach(b=>b.setAttribute('aria-pressed',ciSel.has(b.dataset.fe)));return}
  const b=e.target.closest('[data-ci]');if(!b)return;if(b.dataset.ci==='no'){ciHide();return}
  const n=$('#cin').value.trim();if(!ciSel.size&&!n){toast('Marca al menos una opción');return}
- const k=today(),r=dayRec(k);(r.ci=r.ci||[]).push({h:hhmm(tsMin(Date.now())),f:[...ciSel],...(n?{n}:{})});save('day',k);ciHide();renderCi();if(tab==='habitos')renderHab();toast('Apuntado')});
+ const k=today(),r=dayRec(k);(r.ci=r.ci||[]).push({h:hhmm(tsMin(Date.now())),f:[...ciSel],...(n?{n}:{})});save('day',k);ciHide();if(tab==='habitos')renderHab();toast('Apuntado')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ciOpen())ciHide()});
 function ciTick(){
  if(S.settings.ask===false||document.visibilityState!=='visible'||ciOpen())return;
@@ -956,10 +953,8 @@ function ciTick(){
 }
 setTimeout(ciTick,4000);setInterval(ciTick,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(ciTick,2500)});
 function renderCi(){
- const c=(S.days[today()]||{}).ci||[];
- $('#cic').innerHTML=`<div class="tp"><h3>¿Cómo te sientes?</h3><button id="cib">Apuntar</button></div>`+(c.length?`<div class="cil">${c.map((x,i)=>`<div><b>${esc(x.h)}</b><span>${(x.f||[]).filter(f=>FEN[f]).map(f=>FEN[f][1]+' '+FEN[f][2]).join(' · ')}${x.n?`${(x.f||[]).length?'<br>':''}<span class="mut small">${esc(x.n)}</span>`:''}</span><button data-cid="${i}" aria-label="Quitar">✕</button></div>`).join('')}</div>`:'')+`<label class="chk"><input type="checkbox" id="cia" ${S.settings.ask===false?'':'checked'}>Preguntarme al abrir la app (mañana, tarde y noche)</label>`;
+ $('#cic').innerHTML=`<label class="chk"><input type="checkbox" id="cia" ${S.settings.ask===false?'':'checked'}>Preguntarme al abrir la app (mañana, tarde y noche)</label>`;
 }
-$('#cic').addEventListener('click',e=>{if(e.target.id==='cib')ciShow();const d=e.target.dataset.cid;if(d==null)return;const k=today(),r=dayRec(k);snap(k);r.ci.splice(+d,1);save('day',k);renderCi();undoT('Quitado')});
 $('#cic').addEventListener('change',e=>{if(e.target.id==='cia'){S.settings.ask=e.target.checked;save('cfg','settings')}});
 
 /* Pestaña Dieta */
@@ -1316,11 +1311,12 @@ function renderHor(){
  $('#hhn').textContent=any?'Cada punto es un día de las últimas 4 semanas; la raya, tu hora habitual.':'Al marcar una comida en Dieta se guarda la hora, y puedes corregirla. Los entrenos usan la hora a la que pulsas Empezar.';
  $('#hhor').innerHTML=any?`<div class="hh ax"><span></span><div>${['6','9','12','15','18','21','24'].map(x=>`<span>${x}</span>`).join('')}</div><span></span></div>`+rows.map(([n,a,c])=>`<div class="hh"><span>${n}</span><div class="ln" style="background-position:0 0">${a.map(t=>`<i style="left:${X(t)}%;background:${c}"></i>`).join('')}${a.length>=3?`<u style="left:${X(hMed(a))}%"></u>`:''}</div><b>${a.length?hhmm(hMed(a)):'–'}</b></div>`).join('')+(tips.length?`<div class="hti">${tips.map(([e,t])=>`<p><span aria-hidden="true">${e}</span><span>${t}</span></p>`).join('')}</div><p class="small mut" style="margin:10px 0 0">Son coincidencias en tus registros, no causas seguras.</p>`:`<p class="small mut" style="margin:12px 0 0">${Z.days<5?`Llevas ${Z.days} día${Z.days===1?'':'s'} con horas. A partir de unos 5 empezarán a salir tendencias.`:'Por ahora no se ve ningún patrón que corregir.'}</p>`):'';
  const C={};Z.ci.forEach(c=>c.f.forEach(f=>{(C[f]=C[f]||[0,0,0,0])[frj(c.t)]++}));const fs=FE.filter(f=>C[f[0]]),mx=Math.max(1,...Object.values(C).flat());
- $('#hsn').textContent=Z.ci.length?'Cuántas veces has apuntado cada cosa en 4 semanas, según el momento del día.':'Aún no has apuntado cómo te sientes. Te lo preguntaré al abrir la app, y también puedes hacerlo desde Hoy.';
+ $('#hsn').textContent=Z.ci.length?'Cuántas veces has apuntado cada cosa en 4 semanas, según el momento del día.':'Aún no has apuntado cómo te sientes. Te lo preguntaré al abrir la app.';
  const hard=new Set(Z.ci.filter(c=>c.f.some(f=>f==='ansiedad'||f==='animo')).map(c=>c.d)).size;
  $('#hsen').innerHTML=(fs.length?`<div class="hm"><span></span>${FRJ.map(f=>`<span class="h">${f[0]}</span>`).join('')}${fs.map(([id,e,n])=>`<span class="l">${e} ${n}</span>`+C[id].map(v=>`<span class="c" style="background:${v?`color-mix(in srgb,#4338CA ${Math.round(25+75*v/mx)}%,var(--sf))`:'var(--sf)'};color:${v?(v/mx>.35?'#fff':'var(--ink)'):'transparent'}">${v}</span>`).join('')).join('')}</div>`:'')+(hard>=5?`<p style="margin:14px 0 0;font-size:15px;line-height:1.45">Has apuntado ansiedad o ánimo bajo en ${hard} días. Si te pesa, hablarlo con alguien de confianza o con tu médico puede ayudarte más que cualquier ajuste del plan.</p>`:'');
 }
 function renderHab(){
+ renderCi();
  renderHor();
  const A=hCons(),F=hFood(),H=habits();
  $('#hbn').textContent='Qué te está frenando y qué cambiar esta semana.';
