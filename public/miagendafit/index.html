@@ -618,7 +618,7 @@ details ul{margin:0;padding-left:20px}
 .hm .h{text-align:center;font-size:12px;color:var(--mut)}.hm .c{height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700}.hm .l{font-weight:600}
 </style>
 <div id="ci" class="hide" role="dialog" aria-modal="true" aria-labelledby="cit"></div>
-<audio id="nau" loop playsinline preload="auto"></audio>
+<audio id="nau" loop playsinline preload="auto"></audio><audio id="nau2" loop playsinline preload="auto"></audio>
 <div id="nb" class="hide" role="dialog" aria-modal="true" aria-label="Dormir"></div>
 <div id="an" class="hide" role="dialog" aria-modal="true" aria-labelledby="ant"></div>
 <div id="toast" role="status"></div>
@@ -1296,7 +1296,7 @@ document.addEventListener('keydown',e=>{if(!anOpen())return;if(e.key==='Escape')
    por eso la mezcla se calcula como una pista WAV y no se usa Web Audio. */
 /* taller de sonido: autónomo, para poder ejecutarlo también en segundo plano (Worker) */
 function nKit(){
-const SR=24000,PISTA=180,RAMPA=180;
+const SR=24000,PISTA=180,RAMPA=180,SOLAPE=3;
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* Todo se genera en bucles exactos: ruido de longitud fija y filtros que arrancan ya en régimen, así no hay corte al repetir */
 const SYN={
@@ -1404,11 +1404,14 @@ const PAIS=[['🌧️ Lluvia en la ventana',{lluvia:80,trueno:45,marron:25}],['�
 const capaC={},capa=id=>capaC[id]||(capaC[id]=CAPAS[id][2]());
 const clip=x=>x>.7||x<-.7?Math.sign(x)*(.7+.3*Math.tanh((Math.abs(x)-.7)/.3)):x;
 function wav(ch,n,f){const b=new ArrayBuffer(44+n*ch*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*ch*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,SR,true);v.setUint32(28,SR*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*ch*2,true);f(new Int16Array(b,44));return new Blob([b],{type:'audio/wav'})}
-/* pista de la mezcla. Cada sonido se repite con una duración distinta, así el conjunto no suena a bucle; fade: se apaga en 60 s y sigue en silencio */
-function pista(mix,fade,sec=PISTA){
- const L=Object.entries(mix).filter(([id,v])=>CAPAS[id]&&v>0).map(([id,v])=>({c:capa(id),g:Math.pow(v/100,1.6)*1.9})),n=sec*SR,X=2*SR,at=(i,ch)=>{let x=0;for(const l of L){const a=l.c[ch];x+=a[i%a.length]*l.g}return x};
- return wav(2,n,o=>{const F=60*SR;for(let i=0;i<n;i++){const g=fade?(i<F?Math.pow(Math.cos(i/F*Math.PI/2),2):0):1;for(let ch=0;ch<2;ch++){let x=g?at(i,ch):0;if(!fade&&i<X){const t=i/X*Math.PI/2;x=x*Math.sin(t)+at(n+i,ch)*Math.cos(t)}o[i*2+ch]=Math.round(clip(x*g)*32000)||(i&1)}}});
+/* pista de la mezcla. Cada sonido se repite con una duración distinta, así el conjunto no suena a bucle. Entra y sale en SOLAPE segundos para
+   poder encadenarse con la siguiente sin cortes; t0: punto de la música en el que empieza; fade: se apaga en 60 s y sigue en silencio */
+const gan=v=>v>0?Math.pow(v/100,1.6)*1.9:0;
+function pista(mix,fade,sec=PISTA,t0=0){
+ const i0=Math.round(t0*SR),L=Object.entries(mix).filter(([id,v])=>CAPAS[id]&&v>0).map(([id,v])=>({c:capa(id),g:gan(v)})),n=sec*SR,X=SOLAPE*SR,F=60*SR;
+ return wav(2,n,o=>{for(let i=0;i<n;i++){let g=i<X?Math.sin(i/X*Math.PI/2):1;if(fade)g*=i<F?Math.pow(Math.cos(i/F*Math.PI/2),2):0;else if(i>=n-X)g*=Math.sin((n-i)/X*Math.PI/2);for(let ch=0;ch<2;ch++){let x=0;if(g)for(const l of L){const a=l.c[ch];x+=a[(i0+i)%a.length]*l.g}o[i*2+ch]=Math.round(clip(x)*g*32000)||(i&1)}}});
 }
+const datos=id=>capa(id);
 const calma=()=>wav(1,30*SR,o=>{for(let i=0;i<o.length;i++)o[i]=i&1});
 /* melodías de la alarma: originales, 24 s en bucle */
 const NOTA=n=>440*Math.pow(2,(n-69)/12),TONOS={
@@ -1424,8 +1427,8 @@ const NOTA=n=>440*Math.pow(2,(n-69)/12),TONOS={
 /* subida suave de RAMPA segundos y después volumen completo */
 function tono(id,full){let a=TONOS[id][1]();if(id!=='pajaros'){const x=S2.rev([a,a],.28,1.1,3000);a=S2.mix(x[0],x[1])}const n=((full?0:RAMPA)+48)*SR;let p=0;for(let i=0;i<a.length;i++)p=Math.max(p,Math.abs(a[i]));return wav(1,n,o=>{for(let i=0;i<n;i++){const g=full?1:Math.min(1,.03+.97*Math.pow(Math.min(1,i/(RAMPA*SR)),2));o[i]=Math.round(a[i%a.length]/p*g*30000)}})}
 const calienta=id=>{capa(id);return 1};
-return{SR,RAMPA,CAPAS,PAIS,TONOS,calienta,pista,calma,tono}}
-const{RAMPA,CAPAS,PAIS,TONOS,calma,...nK}=nKit();
+return{SR,RAMPA,SOLAPE,CAPAS,PAIS,TONOS,clip,gan,calienta,datos,pista,calma,tono}}
+const{RAMPA,SOLAPE,CAPAS,PAIS,TONOS,calma,clip,gan,...nK}=nKit();
 let nW,nJobs={},nId=0;
 /* al abrir, prepara los sonidos uno a uno; al empezar la noche o cerrar, suelta la memoria */
 let nHot=0;async function nWarm(){const h=++nHot,ids=Object.keys(CAPAS).sort((a,b)=>(NC.mix[b]||0)-(NC.mix[a]||0));for(const id of ids){if(h!==nHot||N||!nbOpen()||nW===null)return;await nJob('calienta',id)}}
@@ -1438,45 +1441,101 @@ function nJob(f,...a){
 
 const NK='miplan-nb',nbDef={mix:{lluvia:80,trueno:45,marron:25},min:45,alarm:false,at:'07:30',tune:'pajaros',soft:true,sleep:true};
 let NC={...nbDef},N=null,nU={},nVer=0,nBusy=false,nTest=false;try{NC={...nbDef,...JSON.parse(localStorage.getItem(NK)||'{}')};N=JSON.parse(localStorage.getItem(NK+'-on')||'null')}catch(e){}
-const nau=$('#nau'),nbOpen=()=>!$('#nb').classList.contains('hide'),nCfg=()=>{try{localStorage.setItem(NK,JSON.stringify(NC))}catch(e){}},nKeep=()=>{try{N?localStorage.setItem(NK+'-on',JSON.stringify(N)):localStorage.removeItem(NK+'-on')}catch(e){}};
+let nau=$('#nau'),nau2=$('#nau2');const nbOpen=()=>!$('#nb').classList.contains('hide'),nCfg=()=>{try{localStorage.setItem(NK,JSON.stringify(NC))}catch(e){}},nKeep=()=>{try{N?localStorage.setItem(NK+'-on',JSON.stringify(N)):localStorage.removeItem(NK+'-on')}catch(e){}};
 const nPaint=()=>$('#nbb').classList.toggle('on',!!N),breathe=()=>new Promise(r=>setTimeout(r,20));
-function nSet(k,b){if(nU[k])URL.revokeObjectURL(nU[k]);return nU[k]=URL.createObjectURL(b)}
-function nPlay(k){if(!nU[k])return Promise.resolve();nau.loop=true;nau.src=nU[k];const q=nau.play();return q?q.catch(()=>{}):Promise.resolve()}
+function nSet(k,b){const u=nU[k];if(u)setTimeout(()=>URL.revokeObjectURL(u),2e4);return nU[k]=URL.createObjectURL(b)}
+function nPlay(k){if(!nU[k])return Promise.resolve();nau2.pause();nau.muted=false;nau.loop=true;nau.src=nU[k];nau.dataset.k=k;const q=nau.play();return q?q.catch(()=>{}):Promise.resolve()}
+/* el segundo reproductor entra encima del primero, que se queda sonando; si el móvil no lo permite devuelve false */
+async function nEncima(k,at=0,mudo=nau.muted){
+ const b=nau2,a=nau;if(!nU[k])return false;b.muted=mudo;b.loop=true;if(b.dataset.k!==k||b.dataset.u!==nU[k]){b.src=nU[k];b.dataset.k=k;b.dataset.u=nU[k]}else if(b.currentTime)b.currentTime=0;
+ if(at>0){if(b.readyState<1)await new Promise(r=>{b.addEventListener('loadedmetadata',r,{once:true});setTimeout(r,1500)});try{b.currentTime=at}catch(e){}}
+ try{await b.play()}catch(e){return false}if(b.paused)return false;nau=b;nau2=a;return true}
+
+/* Sonido en directo: con la pantalla encendida cada sonido va por su canal, y añadir, quitar o cambiar el volumen se oye al momento.
+   Al bloquear el móvil el iPhone lo detiene, por eso la noche sigue sonando desde la pista. Ambos comparten la misma línea de tiempo */
+let AC=null,LX=null,nT0=0,nIn={};
+function lCtx(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!AC){AC=new C({latencyHint:'playback'})}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}catch(e){return null}}
+function lNew(t=0){
+ if(!lCtx())return null;const m=AC.createGain(),h=AC.createGain(),w=AC.createWaveShaper(),q=new Float32Array(4097);for(let i=0;i<4097;i++)q[i]=clip((i/2048-1)*3)*.976;h.gain.value=1/3;w.curve=q;m.connect(h);h.connect(w);w.connect(AC.destination);
+ return LX={m,w,V:{},b:AC.currentTime-t,n:0}}
+const lT=()=>LX?AC.currentTime-LX.b:0,lOn=()=>!!LX&&!!AC&&AC.state==='running'&&document.visibilityState==='visible';
+async function lDat(X,id){const L=X.V[id];if(L.buf)return;if(!L.p)L.p=(async()=>{X.n++;nLab();const c=await nJob('datos',id);X.n--;nLab();if(!c||X.V[id]!==L)return;const b=AC.createBuffer(2,c[0].length,nK.SR);c.forEach((x,i)=>b.getChannelData(i).set(x));L.buf=b})();await L.p}
+function lSuena(X,id,tau){const L=X.V[id];if(!L||!L.buf||L.s)return;const t=AC.currentTime+.03,s=AC.createBufferSource();L.g=AC.createGain();L.g.gain.value=0;s.buffer=L.buf;s.loop=true;s.connect(L.g);L.g.connect(X.m);s.start(t,(((t-X.b)%L.buf.duration)+L.buf.duration)%L.buf.duration);L.s=s;L.g.gain.setTargetAtTime(gan(L.v),t,tau)}
+/* pone en directo la mezcla pedida; lo que ya sonaba no se interrumpe */
+async function lSet(mix,tau=.45){
+ const X=LX;if(!X)return;const w=[];
+ Object.keys(CAPAS).forEach(id=>{const v=+mix[id]||0,L=X.V[id];
+  if(v>0){if(L){L.v=v;if(L.s)L.g.gain.setTargetAtTime(gan(v),AC.currentTime,L.off?.3:.07);L.off=0}else X.V[id]={v};w.push(lDat(X,id).then(()=>{if(LX===X&&X.V[id]&&X.V[id].v>0)lSuena(X,id,tau)}))}
+  else if(L&&!L.off){L.v=0;const o=L.off=Date.now()+Math.random();if(L.s)L.g.gain.setTargetAtTime(0,AC.currentTime,.35);setTimeout(()=>{if(L.off===o){if(L.s)try{L.s.stop()}catch(e){}if(X.V[id]===L)delete X.V[id]}},2600)}});
+ await Promise.all(w)}
+function lStop(sec=.25){const X=LX;if(!X)return;LX=null;const t=AC.currentTime;X.m.gain.setValueAtTime(1,t);if(sec>1){const q=new Float32Array(65);for(let i=0;i<65;i++)q[i]=Math.cos(i/64*Math.PI/2);X.m.gain.setValueCurveAtTime(q,t+.005,sec)}else X.m.gain.setTargetAtTime(0,t,sec/4);
+ setTimeout(()=>{Object.values(X.V).forEach(L=>{if(L.s)try{L.s.stop()}catch(e){}});X.w.disconnect();if(!LX&&AC&&AC.state==='running')AC.suspend().catch(()=>{})},sec*1e3+300)}
 function nMedia(t){try{if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:'Mi Agenda',artwork:[{src:'/miagendafit/icon-512.png',sizes:'512x512',type:'image/png'}]});
  /* pausar desde la pantalla bloqueada: con alarma puesta no se corta el audio, se queda en silencio esperando */
- navigator.mediaSession.setActionHandler('pause',()=>{if(N&&N.ph==='alarma')nSnooze();else if(N&&N.alarm){N.ph='calma';nKeep();nPlay('calma')}else nau.pause()});navigator.mediaSession.setActionHandler('play',()=>{if(N&&N.ph!=='alarma'){N.ph='suena';N.stop=null;nKeep();nPlay('mix')}else nau.play()})}catch(e){}}
+ navigator.mediaSession.setActionHandler('pause',()=>{if(N&&N.ph==='alarma')nSnooze();else if(N&&N.alarm){N.ph='calma';nKeep();nPlay('calma')}else{nau.pause();nau2.pause()}});navigator.mediaSession.setActionHandler('play',()=>{if(N&&N.ph!=='alarma'){N.ph='suena';N.stop=null;nKeep();nPlay('mix')}else nau.play()})}catch(e){}}
 const nextAt=h=>{const m=toMin(h),d=new Date();d.setHours(Math.floor(m/60),m%60,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d.getTime()};
 /* escuchar mientras eliges, sin empezar la noche: pista corta, se para al salir o a los 3 minutos */
-let nPre=false,nPreT,nPrep=false;const nLab=()=>{const e=$('#nbst');if(e&&!N&&nPre)e.textContent=nPrep?'Preparando…':'Toca para empezar'};
-function nPreStop(){if(!nPre)return;nPre=false;clearTimeout(nPreT);nVer++;nau.pause()}
+let nPre=false,nPreT,nPrep=false;const nLab=()=>{const e=$('#nbst');if(!e)return;if(!N&&nPre)e.textContent=nPrep||LX&&LX.n?'Preparando…':'Toca para empezar';else if(N)e.textContent=nStat()};
+function nPreStop(){if(!nPre)return;nPre=false;clearTimeout(nPreT);nVer++;lStop();nau.pause()}
 async function nPrev(){
  if(N||nBusy)return;const on=Object.values(NC.mix).some(v=>v>0);if(!on){nPreStop();nbRender();return}
  nTest=false;clearTimeout(nPreT);nPreT=setTimeout(()=>{nPreStop();nbRender()},18e4);
  if(!nPre){nPre=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}nSet('calma',calma());nPlay('calma');nbRender()}
- const v=++nVer;await new Promise(r=>setTimeout(r,70));if(v!==nVer)return;nPrep=true;nLab();const b=await nJob('pista',NC.mix,false,48);if(v===nVer){nPrep=false;nLab()}if(v!==nVer||!nPre||N)return;nSet('mix',b);await nPlay('mix');if(nPre&&!N&&nau.paused){nPre=false;nbRender()}
+ const v=++nVer;if(LX||lNew()){await lSet(NC.mix);if(v!==nVer||!nPre||N)return;if(AC.state!=='running')await new Promise(r=>setTimeout(r,500));if(v!==nVer||!nPre||N||AC.state==='running')return;lStop(0)}
+ /* sin sonido en directo: pista corta, como antes */
+ await new Promise(r=>setTimeout(r,70));if(v!==nVer)return;nPrep=true;nLab();const b=await nJob('pista',NC.mix,false,48);if(v===nVer){nPrep=false;nLab()}if(v!==nVer||!nPre||N)return;nSet('mix',b);await nPlay('mix');if(nPre&&!N&&nau.paused){nPre=false;nbRender()}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&nPre){nPreStop();nbRender()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')return;if(nPre){nPreStop();nbRender()}else if(N&&LX){nau.muted=false;lStop(0)}if(N)nFree()});
 async function nStart(){
  if(nBusy)return;if(!Object.values(NC.mix).some(v=>v>0)&&!NC.alarm){toast('Elige al menos un sonido');return}
- nBusy=true;nTest=false;const pre=nPre&&!nau.paused;nPre=false;clearTimeout(nPreT);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ nBusy=true;nTest=false;const pre=nPre&&!nau.paused;nPre=false;nVer++;clearTimeout(nPreT);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  nSet('calma',calma());if(!pre)nPlay('calma');/* dentro del toque: el iPhone lo exige para poder sonar */
+ {const b=nau2;b.muted=false;b.loop=true;b.src=nU.calma;b.dataset.k='calma';b.dataset.u=nU.calma;const q=b.play();if(q)q.then(()=>{if(b===nau2)b.pause()}).catch(()=>{})}
+ if(LX||lNew())lSet(NC.mix);
  const t=Date.now();N={start:t,stop:NC.min?t+NC.min*6e4:null,alarm:NC.alarm?nextAt(NC.at):null,soft:NC.soft,tune:NC.tune,sleep:NC.sleep,ph:'suena'};nKeep();nPaint();nbRender();
  await breathe();const ok=await nMix();if(ok&&N){nMedia('Sonidos para dormir');const M=N;if(N.stop){const b=await nJob('pista',NC.mix,true);if(N===M)nSet('fin',b)}if(N===M&&M.alarm){const b=await nJob('tono',M.tune,!M.soft),c=await nJob('tono',M.tune,true);if(N===M){nSet('alarma',b);nSet('alarma2',c)}}if(N!==M)return}
- nFree();nBusy=false;nbRender();
+ if(document.visibilityState!=='visible')nFree();nBusy=false;nbRender();
 }
 async function nTune(){if(!nU.calma)nSet('calma',calma());if(nau.paused)nPlay('calma');const b=await nJob('tono',NC.tune,true);if(nTest&&!N){nSet('prueba',b);nPlay('prueba')}}
-async function nMix(){const v=++nVer;const b=await nJob('pista',NC.mix);if(v!==nVer||!N)return false;nSet('mix',b);if(N.ph==='suena')await nPlay('mix');return true}
-function nStop(){nVer++;nau.pause();nau.removeAttribute('src');nau.load();Object.values(nU).forEach(u=>URL.revokeObjectURL(u));nU={};N=null;nBusy=false;nKeep();nPaint();try{navigator.mediaSession.playbackState='none'}catch(e){}}
+/* prepara la pista de la noche y le pasa el relevo en el mismo punto de la música; el directo se va mientras ella entra */
+let nLead=6,nDeb;
+async function nMix(){
+ const v=++nVer,mix={...NC.mix},t0=lOn()?lT()+nLead:0,c=Date.now(),b=await nJob('pista',mix,false,180,t0);nLead=Math.min(25,Math.max(2.5,(Date.now()-c)/1e3*1.35+1));if(v!==nVer||!N)return false;
+ nSet('mix',b);if(N.ph!=='suena')return true;
+ if(lOn()&&t0>lT())await new Promise(r=>setTimeout(r,(t0-lT())*1e3));if(v!==nVer||!N)return false;if(N.ph!=='suena')return true;
+ const d=lOn()?Math.max(0,lT()-t0):0,tarde=d>.4;const e=lOn();if(e&&!same(mix,NC.mix))return nMix();/* cambió mientras se preparaba */nau2.pause();nau2.dataset.k='';
+ if(await nEncima('mix',tarde?d+.05:0,false)){nau2.pause();nau2.muted=false}else await nPlay('mix');
+ nT0=t0;nIn=mix;if(LX)lStop(tarde||!e?.2:SOLAPE);nMedia('Sonidos para dormir');return true}
+/* cambio de mezcla con la noche en marcha: el directo se engancha justo donde va la pista, y cuando dejas de tocar se prepara otra */
+let nViv=null;
+async function nVivo(){
+ if(!LX){if(nViv)return;const X=lNew();if(!X)return;nViv=X;const ids=k=>Object.keys(k).filter(id=>CAPAS[id]&&k[id]>0),old={...nIn};
+  for(const id of new Set([...ids(old),...ids(NC.mix)]))X.V[id]={v:old[id]||0};await Promise.all(Object.keys(X.V).map(id=>lDat(X,id)));nViv=null;
+  if(LX!==X||!N||N.ph!=='suena'||!lOn()){if(LX===X)lStop(0);return}
+  X.b=AC.currentTime-(nT0+nau.currentTime);ids(old).forEach(id=>lSuena(X,id,.012));await new Promise(r=>setTimeout(r,75));if(LX===X)nau.muted=true}
+ if(N&&N.ph==='suena')await lSet(NC.mix)}
+const nAsienta=ms=>{clearTimeout(nDeb);nDeb=setTimeout(async()=>{if(!N||N.ph!=='suena')return;if(nBusy||nViv)return nAsienta(1e3);const ok=await nMix();if(ok&&N&&N.stop){const b=await nJob('pista',NC.mix,true);if(N&&N.ph==='suena')nSet('fin',b)}if(document.visibilityState!=='visible')nFree()},ms)};
+function nStop(){nVer++;clearTimeout(nDeb);lStop();[nau,nau2].forEach(a=>{a.pause();a.muted=false;a.removeAttribute('src');a.dataset.k='';a.load()});Object.values(nU).forEach(u=>URL.revokeObjectURL(u));nU={};N=null;nBusy=false;nKeep();nPaint();try{navigator.mediaSession.playbackState='none'}catch(e){}}
+/* relevo entre pistas: unos segundos antes de acabar entra la siguiente por encima. Si no puede, la actual vuelve a empezar, también suavemente */
+let nSw=false;
+async function nRelevo(){
+ const a=nau,q=a.duration-a.currentTime;if(nSw||a.paused||!(a.duration>100)||a.dataset.k!=='mix')return;
+ const k=N.stop&&Date.now()>=N.stop-6e4&&nU.fin?'fin':'mix';if(k==='fin'&&LX)return;
+ if(q<14&&q>SOLAPE+1&&(nau2.dataset.k!==k||nau2.dataset.u!==nU[k])){nau2.pause();nau2.src=nU[k];nau2.dataset.k=k;nau2.dataset.u=nU[k];nau2.load();return}
+ if(q>SOLAPE+.14||q<.6)return;nSw=true;
+ if(await nEncima(k)){a.loop=false;if(k==='fin')nFin()}else if(k==='fin'){await new Promise(r=>setTimeout(r,Math.max(0,q-.25)*1e3));if(N&&N.ph==='suena'){nPlay('fin');nFin()}}
+ setTimeout(()=>nSw=false,5e3)}
+const nFin=()=>{N.ph='fin';N.stop=Date.now()+6e4;nKeep();if(nbOpen())nbRender()};
 function nSnooze(){if(!N)return;N.alarm=Date.now()+3e5;N.soft=false;N.ph='calma';if(nU.alarma2)nU.alarma=nU.alarma2;nKeep();nPlay('calma');nbRender()}
 function nTick(){
  if(!N||nBusy)return;const t=Date.now(),lead=N.soft?RAMPA*1e3:0;
- if(N.alarm&&t>=N.alarm-lead&&N.ph!=='alarma'){if(t>N.alarm+36e5){N.alarm=null;nKeep();return}N.ph='alarma';nKeep();nMedia('Buenos días');nPlay('alarma');if(document.visibilityState==='visible')nWake();return}
- if(N.ph==='suena'&&N.stop&&t>=N.stop-6e4){N.ph='fin';nKeep();nPlay('fin');if(nbOpen())nbRender();return}
- if(N.ph==='fin'&&t>=N.stop+2e3){N.ph='calma';nKeep();if(N.alarm)nPlay('calma');else{nau.pause();if(!N.sleep){nStop()}}if(nbOpen())nbRender()}
+ if(N.alarm&&t>=N.alarm-lead&&N.ph!=='alarma'){if(t>N.alarm+36e5){N.alarm=null;nKeep();return}const suave=N.ph==='suena'&&N.soft&&!nau.muted;N.ph='alarma';nKeep();nMedia('Buenos días');lStop();if(suave){const a=nau;nEncima('alarma').then(ok=>{if(ok)a.loop=false;else if(N&&N.ph==='alarma')nPlay('alarma')})}else nPlay('alarma');if(document.visibilityState==='visible')nWake();return}
+ if(N.ph==='suena'){nRelevo();return}
+ if(N.ph==='fin'&&t>=N.stop+2e3){N.ph='calma';nKeep();if(N.alarm)nPlay('calma');else{nau.pause();nau2.pause();if(!N.sleep){nStop()}}if(nbOpen())nbRender()}
  if(N&&N.ph==='alarma'&&nau.duration>60&&nau.currentTime>nau.duration-24.2)nau.currentTime-=24;
 }
-nau.addEventListener('timeupdate',nTick);nau.addEventListener('playing',()=>{if(N)nMedia(N.ph==='alarma'?'Buenos días':'Sonidos para dormir')});setInterval(()=>{nTick();if(N&&nbOpen()&&!document.querySelector('#nb .wk2')){const e=$('#nbst');if(e)e.textContent=nStat()}},5000);
-const nStat=()=>{if(nBusy)return'Preparando el sonido…';const m=x=>Math.max(1,Math.round((x-Date.now())/6e4)),al=N.alarm?` · ⏰ ${hhmm(tsMin(N.alarm))}`:'';return(N.ph==='suena'?(nau.paused?'En pausa':N.stop?`Se apaga en ${m(N.stop)} min`:'Sin límite'):N.ph==='fin'?'Apagándose poco a poco':N.ph==='alarma'?'Sonando':'En silencio')+al};
+[nau,nau2].forEach(a=>{a.addEventListener('timeupdate',()=>{if(a===nau)nTick()});a.addEventListener('playing',()=>{if(N&&a===nau)nMedia(N.ph==='alarma'?'Buenos días':'Sonidos para dormir')})});setInterval(()=>{nTick();if(N&&nbOpen()&&!document.querySelector('#nb .wk2')){const e=$('#nbst');if(e)e.textContent=nStat()}},5000);
+const nStat=()=>{if(nBusy)return'Preparando la noche…';if(LX&&LX.n)return'Añadiendo el sonido…';const m=x=>Math.max(1,Math.round((x-Date.now())/6e4)),al=N.alarm?` · ⏰ ${hhmm(tsMin(N.alarm))}`:'';return(N.ph==='suena'?(nau.paused?'En pausa':N.stop?`Se apaga en ${m(N.stop)} min`:'Sin límite'):N.ph==='fin'?'Apagándose poco a poco':N.ph==='alarma'?'Sonando':'En silencio')+al};
 
 /* pantalla */
 const nMixes=()=>Array.isArray(S.settings.mixes)?S.settings.mixes:[],same=(a,b)=>{const f=o=>Object.entries(o).filter(x=>x[1]>0).map(x=>x.join()).sort().join('|');return f(a)===f(b)};
@@ -1486,7 +1545,7 @@ const NUBE='<svg viewBox="0 0 300 190" aria-hidden="true"><path d="M78 178a56 56
 function nbRender(){
  const el=$('#nb');if(!nbOpen()||el.querySelector('.wk2'))return;const on=!!N,y=el.scrollTop,act=Object.keys(CAPAS).filter(id=>NC.mix[id]>0),my=nMixes(),px=(el.querySelector('.ps')||{}).scrollLeft||0;el.classList.toggle('on',on);
  el.innerHTML=`<button class="x" data-n="close" aria-label="Cerrar">✕</button><div class="in"><button class="cl" data-n="${on?'stop':'go'}">${NUBE}<span>${on?'Parar':'Dormir'}<small id="nbst" aria-live="polite">${on?nStat():nPre?'Toca para empezar':'Toca la nube'}</small></span></button>
- ${on&&N.sleep?`<p style="text-align:center">Contando tu sueño desde las ${hhmm(tsMin(N.start))}. Ya puedes bloquear el móvil.</p>`:''}
+ ${on&&N.sleep?`<p style="text-align:center">Contando tu sueño desde las ${hhmm(tsMin(N.start))}. ${nBusy?'Espera un momento antes de bloquear el móvil.':'Ya puedes bloquear el móvil.'}</p>`:''}
  <h4>Paisajes</h4><div class="ps">${PAIS.map(([n,m],i)=>`<button data-np="${i}" aria-pressed="${same(m,NC.mix)}">${n}</button>`).join('')}${my.map((x,i)=>`<button data-nm="${i}" aria-pressed="${same(x.m,NC.mix)}">⭐ ${esc(x.n)}</button>`).join('')}</div>
  <h4 class="hx">Mezcla los tuyos${nPre&&!on?'<button data-n="mute">⏸ Parar</button>':''}</h4><div class="sg">${Object.entries(CAPAS).map(([id,c])=>`<button data-ns="${id}" aria-pressed="${NC.mix[id]>0}"><span aria-hidden="true">${c[0]}</span>${c[1]}</button>`).join('')}</div>
  <div class="vl">${act.map(id=>`<label>${CAPAS[id][1]}<input type="range" min="5" max="100" value="${NC.mix[id]}" data-nv="${id}"></label>`).join('')}</div>
@@ -1530,6 +1589,12 @@ function nDraw(dt){
  const au=Math.max(v.armonia||0,v.alfa||0);if(au>.02)for(let k=0;k<3;k++){g.beginPath();for(let x=0;x<=W+12;x+=12){const y=H*(.2+k*.1)+Math.sin(x*.011+t*(.35+k*.12)+k*2)*24+Math.sin(x*.027-t*.3)*9;x?g.lineTo(x,y):g.moveTo(x,y)}for(let x=W+12;x>=-12;x-=12)g.lineTo(x,H*(.2+k*.1)+90+Math.sin(x*.013+t*.4+k)*28);const q=g.createLinearGradient(0,H*.12,0,H*.55);q.addColorStop(0,['rgba(63,212,195,.7)','rgba(139,140,248,.75)','rgba(237,147,177,.55)'][k]);q.addColorStop(1,['rgba(63,212,195,0)','rgba(139,140,248,0)','rgba(237,147,177,0)'][k]);g.globalAlpha=au*.75;g.fillStyle=q;g.fill()}g.globalAlpha=1;
  /* lotos que flotan: flauta; pirámides: arpa egipcia; farolillos: laúd */
  if(v.flauta>.02)parts('lo',9,()=>({x:R(),p:R()*6.28,y:R(),q:.5+R()*.6})).forEach((p,i)=>{p.y-=dt*.035*p.q;if(p.y<-.05){p.y=1.05;p.x=R()}const x=p.x*W+Math.sin(t*.6*p.q+p.p)*16,y=p.y*H,s=(5+3*p.q);g.save();g.translate(x,y);g.rotate(Math.sin(t*.5+p.p)*.5);g.globalAlpha=v.flauta*.8*Math.min(1,Math.max(0,p.y*4));for(let k=-2;k<=2;k++){g.save();g.rotate(k*.52);g.fillStyle=k%2?'#F7B6CF':'#FFD9E6';g.beginPath();g.moveTo(0,s*.5);g.quadraticCurveTo(-s*.55,-s*.5,0,-s*1.5);g.quadraticCurveTo(s*.55,-s*.5,0,s*.5);g.fill();g.restore()}g.restore()});
+ if(v.flauta>.02){const by=H-4,u=z*1.02,x0=W*.5;glow(g,x0,by-40*u,105*u,'rgba(255,190,205,.5)',v.flauta*.7);
+  g.save();g.translate(x0,by);g.scale(u,u);g.globalAlpha=v.flauta*.95;const G2=g.createLinearGradient(0,-84,0,0);G2.addColorStop(0,'rgba(255,238,240,.98)');G2.addColorStop(.6,'rgba(230,206,232,.85)');G2.addColorStop(1,'rgba(150,132,205,0)');g.fillStyle=G2;
+  const dome=(x,y,r)=>{g.beginPath();g.moveTo(x-r*.82,y);g.bezierCurveTo(x-r*1.32,y-r*.75,x-r*.62,y-r*1.45,x,y-r*2);g.bezierCurveTo(x+r*.62,y-r*1.45,x+r*1.32,y-r*.75,x+r*.82,y);g.fill();g.fillRect(x-.5,y-r*2-r*.3,1,r*.35)},arco=(x,y,w,h)=>{g.beginPath();g.moveTo(x-w,y);g.lineTo(x-w,y-h*.6);g.quadraticCurveTo(x-w,y-h*.85,x,y-h);g.quadraticCurveTo(x+w,y-h*.85,x+w,y-h*.6);g.lineTo(x+w,y);g.fill()};
+  g.fillRect(-44,-38,88,38);g.fillRect(-13,-43,26,8);g.fillRect(-13.5,-47,27,5);dome(0,-47,16);[-27,27].forEach(x=>{g.fillRect(x-6.5,-44,13,6);dome(x,-43,7)});
+  [[-92,60],[-64,52],[64,52],[92,60]].forEach(([x,h])=>{g.beginPath();g.moveTo(x-3.4,0);g.lineTo(x-2,-h);g.lineTo(x+2,-h);g.lineTo(x+3.4,0);g.fill();g.fillRect(x-3.6,-h,7.2,1.8);g.fillRect(x-3.6,-h*.62,7.2,1.5);dome(x,-h,3.4)});
+  g.fillStyle='rgba(84,66,140,.62)';arco(0,-4,8,30);[-22,22,-36,36].forEach(x=>{arco(x,-22,3.6,11);arco(x,-6,3.6,12)});g.restore();g.globalAlpha=1}
  if(v.egipto>.02){g.globalAlpha=v.egipto*.85;const by=H-6;[[.8,86],[.93,56],[.2,62]].forEach(([px,h])=>{const x=px*W,u=h*z,q=g.createLinearGradient(0,by-u,0,by);q.addColorStop(0,'rgba(250,199,117,.75)');q.addColorStop(1,'rgba(250,199,117,0)');g.fillStyle=q;g.beginPath();g.moveTo(x,by-u);g.lineTo(x-u*.95,by);g.lineTo(x+u*.3,by);g.fill();const d=g.createLinearGradient(0,by-u,0,by);d.addColorStop(0,'rgba(140,96,86,.8)');d.addColorStop(1,'rgba(140,96,86,0)');g.fillStyle=d;g.beginPath();g.moveTo(x,by-u);g.lineTo(x+u*.3,by);g.lineTo(x+u*.95,by);g.fill()});g.globalAlpha=1}
  if(v.arabe>.02)[[.1,.2,1],[.26,.1,.75],[.66,.09,.8]].forEach(([px,py,k],i)=>{const a=Math.sin(t*.7+i*1.9)*.07,L=py*H,u=13*k;g.save();g.translate(px*W,0);g.rotate(a);glow(g,0,L+u*1.4,48*k,'rgba(255,170,90,.75)',v.arabe*(.6+.12*Math.sin(t*5+i*3)));g.globalAlpha=v.arabe;g.strokeStyle='rgba(250,199,117,.55)';g.lineWidth=1;g.beginPath();g.moveTo(0,0);g.lineTo(0,L);g.stroke();g.fillStyle='#E0A05A';g.beginPath();g.moveTo(0,L-u*.5);g.lineTo(u*.75,L+u*.45);g.lineTo(-u*.75,L+u*.45);g.fill();g.fillStyle='#FFE2A8';g.beginPath();g.moveTo(-u*.7,L+u*.45);g.lineTo(u*.7,L+u*.45);g.lineTo(u*.9,L+u*1.4);g.lineTo(u*.45,L+u*2.4);g.lineTo(-u*.45,L+u*2.4);g.lineTo(-u*.9,L+u*1.4);g.fill();g.strokeStyle='#B8743C';g.lineWidth=1.4;[-.45,0,.45].forEach(q=>{g.beginPath();g.moveTo(q*u*1.3,L+u*.45);g.lineTo(q*u*.9,L+u*2.4);g.stroke()});g.restore()});g.globalAlpha=1;
  /* luna */
@@ -1565,7 +1630,9 @@ function nDraw(dt){
  parts('po',on?30:20,()=>({a:R()*6.28,r:.94+R()*.4,q:.1+R()*.16,p:R()*6.28,s:2.500+R()*4.500})).forEach((p,i)=>{p.a+=dt*p.q*(on?1.5:1);star4(g,cx+Math.cos(p.a)*152*z*p.r,cy+6+Math.sin(p.a)*92*z*p.r,p.s,.15+.8*Math.pow(.5+.5*Math.sin(t*2+p.p),2),i%3?'#FFE6A8':'#D6D3FF')});
  K.burst=K.burst.filter(b=>(b.l-=dt*1.1)>0);K.burst.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=dt*60;b.vx*=.98;star4(g,b.x,b.y,b.r,b.l,b.c)});
 }
-let nDeb;const nChange=now=>{nCfg();if(!N){clearTimeout(nDeb);if(now)nPrev();else nDeb=setTimeout(nPrev,250);return}if(N&&N.ph==='suena'){clearTimeout(nDeb);nDeb=setTimeout(async()=>{if(nBusy||!N)return;await nMix();if(N&&N.stop){const b=await nJob('pista',NC.mix,true);if(N&&N.ph==='suena')nSet('fin',b)}},500)}};
+const nChange=now=>{nCfg();
+ if(!N){clearTimeout(nDeb);if(nPre&&LX){if(Object.values(NC.mix).some(v=>v>0)){lSet(NC.mix);clearTimeout(nPreT);nPreT=setTimeout(()=>{nPreStop();nbRender()},18e4)}else nPrev()}else if(now)nPrev();else nDeb=setTimeout(nPrev,250);return}
+ if(N.ph!=='suena')return;if(nBusy){if(LX)lSet(NC.mix)}else{nVer++;nVivo()}nAsienta(1500)};
 $('#nbb').addEventListener('click',()=>{if(N&&(N.ph==='alarma'||nDue()))nWake();else nbShow()});
 $('#nb').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.np!=null||d.nm!=null||(d.ns&&!(NC.mix[d.ns]>0)))nBurst(K.x+152*K.s,K.y+112*K.s,20);else if(d.n==='go')nBurst(K.x+152*K.s,K.y+112*K.s,60);
@@ -1575,7 +1642,7 @@ $('#nb').addEventListener('click',e=>{
  else if(d.n==='stop'){if(N&&N.sleep&&Date.now()-N.start>=108e5){nWake();return}nStop();nbRender()}
  else if(d.n==='save'){const n=$('#nbn').value.trim();if(!n){toast('Ponle un nombre');return}const m=Object.fromEntries(Object.entries(NC.mix).filter(x=>x[1]>0));S.settings.mixes=[...nMixes(),{n,m}].slice(-8);save('cfg','settings');nbRender();toast('Mezcla guardada')}
  else if(d.n==='del'){S.settings.mixes=nMixes().filter((_,i)=>i!==+d.i);save('cfg','settings');nbRender()}
- else if(d.n==='test'){if(nTest){nTest=false;nau.pause()}else{nPreStop();nTest=true;nTune()}nbRender()}
+ else if(d.n==='test'){if(nTest){nTest=false;nau.pause()}else{nPreStop();lStop();nTest=true;nTune()}nbRender()}
  else if(d.n==='snooze'){nSnooze();nbHide();toast('Vuelve a sonar en 5 minutos')}
  else if(d.n==='still'){N.ask=Date.now()+18e5;nKeep();if(N.ph==='alarma')nSnooze();nbHide()}
  else if(d.n==='skip'){nStop();nbHide()}
