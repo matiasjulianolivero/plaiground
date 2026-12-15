@@ -576,7 +576,7 @@ details ul{margin:0;padding-left:20px}
 #nb .x.x{background:#2A2E7A}#nb button{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:#fff}#nb button:hover{box-shadow:none;transform:none}#nb button.pri{background:#FAC775;border-color:#FAC775;color:#14162E}
 #nb .cl{position:relative;display:block;width:min(310px,84%);margin:22px auto 4px;padding:0;border:0;background:none;min-height:0}#nb .cl svg{display:block;width:100%;filter:drop-shadow(0 18px 40px rgba(139,140,248,.45))}#nb .cl span{position:absolute;left:16%;right:14%;top:47%;display:grid;justify-items:center;gap:2px;color:#1B1E5C;font:800 23px/1.1 'Bricolage Grotesque',sans-serif}#nb .cl small{font:600 14px/1.3 'DM Sans',sans-serif;color:#4A4F86}
 #nbk{position:absolute;left:0;top:0;width:100%;pointer-events:none;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}#nb .in{position:relative}#nb .cl svg{visibility:hidden}#nb .cl{margin:46px auto 62px}#nb .cl span{top:59%}#nb .cl:active{transform:scale(.98)}#nb .sg button[aria-pressed=true]{box-shadow:0 0 18px rgba(139,140,248,.45)}#nb .sg button[aria-pressed=true] span{animation:mec 3.2s ease-in-out infinite}@keyframes mec{50%{transform:translateY(-3px) rotate(-5deg)}}
-#nb h4{margin:24px 0 10px;font-size:17px}#nb .ps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}#nb .ps::-webkit-scrollbar{display:none}#nb .ps button{flex:none;white-space:nowrap}
+#nb h4{margin:24px 0 10px;font-size:17px}#nb .hx{display:flex;align-items:center;justify-content:space-between;min-height:36px}#nb .hx button{min-height:36px;padding:0 14px;font-size:14px}#nb .ps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}#nb .ps::-webkit-scrollbar{display:none}#nb .ps button{flex:none;white-space:nowrap}
 #nb [aria-pressed=true]{background:rgba(139,140,248,.38);border-color:#8B8CF8}
 #nb .sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#nb .sg button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:76px;padding:8px 2px;border-radius:20px;font-size:13px;line-height:1.15}#nb .sg span{font-size:25px;line-height:1.1}
 #nb .vl{display:grid;gap:4px;margin-top:12px}#nb .vl label{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;font-size:14.5px;font-weight:600;min-height:40px}#nb input[type=range]{-webkit-appearance:none;appearance:none;min-height:0;height:6px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.2)}#nb input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#FAC775;border:0}
@@ -1250,8 +1250,8 @@ const capaC={},capa=id=>capaC[id]||(capaC[id]=CAPAS[id][2]());
 const clip=x=>x>.7||x<-.7?Math.sign(x)*(.7+.3*Math.tanh((Math.abs(x)-.7)/.3)):x;
 function wav(ch,n,f){const b=new ArrayBuffer(44+n*ch*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*ch*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,SR,true);v.setUint32(28,SR*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*ch*2,true);f(new Int16Array(b,44));return new Blob([b],{type:'audio/wav'})}
 /* pista de la mezcla. Cada sonido se repite con una duración distinta, así el conjunto no suena a bucle; fade: se apaga en 60 s y sigue en silencio */
-function pista(mix,fade){
- const L=Object.entries(mix).filter(([id,v])=>CAPAS[id]&&v>0).map(([id,v])=>({c:capa(id),g:Math.pow(v/100,1.6)*1.9})),n=PISTA*SR,X=2*SR,at=(i,ch)=>{let x=0;for(const l of L){const a=l.c[ch];x+=a[i%a.length]*l.g}return x};
+function pista(mix,fade,sec=PISTA){
+ const L=Object.entries(mix).filter(([id,v])=>CAPAS[id]&&v>0).map(([id,v])=>({c:capa(id),g:Math.pow(v/100,1.6)*1.9})),n=sec*SR,X=2*SR,at=(i,ch)=>{let x=0;for(const l of L){const a=l.c[ch];x+=a[i%a.length]*l.g}return x};
  return wav(2,n,o=>{const F=60*SR;for(let i=0;i<n;i++){const g=fade?(i<F?Math.pow(Math.cos(i/F*Math.PI/2),2):0):1;for(let ch=0;ch<2;ch++){let x=g?at(i,ch):0;if(!fade&&i<X){const t=i/X*Math.PI/2;x=x*Math.sin(t)+at(n+i,ch)*Math.cos(t)}o[i*2+ch]=Math.round(clip(x*g)*32000)||(i&1)}}});
 }
 const calma=()=>wav(1,30*SR,o=>{for(let i=0;i<o.length;i++)o[i]=i&1});
@@ -1273,10 +1273,21 @@ function nMedia(t){try{if(!('mediaSession' in navigator))return;navigator.mediaS
  /* pausar desde la pantalla bloqueada: con alarma puesta no se corta el audio, se queda en silencio esperando */
  navigator.mediaSession.setActionHandler('pause',()=>{if(N&&N.ph==='alarma')nSnooze();else if(N&&N.alarm){N.ph='calma';nKeep();nPlay('calma')}else nau.pause()});navigator.mediaSession.setActionHandler('play',()=>{if(N&&N.ph!=='alarma'){N.ph='suena';N.stop=null;nKeep();nPlay('mix')}else nau.play()})}catch(e){}}
 const nextAt=h=>{const m=toMin(h),d=new Date();d.setHours(Math.floor(m/60),m%60,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d.getTime()};
+/* escuchar mientras eliges, sin empezar la noche: pista corta, se para al salir o a los 3 minutos */
+let nPre=false,nPreT;
+function nPreStop(){if(!nPre)return;nPre=false;clearTimeout(nPreT);nVer++;nau.pause()}
+async function nPrev(){
+ if(N||nBusy)return;const on=Object.values(NC.mix).some(v=>v>0);if(!on){nPreStop();nbRender();return}
+ nTest=false;clearTimeout(nPreT);nPreT=setTimeout(()=>{nPreStop();nbRender()},18e4);
+ if(!nPre){nPre=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}nSet('calma',calma());nPlay('calma');nbRender()}
+ const v=++nVer;await breathe();for(const id of Object.keys(NC.mix))if(NC.mix[id]>0){capa(id);await breathe();if(v!==nVer)return}
+ const b=pista(NC.mix,false,48);if(v!==nVer||!nPre||N)return;nSet('mix',b);await nPlay('mix');if(nPre&&!N&&nau.paused){nPre=false;nbRender()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&nPre){nPreStop();nbRender()}});
 async function nStart(){
  if(nBusy)return;if(!Object.values(NC.mix).some(v=>v>0)&&!NC.alarm){toast('Elige al menos un sonido');return}
- nBusy=true;nTest=false;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- nSet('calma',calma());nPlay('calma');/* dentro del toque: el iPhone lo exige para poder sonar */
+ nBusy=true;nTest=false;const pre=nPre&&!nau.paused;nPre=false;clearTimeout(nPreT);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ nSet('calma',calma());if(!pre)nPlay('calma');/* dentro del toque: el iPhone lo exige para poder sonar */
  const t=Date.now();N={start:t,stop:NC.min?t+NC.min*6e4:null,alarm:NC.alarm?nextAt(NC.at):null,soft:NC.soft,tune:NC.tune,sleep:NC.sleep,ph:'suena'};nKeep();nPaint();nbRender();
  await breathe();const ok=await nMix();if(ok&&N){nMedia('Sonidos para dormir');if(N.stop){await breathe();nSet('fin',pista(NC.mix,true))}if(N.alarm){await breathe();nSet('alarma',tono(N.tune,!N.soft));nSet('alarma2',tono(N.tune,true))}}
  nBusy=false;nbRender();
@@ -1297,14 +1308,14 @@ const nStat=()=>{if(nBusy)return'Preparando el sonido…';const m=x=>Math.max(1,
 /* pantalla */
 const nMixes=()=>Array.isArray(S.settings.mixes)?S.settings.mixes:[],same=(a,b)=>{const f=o=>Object.entries(o).filter(x=>x[1]>0).map(x=>x.join()).sort().join('|');return f(a)===f(b)};
 function nbShow(){$('#nb').classList.remove('hide');document.body.style.overflow='hidden';nbRender();$('#nb').scrollTop=0}
-function nbHide(){$('#nb').classList.add('hide');$('#nb').innerHTML='';document.body.style.overflow='';if(nTest){nTest=false;if(!N)nStop()}}
+function nbHide(){$('#nb').classList.add('hide');$('#nb').innerHTML='';document.body.style.overflow='';nPreStop();if(nTest){nTest=false;if(!N)nStop()}}
 const NUBE='<svg viewBox="0 0 300 190" aria-hidden="true"><path d="M78 178a56 56 0 0 1-9-111A78 78 0 0 1 216 60a60 60 0 0 1 10 118z" fill="#fff"/><clipPath id="nbc"><path d="M78 178a56 56 0 0 1-9-111A78 78 0 0 1 216 60a60 60 0 0 1 10 118z"/></clipPath><path d="M0 156q110 18 300-32v66H0z" fill="#DADCF8" clip-path="url(#nbc)"/></svg>';
 function nbRender(){
  const el=$('#nb');if(!nbOpen()||el.querySelector('.wk2'))return;const on=!!N,y=el.scrollTop,act=Object.keys(CAPAS).filter(id=>NC.mix[id]>0),my=nMixes(),px=(el.querySelector('.ps')||{}).scrollLeft||0;el.classList.toggle('on',on);
- el.innerHTML=`<button class="x" data-n="close" aria-label="Cerrar">✕</button><div class="in"><button class="cl" data-n="${on?'stop':'go'}">${NUBE}<span>${on?'Parar':'Dormir'}<small id="nbst" aria-live="polite">${on?nStat():'Toca la nube'}</small></span></button>
+ el.innerHTML=`<button class="x" data-n="close" aria-label="Cerrar">✕</button><div class="in"><button class="cl" data-n="${on?'stop':'go'}">${NUBE}<span>${on?'Parar':'Dormir'}<small id="nbst" aria-live="polite">${on?nStat():nPre?'Toca para empezar':'Toca la nube'}</small></span></button>
  ${on&&N.sleep?`<p style="text-align:center">Contando tu sueño desde las ${hhmm(tsMin(N.start))}. Ya puedes bloquear el móvil.</p>`:''}
  <h4>Paisajes</h4><div class="ps">${PAIS.map(([n,m],i)=>`<button data-np="${i}" aria-pressed="${same(m,NC.mix)}">${n}</button>`).join('')}${my.map((x,i)=>`<button data-nm="${i}" aria-pressed="${same(x.m,NC.mix)}">⭐ ${esc(x.n)}</button>`).join('')}</div>
- <h4>Mezcla los tuyos</h4><div class="sg">${Object.entries(CAPAS).map(([id,c])=>`<button data-ns="${id}" aria-pressed="${NC.mix[id]>0}"><span aria-hidden="true">${c[0]}</span>${c[1]}</button>`).join('')}</div>
+ <h4 class="hx">Mezcla los tuyos${nPre&&!on?'<button data-n="mute">⏸ Parar</button>':''}</h4><div class="sg">${Object.entries(CAPAS).map(([id,c])=>`<button data-ns="${id}" aria-pressed="${NC.mix[id]>0}"><span aria-hidden="true">${c[0]}</span>${c[1]}</button>`).join('')}</div>
  <div class="vl">${act.map(id=>`<label>${CAPAS[id][1]}<input type="range" min="5" max="100" value="${NC.mix[id]}" data-nv="${id}"></label>`).join('')}</div>
  ${NC.mix.alfa>0?'<p>Las ondas alfa solo funcionan con auriculares, porque cada oído recibe un tono distinto. La ciencia aún no tiene claro que ayuden a dormir.</p>':''}
  ${(i=>i>=0?`<div class="sv"><button data-n="del" data-i="${i}">Borrar «${esc(my[i].n)}»</button></div>`:act.length&&!PAIS.some(x=>same(x[1],NC.mix))?'<div class="sv"><input id="nbn" maxlength="24" placeholder="Nombre de tu mezcla" aria-label="Nombre de tu mezcla"><button data-n="save">Guardar</button></div>':'')(my.findIndex(x=>same(x.m,NC.mix)))}
@@ -1379,17 +1390,17 @@ function nDraw(dt){
  parts('po',on?30:20,()=>({a:R()*6.28,r:.94+R()*.4,q:.1+R()*.16,p:R()*6.28,s:2.500+R()*4.500})).forEach((p,i)=>{p.a+=dt*p.q*(on?1.5:1);star4(g,cx+Math.cos(p.a)*152*z*p.r,cy+6+Math.sin(p.a)*92*z*p.r,p.s,.15+.8*Math.pow(.5+.5*Math.sin(t*2+p.p),2),i%3?'#FFE6A8':'#D6D3FF')});
  K.burst=K.burst.filter(b=>(b.l-=dt*1.1)>0);K.burst.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=dt*60;b.vx*=.98;star4(g,b.x,b.y,b.r,b.l,b.c)});
 }
-let nDeb;const nChange=()=>{nCfg();if(N&&N.ph==='suena'){clearTimeout(nDeb);nDeb=setTimeout(async()=>{if(nBusy||!N)return;await nMix();if(N&&N.stop)nSet('fin',pista(NC.mix,true))},500)}};
+let nDeb;const nChange=now=>{nCfg();if(!N){clearTimeout(nDeb);if(now)nPrev();else nDeb=setTimeout(nPrev,250);return}if(N&&N.ph==='suena'){clearTimeout(nDeb);nDeb=setTimeout(async()=>{if(nBusy||!N)return;await nMix();if(N&&N.stop)nSet('fin',pista(NC.mix,true))},500)}};
 $('#nbb').addEventListener('click',()=>{if(N&&(N.ph==='alarma'||nDue()))nWake();else nbShow()});
 $('#nb').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.np!=null||d.nm!=null||(d.ns&&!(NC.mix[d.ns]>0)))nBurst(K.x+152*K.s,K.y+112*K.s,20);else if(d.n==='go')nBurst(K.x+152*K.s,K.y+112*K.s,60);
- if(d.np!=null){NC.mix={...PAIS[+d.np][1]};nChange();nbRender()}else if(d.nm!=null){NC.mix={...nMixes()[+d.nm].m};nChange();nbRender()}
- else if(d.ns){NC.mix={...NC.mix,[d.ns]:NC.mix[d.ns]>0?0:60};nChange();nbRender()}else if(d.nt!=null){NC.min=+d.nt;nCfg();nbRender()}
- else if(d.n==='close')nbHide();else if(d.n==='go')nStart();
+ if(d.np!=null){NC.mix={...PAIS[+d.np][1]};nChange(1);nbRender()}else if(d.nm!=null){NC.mix={...nMixes()[+d.nm].m};nChange(1);nbRender()}
+ else if(d.ns){NC.mix={...NC.mix,[d.ns]:NC.mix[d.ns]>0?0:60};nChange(1);nbRender()}else if(d.nt!=null){NC.min=+d.nt;nCfg();nbRender()}
+ else if(d.n==='close')nbHide();else if(d.n==='mute'){nPreStop();nbRender()}else if(d.n==='go')nStart();
  else if(d.n==='stop'){if(N&&N.sleep&&Date.now()-N.start>=108e5){nWake();return}nStop();nbRender()}
  else if(d.n==='save'){const n=$('#nbn').value.trim();if(!n){toast('Ponle un nombre');return}const m=Object.fromEntries(Object.entries(NC.mix).filter(x=>x[1]>0));S.settings.mixes=[...nMixes(),{n,m}].slice(-8);save('cfg','settings');nbRender();toast('Mezcla guardada')}
  else if(d.n==='del'){S.settings.mixes=nMixes().filter((_,i)=>i!==+d.i);save('cfg','settings');nbRender()}
- else if(d.n==='test'){if(nTest){nTest=false;nau.pause()}else{nTest=true;nSet('prueba',tono(NC.tune,true));nPlay('prueba')}nbRender()}
+ else if(d.n==='test'){if(nTest){nTest=false;nau.pause()}else{nPreStop();nTest=true;nSet('prueba',tono(NC.tune,true));nPlay('prueba')}nbRender()}
  else if(d.n==='snooze'){nSnooze();nbHide();toast('Vuelve a sonar en 5 minutos')}
  else if(d.n==='still'){N.ask=Date.now()+18e5;nKeep();if(N.ph==='alarma')nSnooze();nbHide()}
  else if(d.n==='skip'){nStop();nbHide()}
