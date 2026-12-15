@@ -65,6 +65,7 @@ nav button:hover{transform:none;box-shadow:none;color:var(--ink)}
 nav button[aria-current=page]{color:var(--ink)}
 nav .thumb{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.95),rgba(139,140,248,.42)),light-dark(rgba(236,238,255,.75),rgba(67,56,202,.32)));border:1px solid light-dark(rgba(255,255,255,1),rgba(255,255,255,.22));box-shadow:inset 0 1px 1px light-dark(#fff,rgba(255,255,255,.35)),inset 0 -6px 12px light-dark(rgba(139,140,248,.18),rgba(0,0,0,.15)),0 4px 14px light-dark(rgba(67,56,202,.22),rgba(0,0,0,.35));transition:left .45s cubic-bezier(.3,1.4,.5,1),width .45s cubic-bezier(.3,1.4,.5,1)}
 #sync{position:absolute;top:-14px;right:20px}
+@media(max-width:700px){#sync{top:auto;bottom:-8px;right:max(4vw,12px)}#sync .sp{min-height:26px;padding:3px 10px 3px 8px;font-size:12px}}
 .sp{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 13px 5px 10px;border-radius:999px;border:0;font:inherit;font-size:13px;font-weight:700;color:#fff;background:#8A8EAD;white-space:nowrap;box-shadow:0 4px 12px rgba(20,22,46,.15)}
 .sp::before{content:'';width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
 .sp.on{background:#1E9E5A}.sp.off{background:#E5484D}.sp.warn{background:#E08A00}
@@ -84,12 +85,12 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 <div id="sync"><span class="sp">Cargando</span></div>
 </div></header>
 <nav><div class="wrap" role="tablist"><i class="thumb" aria-hidden="true"></i>
-<button data-t="hoy" aria-current="page">Hoy</button>
-<button data-t="dieta">Dieta</button>
-<button data-t="entreno">Entreno</button>
-<button data-t="progreso">Progreso</button>
-<button data-t="habitos">Hábitos</button>
-<button data-t="logros">Logros</button>
+<button data-t="hoy" data-ico="☀️" aria-current="page">Hoy</button>
+<button data-t="dieta" data-ico="🥗">Dieta</button>
+<button data-t="entreno" data-ico="🏋️">Entreno</button>
+<button data-t="progreso" data-ico="📈">Progreso</button>
+<button data-t="habitos" data-ico="✅">Hábitos</button>
+<button data-t="logros" data-ico="🏆">Logros</button>
 </div></nav>
 
 <style>
@@ -368,6 +369,19 @@ details ul{margin:0;padding-left:20px}
 .mdone .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mdone .mt span{font-size:14px;color:var(--mut);line-height:1.35}
 .mdone button{flex:none}
 .meal .hb{display:flex;gap:8px}
+/* Móvil: menú abajo, al alcance del pulgar */
+@media(max-width:700px){
+ :root{--navh:calc(66px + env(safe-area-inset-bottom))}
+ body{padding-bottom:var(--navh)}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:50;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ nav .wrap{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:4px;border-radius:26px;overflow:visible}
+ nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:0 2px;font-size:11px;letter-spacing:-.01em}
+ nav button::before{content:attr(data-ico);font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.7;transition:filter .2s,opacity .2s}
+ nav button[aria-current=page]::before{filter:none;opacity:1}
+ nav .thumb{top:4px;bottom:4px;border-radius:22px}
+ #wtop.live{top:8px}
+ .focus{bottom:calc(var(--navh) + 10px)}
+}
 .nx{border-color:light-dark(#BFE9E3,#1E5A55)}
 .nxo{display:grid;gap:8px;margin-top:12px}
 .nxi{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--paper)}
@@ -462,7 +476,7 @@ details ul{margin:0;padding-left:20px}
 
 
 <style>
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cta);color:var(--ctaf);padding:8px 8px 8px 18px;min-height:44px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px)}
+#toast{position:fixed;left:50%;bottom:calc(20px + var(--navh,0px));transform:translateX(-50%);background:var(--cta);color:var(--ctaf);padding:8px 8px 8px 18px;min-height:44px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px)}
 #toast.on{opacity:1;pointer-events:auto}
 #toast button{min-height:34px;padding:0 14px;background:var(--ctaf);color:var(--cta);border:0}
 #toast:not(:has(button)){padding:12px 18px}
