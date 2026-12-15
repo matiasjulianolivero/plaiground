@@ -1220,6 +1220,10 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $('#exsel').addEventListener('change',renderProg);
 const roC=new ResizeObserver(()=>{if(tab==='progreso')renderProg();if(tab==='logros')renderLogros()});roC.observe($('#path'));roC.observe($('#cw'));
 
+// Cambio de día con la app abierta (o en segundo plano toda la noche): se repinta todo para el día nuevo
+let shownDay=today();
+function dayCheck(){if(today()===shownDay)return;shownDay=today();curDay=null;window.MOPEN=new Set();window.EOPEN=new Set();RT=null;if(typeof wkOff!=='undefined')wkOff=0;try{const f=document.getElementById('focus');if(f)f.classList.add('hide')}catch(e){}renderAll();if(typeof cloud!=='undefined'&&cloud.on)cloudPull().catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});addEventListener('focus',dayCheck);addEventListener('pageshow',dayCheck);setInterval(dayCheck,30000);
 function renderAll(){if(S.settings.prot===118)S.settings.prot=140;renderHoy();renderDieta();renderEntreno();if(tab==='progreso')renderProg();if(tab==='habitos')renderHab()}
 bindHoy();bindDieta();bindEntreno();
 lsLoad();renderAll();show(location.hash.slice(1)||'hoy');
