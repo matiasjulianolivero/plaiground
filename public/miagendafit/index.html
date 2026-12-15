@@ -201,7 +201,6 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 </div>
 <div class="hfoc now" id="now"></div>
 <div id="clb"></div>
-<div class="luego" id="luh"></div>
 <div class="card duel" id="duel"></div>
 <div id="carta"></div>
 <button class="anb" id="anb"><span aria-hidden="true">🍟</span><span><b>Tengo un antojo</b><small>Un par de minutos para dejarlo pasar</small></span></button>
@@ -531,8 +530,9 @@ details ul{margin:0;padding-left:20px}
 </style>
 <style>
 .cic .chk{font-size:14px;color:var(--mut);margin-top:12px}
-.now .cbtns{margin-top:14px}.now .cbtns button{margin:0}.now .cbtns button.pri{background:#FF7A59;border-color:#FF7A59;color:#14162E}
+.now .k{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-top:-6px}.hfoc.now .k button{margin:0 -8px 0 0;min-height:36px;padding:0 8px;border:0;background:none;font-size:13.5px;font-weight:600;color:#A3A8CC}.now .cbtns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:16px}.now .cbtns button{margin:0;padding:0 8px;min-height:48px}.now .cbtns button.pri{background:#FF7A59;border-color:#FF7A59;color:#14162E}
 .now .m>span{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:31px;background:rgba(255,255,255,.12)}.now .m{grid-template-columns:64px minmax(0,1fr)}
+.hfoc .pd{display:block;width:100%;min-height:36px;margin:10px 0 0;padding:4px 0;border:0;background:none;text-align:left;font-size:13.5px;font-weight:500;line-height:1.35;color:#FAC775}.hfoc .pd:hover{transform:none;box-shadow:none}
 .now .af{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;line-height:1.4;color:#C9CCEA}
 .duel .tp{display:flex;align-items:center;justify-content:space-between;gap:10px}.duel .tp b{font:800 26px/1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
 .ln2{position:relative;height:34px;margin-top:12px;border-radius:999px;background:var(--sf)}
@@ -871,24 +871,23 @@ function daySteps(){
  const tu=Z.tr.length>=3?hMed(Z.tr.map(x=>x.t)):1080,tr=r.trainDay&&!sesDone(key)?{id:'tr',e:'🏋️',t:`Entreno: día ${r.trainDay}, ${DN[r.trainDay].toLowerCase()}`,d:`${DAYS[r.trainDay].ex.length} ejercicios. Después, 250 kcal de elíptica.`,b:'Ir al entreno',a:'tr',day:r.trainDay,s:'entreno'}:null;
  const due=tr&&n>=tu-60;if(due&&n<1290)o.push(tr);
  if(r.trainDay&&sesDone(key)&&!r.elip)o.push({id:'el',e:'🔥',t:'Falta la elíptica',d:'Entreno terminado: te quedan las 250 kcal.',b:'Ir a la elíptica',a:'el',day:r.trainDay,s:'elíptica'});
- const lu=luego(r);if(lu.length&&n>=960&&n<1290)o.push({id:'lu',e:'🧺',t:'Tienes algo para luego',d:(t=>t[0].toUpperCase()+t.slice(1))(lu.map(x=>luN(ingName(x.g.t))).join(', '))+`. Son ${Math.round(lu.reduce((a,x)=>a+x.g.k,0))} kcal de tu plan.`,b:'Ver',a:'lu',s:'lo que dejaste para luego'});
  if(ms[2])o.push(ms[2]);if(ms[3])o.push(ms[3]);if(due&&n>=1290)o.push(tr);
  const f=st.steps-stepsEq(r);if(f>0&&n>=1080)o.push({id:'st',e:'👟',t:`Te faltan ${fmt(f)} pasos`,d:`Unos ${Math.ceil(f/230)} min de cardio suave, o apunta los que ya lleves.`,b:'Iniciar cardio',a:'st',a2:'stn',b2:'Apuntar pasos',s:'pasos'});
  const L=later(),now=o.filter(x=>!(L[k+x.id]>Date.now()));if(now.length)return now;
  const nm=MIN4.find(m=>!eat[m[0]]&&n<m[4]),done=!nm&&!tr&&f<=0;
  if(done)return[{id:'ok',e:'🎉',t:'Día completo',d:'Comidas, pasos y entreno al día. Ahora toca descansar.'}];
- if(o.length)return[{id:'ok',e:'👌',t:'Nada urgente ahora',d:'Lo que has dejado para luego volverá a salir aquí.'}];
+ if(o.length)return[{id:'ok',e:'👌',t:'Nada urgente ahora',d:'Lo que has dejado para más tarde volverá a salir aquí.'}];
  const at=nm?(usual(nm[0])??nm[3]):null;
  return[{id:'ok',e:'👌',t:'Vas al día',d:[nm?`Lo próximo: ${nm[1].toLowerCase()}, sobre las ${hhmm(Math.round(at/5)*5)}.`:'',tr?`Hoy entrenas el día ${r.trainDay}.`:''].filter(Boolean).join(' ')||'No queda nada pendiente por ahora.',...(nm?{b:'Apuntar '+nm[1].toLowerCase(),a:'open',mid:nm[0],only:1}:{})}];
 }
 function renderNow(){
- const L=daySteps(),x=L[0],nx=L.slice(1,4).map(y=>y.s).filter(Boolean);
- $('#now').innerHTML=`<div class="k">Lo siguiente</div><div class="m"><span aria-hidden="true">${x.e}</span><div><h3>${esc(x.t)}</h3><p class="d">${esc(x.d)}</p></div></div>`+(x.sl?`<div class="slq">${[5,6,7,8,9].map(h=>`<button data-now="sl" data-h="${h}">${h} h</button>`).join('')}</div><div class="cbtns"><button data-now="sle">Otra cantidad</button><button data-now="later" data-id="sl">Luego</button></div>`:x.b?`<div class="cbtns">${x.nx?`<button class="pri" data-nx="${esc(x.nx)}" data-m="${x.mid}">${x.b}</button><button data-now="open" data-mid="${x.mid}">${x.b2}</button>`:`<button class="${x.only?'':'pri'}" data-now="${x.a}" data-mid="${x.mid||''}" data-day="${x.day||''}">${x.b}</button>${x.a2?`<button data-now="${x.a2}">${x.b2}</button>`:''}`}${x.only||x.id==='live'?'':`<button data-now="later" data-id="${x.id}">Luego</button>`}</div>`:'')+(nx.length?`<p class="af">Después: ${nx.join(', ')}.</p>`:'');
+ const L=daySteps(),x=L[0],pd=x.mid||x.id==='ok'?luego(S.days[today()]):[],nx=L.slice(1,4).map(y=>y.s).filter(Boolean);
+ $('#now').innerHTML=`<div class="k">Lo siguiente${(x.b||x.sl)&&!x.only&&x.id!=='live'&&x.id!=='ok'?`<button data-now="later" data-id="${x.id}" aria-label="Recordármelo en 2 horas">Más tarde</button>`:''}</div><div class="m"><span aria-hidden="true">${x.e}</span><div><h3>${esc(x.t)}</h3><p class="d">${esc(x.d)}</p></div></div>${pd.length?`<button class="pd" data-now="lu">🧺 Tienes pendiente: ${esc(pd.map(y=>luN(ingName(y.g.t))).join(', '))}</button>`:''}`+(x.sl?`<div class="slq">${[5,6,7,8,9].map(h=>`<button data-now="sl" data-h="${h}">${h} h</button>`).join('')}</div><div class="cbtns"><button data-now="sle">Otra cantidad</button></div>`:x.b?`<div class="cbtns">${x.nx?`<button class="pri" data-nx="${esc(x.nx)}" data-m="${x.mid}">${x.b}</button><button data-now="open" data-mid="${x.mid}">${x.b2}</button>`:`<button class="${x.only?'':'pri'}" data-now="${x.a}" data-mid="${x.mid||''}" data-day="${x.day||''}">${x.b}</button>${x.a2?`<button data-now="${x.a2}">${x.b2}</button>`:''}`}</div>`:'')+(nx.length?`<p class="af">Después: ${nx.join(', ')}.</p>`:'');
 }
 const goMeal=m=>{location.hash='dieta';show('dieta');const o=document.querySelector(`#meals .opts[data-mid="${m}"]`);if(o)o.closest('.meal').scrollIntoView({block:'center'});else scrollTo(0,0)};
 $('#now').addEventListener('click',e=>{const b=e.target.closest('[data-now]');if(!b)return;const a=b.dataset.now,d=b.dataset;
  const foc=id=>{const x=$(id);x.focus({preventScroll:true});x.scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'})};
- if(a==='w')foc('#iw');else if(a==='lu')$('#luh').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'});else if(a==='sle')foc('#isl');else if(a==='sl'){const k=today(),r=dayRec(k);snap(k);r.sleep=+d.h;save('day',k);renderHoy();undoT('Sueño apuntado')}
+ if(a==='w')foc('#iw');else if(a==='lu'){location.hash='dieta';show('dieta');$('#lud').scrollIntoView({block:'center'})}else if(a==='sle')foc('#isl');else if(a==='sl'){const k=today(),r=dayRec(k);snap(k);r.sleep=+d.h;save('day',k);renderHoy();undoT('Sueño apuntado')}
  else if(a==='stn')foc('#ist');else if(a==='ms')$('#measc').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'});
  else if(a==='open')goMeal(d.mid)
  else if(a==='tr'||a==='el'){curDay=d.day;location.hash='entreno';show('entreno');renderEntreno();const x=a==='el'&&document.querySelector('#t-entreno .el');if(x)x.scrollIntoView({block:'center'});else scrollTo(0,0)}
@@ -1140,7 +1139,7 @@ const luego=r=>enLuego(r,(m,i)=>skipped(r,m).includes(i)&&!((r.nol||{})[m]||{})[
 function renderLuego(){
  const r=S.days[today()]||{},L=luego(r),Y=enLuego(r,(m,i)=>((r.late||{})[m]||{})[i]),em=t=>(EMO.find(([k])=>t.toLowerCase().includes(k))||[,'🍽️'])[1];
  const h=!L.length&&!Y.length?'':`<div class="card"><div class="tp"><h3>Para luego</h3>${L.length?`<span class="small mut">${fmt(Math.round(L.reduce((a,x)=>a+x.g.k,0)))} kcal · ≈${Math.round(L.reduce((a,x)=>a+x.g.p,0))} g prot.</span>`:''}</div>${L.map(x=>`<div class="it"><span aria-hidden="true">${em(x.g.t)}</span><div><b>${esc((t=>t[0].toUpperCase()+t.slice(1))(luN(x.g.t)))}</b><small>${esc(x.n)} · ${Math.round(x.g.k)} kcal</small></div><button data-lu="si" data-m2="${esc(x.m)}" data-i="${x.i}">Comido</button><button class="no" data-lu="no" data-m2="${esc(x.m)}" data-i="${x.i}" aria-label="No me lo voy a comer">✕</button></div>`).join('')}${Y.length?`<p class="ya">✓ ${Y.map(x=>`${esc(luN(ingName(x.g.t)))} a las ${esc(x.h)}`).join(', ')}</p>`:''}</div>`;
- $('#luh').innerHTML=L.length?h:'';$('#lud').innerHTML=h;
+ $('#lud').innerHTML=h;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lu]');if(!b)return;const k=today(),r=dayRec(k),m=b.dataset.m2,i=+b.dataset.i,si=b.dataset.lu==='si';snap(k);
  if(si){r.skip[m]=skipped(r,m).filter(x=>x!==i);if(!r.skip[m].length)delete r.skip[m];r.late=r.late||{};(r.late[m]=r.late[m]||{})[i]=hhmm(tsMin(Date.now()))}else{r.nol=r.nol||{};(r.nol[m]=r.nol[m]||{})[i]=1}
