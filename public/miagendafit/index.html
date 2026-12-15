@@ -199,11 +199,13 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 <div class="act" id="rings" role="group" aria-label="Objetivos del día"></div>
 </div>
 <div class="hfoc now" id="now"></div>
+<div id="clb"></div>
 <div class="card duel" id="duel"></div>
 <div id="carta"></div>
 <button class="anb" id="anb"><span aria-hidden="true">🍟</span><span><b>Tengo un antojo</b><small>Un par de minutos para dejarlo pasar</small></span></button>
 <div class="card ql"><h3>Tus datos de hoy</h3>
 <div class="lr"><span class="ic2" aria-hidden="true">⚖️</span><label for="iw">Peso<small>en ayunas</small></label><div class="iu"><input id="iw" type="number" step="0.05" inputmode="decimal" placeholder="–"><span>kg</span></div></div>
+<div class="lr"><span class="ic2" aria-hidden="true">😴</span><label for="isl">Sueño<small>esta noche</small></label><div class="iu"><input id="isl" type="number" step="0.5" min="0" max="16" inputmode="decimal" placeholder="–"><span>h</span></div></div>
 <div class="lr"><span class="ic2" aria-hidden="true">👟</span><label for="ist">Pasos<small>del móvil o el reloj</small></label><div class="iu"><input id="ist" type="number" inputmode="numeric" placeholder="–"></div></div>
 <div class="lr"><span class="ic2" aria-hidden="true">🏋️</span><label for="itd">Entreno<small>qué toca hoy</small></label><select id="itd" class="sel2"><option value="">Descanso</option><option value="1">Día 1</option><option value="2">Día 2</option><option value="3">Día 3</option></select></div>
 <button id="rsday" class="lnk">Restablecer hoy</button>
@@ -440,6 +442,7 @@ details ul{margin:0;padding-left:20px}
 <div class="hfg" id="hfg"></div><div class="hfd" id="hfd" aria-live="polite"></div>
 <details><summary class="small">De dónde salen los objetivos</summary><p class="small mut" style="margin:0">Son orientativos, según las recomendaciones de la AESAN (2022) para adultos sanos; el tope de dulces es una guía de la app. Cada ingrediente que registras cuenta como una ración, así que mide variedad, no cantidades exactas.</p></details></div>
 <div class="card"><h3>Tus horarios</h3><p class="small mut" style="margin:4px 0 0" id="hhn"></p><div id="hhor"></div></div>
+<div class="card"><h3>Tu sueño</h3><div id="hsl"></div></div>
 <div class="card"><h3>Cómo te sientes</h3><p class="small mut" style="margin:4px 0 0" id="hsn"></p><div id="hsen"></div><div class="cic" id="cic"></div></div>
 <div class="card"><h3>Tu repertorio</h3><div id="hvar"></div></div>
 <div class="card"><div class="row"><h3>Ideas de cambio</h3><button id="asktips" class="pri hide">Pedir sugerencias a Claude</button></div>
@@ -560,6 +563,11 @@ details ul{margin:0;padding-left:20px}
 #an .ct{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:#C9CCEA}#an .ct button{min-height:40px;padding:0 14px;font-size:14px}
 #an .big{font-size:68px;line-height:1.1}
 @media(max-height:700px){#an .st{width:82%;margin:10px auto 0}}
+.slq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}.slq button{margin:0;padding:0}
+#an{color-scheme:dark}#an .cls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;text-align:left}#an .cls div{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.3;color:#C9CCEA}#an .cls b{display:block;font-size:17px;color:#fff}#an .cls .y{background:rgba(25,181,165,.28)}
+#an .man{margin-top:18px;padding:16px;border-radius:22px;background:rgba(255,255,255,.07);text-align:left}#an .man h4{margin:0 0 10px;font-size:17px}#an .man label{display:grid;gap:5px;margin-top:10px;font-size:14px;font-weight:600;color:#C9CCEA}
+.slb{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;height:110px;margin-top:16px;position:relative}.slb i{display:block;border-radius:7px 7px 3px 3px;background:#8B8CF8}.slb i.s{background:#FF7A59}.slb i.e{height:4px!important;background:var(--sf)}.slb::after{content:'7 h';position:absolute;left:0;right:0;bottom:70%;height:0;border-top:1.5px dashed var(--mut);font-size:11px;color:var(--mut);line-height:1.5;pointer-events:none}
+.slt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px 10px;margin-top:16px;font-size:14.5px;align-items:center}.slt .h{font-size:12.5px;color:var(--mut);font-weight:600}.slt b{font-size:17px}
 #ci{position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;background:rgba(11,13,31,.5)}
 #ci .box{width:min(520px,100%);max-height:88vh;overflow:auto;background:light-dark(#fff,#15183A);border-radius:28px 28px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 50px rgba(0,0,0,.35);animation:fin .25s ease}
 @media(min-width:701px){#ci{align-items:center}#ci .box{border-radius:28px}}
@@ -833,8 +841,9 @@ function daySteps(){
  const usual=m=>Z.M[m].length>=3?hMed(Z.M[m]):null,key=k+'-'+r.trainDay,ss=S.sessions[key],live=Object.values(S.sessions).find(x=>x&&x.date===k&&x.start&&!x.done);
  if(live)return[{id:'live',e:'🏋️',t:'Entreno en marcha',d:`Día ${live.day} · ${DN[live.day]||''}`,b:'Seguir',a:'tr',day:live.day}];
  if(n<720&&!(+r.weight))o.push({id:'w',e:'⚖️',t:'Pésate',d:'En ayunas y después del baño.',b:'Apuntar peso',a:'w',s:'pesarte'});
+ if(n<840&&!(+r.sleep))o.push({id:'sl',e:'😴',t:'¿Cuánto has dormido?',d:'Las horas de esta noche, más o menos.',sl:1,s:'el sueño'});
  if(n<720&&parseD(k).getDay()===5&&!weekMeasured(k))o.push({id:'ms',e:'📏',t:'Toca medirte',d:'Cintura, brazo, cadera y muslo, en ayunas.',b:'Apuntar medidas',a:'ms',s:'las medidas'});
- const meal=m=>{const u=usual(m[0]),from=u!=null?Math.min(u-45,m[4]-60):m[3]-30,i=MIN4.indexOf(m);if(eat[m[0]]||n<from||(n>=m[4]&&i<3))return null;const N=nextMeal(m[0]);if(!N)return null;const x=N.top[0].o;return{id:m[0],e:m[2],t:m[1],d:`Te encaja: ${x.n} (${x.k} kcal, ${x.p} g de proteína).`,b:'Apuntar esta',nx:x.id,mid:m[0],a:'open',b2:'Ver otras',s:m[1].toLowerCase()}};
+ const meal=m=>{const u=usual(m[0]),from=u!=null?Math.min(u-45,m[4]-60):m[3]-30,i=MIN4.indexOf(m);if(eat[m[0]]||n<from||(n>=m[4]&&i<3))return null;const N=nextMeal(m[0]);if(!N)return null;const pl=allOpts()[(r.plan||{})[m[0]]],x=pl||N.top[0].o;return{id:m[0],e:m[2],t:m[1],d:`${pl?'Lo decidiste ayer':'Te encaja'}: ${x.n} (${x.k} kcal, ${x.p} g de proteína).`,b:'Apuntar esta',nx:x.id,mid:m[0],a:'open',b2:'Ver otras',s:m[1].toLowerCase()}};
  const ms=MIN4.map(meal);if(ms[0])o.push(ms[0]);if(ms[1])o.push(ms[1]);
  const tu=Z.tr.length>=3?hMed(Z.tr.map(x=>x.t)):1080,tr=r.trainDay&&!sesDone(key)?{id:'tr',e:'🏋️',t:`Entreno: día ${r.trainDay}, ${DN[r.trainDay].toLowerCase()}`,d:`${DAYS[r.trainDay].ex.length} ejercicios. Después, 250 kcal de elíptica.`,b:'Ir al entreno',a:'tr',day:r.trainDay,s:'entreno'}:null;
  const due=tr&&n>=tu-60;if(due&&n<1290)o.push(tr);
@@ -850,18 +859,19 @@ function daySteps(){
 }
 function renderNow(){
  const L=daySteps(),x=L[0],nx=L.slice(1,4).map(y=>y.s).filter(Boolean);
- $('#now').innerHTML=`<div class="k">Lo siguiente</div><div class="m"><span aria-hidden="true">${x.e}</span><div><h3>${esc(x.t)}</h3><p class="d">${esc(x.d)}</p></div></div>`+(x.b?`<div class="cbtns">${x.nx?`<button class="pri" data-nx="${esc(x.nx)}" data-m="${x.mid}">${x.b}</button><button data-now="open" data-mid="${x.mid}">${x.b2}</button>`:`<button class="${x.only?'':'pri'}" data-now="${x.a}" data-mid="${x.mid||''}" data-day="${x.day||''}">${x.b}</button>${x.a2?`<button data-now="${x.a2}">${x.b2}</button>`:''}`}${x.only||x.id==='live'?'':`<button data-now="later" data-id="${x.id}">Luego</button>`}</div>`:'')+(nx.length?`<p class="af">Después: ${nx.join(', ')}.</p>`:'');
+ $('#now').innerHTML=`<div class="k">Lo siguiente</div><div class="m"><span aria-hidden="true">${x.e}</span><div><h3>${esc(x.t)}</h3><p class="d">${esc(x.d)}</p></div></div>`+(x.sl?`<div class="slq">${[5,6,7,8,9].map(h=>`<button data-now="sl" data-h="${h}">${h} h</button>`).join('')}</div><div class="cbtns"><button data-now="sle">Otra cantidad</button><button data-now="later" data-id="sl">Luego</button></div>`:x.b?`<div class="cbtns">${x.nx?`<button class="pri" data-nx="${esc(x.nx)}" data-m="${x.mid}">${x.b}</button><button data-now="open" data-mid="${x.mid}">${x.b2}</button>`:`<button class="${x.only?'':'pri'}" data-now="${x.a}" data-mid="${x.mid||''}" data-day="${x.day||''}">${x.b}</button>${x.a2?`<button data-now="${x.a2}">${x.b2}</button>`:''}`}${x.only||x.id==='live'?'':`<button data-now="later" data-id="${x.id}">Luego</button>`}</div>`:'')+(nx.length?`<p class="af">Después: ${nx.join(', ')}.</p>`:'');
 }
 const goMeal=m=>{location.hash='dieta';show('dieta');const o=document.querySelector(`#meals .opts[data-mid="${m}"]`);if(o)o.closest('.meal').scrollIntoView({block:'center'});else scrollTo(0,0)};
 $('#now').addEventListener('click',e=>{const b=e.target.closest('[data-now]');if(!b)return;const a=b.dataset.now,d=b.dataset;
  const foc=id=>{const x=$(id);x.focus({preventScroll:true});x.scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'})};
- if(a==='w')foc('#iw');else if(a==='stn')foc('#ist');else if(a==='ms')$('#measc').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'});
+ if(a==='w')foc('#iw');else if(a==='sle')foc('#isl');else if(a==='sl'){const k=today(),r=dayRec(k);snap(k);r.sleep=+d.h;save('day',k);renderHoy();undoT('Sueño apuntado')}
+ else if(a==='stn')foc('#ist');else if(a==='ms')$('#measc').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'});
  else if(a==='open')goMeal(d.mid)
  else if(a==='tr'||a==='el'){curDay=d.day;location.hash='entreno';show('entreno');renderEntreno();const x=a==='el'&&document.querySelector('#t-entreno .el');if(x)x.scrollIntoView({block:'center'});else scrollTo(0,0)}
  else if(a==='st'){const x=$('#cfstart');if(x){x.click();$('#cf').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'})}}
  else if(a==='later'){const L=later(),k=today();Object.keys(L).forEach(i=>{if(!(L[i]>Date.now()))delete L[i]});L[k+d.id]=Date.now()+72e5;try{localStorage.setItem('miplan-later',JSON.stringify(L))}catch(x){}renderNow();toast('Volverá a salir aquí en 2 horas')}
 });
-setInterval(()=>{if(tab==='hoy'&&document.visibilityState==='visible')renderNow()},60000);
+setInterval(()=>{if(tab==='hoy'&&document.visibilityState==='visible'){renderNow();renderClb()}},60000);
 /* Duelo semanal: tú contra tu semana pasada (o contra el 85 % del plan si aún no hay semana pasada) */
 const PTS=[['kcal','Calorías',1],['prot','Proteína',1],['steps','Pasos',1],['w','Peso',1],['tr','Entreno',2],['el','Elíptica',1]],WMAX=37;
 function dayPts(k){const r=S.days[k]||{},T=dayTot(k),st=S.settings,tr=Object.keys(S.sessions).some(x=>x.startsWith(k+'-')&&sesDone(x));return{kcal:T.k>0&&Math.abs(T.k-st.kcal)<=st.kcal*.1,prot:T.p>=st.prot,steps:stepsEq(r)>=st.steps,w:+r.weight>0,tr,el:tr&&!!r.elip}}
@@ -883,6 +893,41 @@ function renderDuel(){
  $('#duel').innerHTML=`<div class="tp"><h3>Tú contra tu fantasma</h3><b>${D.me}–${D.gh}</b></div><div class="ln2"><i style="width:${W(D.me)}%;background:linear-gradient(90deg,#4338CA,#8B8CF8)"></i><span style="left:max(34px,${W(D.me)}%)" aria-hidden="true">🏃</span><em>tú</em></div><div class="ln2"><i style="width:${W(D.gh)}%;background:light-dark(#C5C9E2,#4A4F86)"></i><span style="left:max(34px,${W(D.gh)}%)" aria-hidden="true">👻</span><em>${who}</em></div><p class="tx">${tx}${prev}</p><div class="pts">${L.map(([id,n,v])=>`<span class="${c[id]?'y':''}">${c[id]?'✓ ':''}${n} +${v}</span>`).join('')}</div><div class="rch"><span>🔥 ${G.streak} ${G.streak===1?'día':'días'} de racha</span><span>🛟 ${J} ${J===1?'comodín':'comodines'} este mes</span>${ask?`<button data-joker="1">Salvar mi racha de ${ask} días con un comodín</button>`:''}</div>`;
 }
 $('#duel').addEventListener('click',e=>{if(!e.target.closest('[data-joker]')||!jokerAsk())return;const y=addD(today(),-1),r=dayRec(y);snap(y);r.joker=today();save('day',y);renderHoy();undoT('Racha salvada')});
+
+/* Cierre del día: desde las 21:00, lo cumplido y el plan de mañana */
+function renderClb(){
+ const r=S.days[today()]||{},n=tsMin(Date.now()),el=$('#clb');
+ el.innerHTML=n<1260?'':r.close?`<button class="anb" data-cl="1" style="margin:14px 0 0"><span aria-hidden="true">🌙</span><span><b>Día cerrado</b><small>Toca para verlo o cambiar el plan de mañana</small></span></button>`:`<button class="anb" data-cl="1" style="margin:14px 0 0"><span aria-hidden="true">🌙</span><span><b>Cerrar el día</b><small>Lo cumplido hoy y el plan de mañana, en 10 segundos</small></span></button>`;
+}
+$('#clb').addEventListener('click',e=>{if(e.target.closest('[data-cl]'))clOpen()});
+const nextDay=()=>{const L=Object.values(S.sessions).filter(x=>x&&x.done!==false&&x.date).sort((a,b)=>a.date<b.date?1:-1)[0];return L?String(+L.day%3+1):'1'};
+function clOpen(){
+ const k=today(),r=S.days[k]||{},st=S.settings,c=dayPts(k),T=dayTot(k),se=stepsEq(r),D=duel(k),tm=addD(k,1),R=S.days[tm]||{},tr=r.trainDay||c.tr,eat=r.meals||{};
+ const it=[[c.kcal,'Calorías',T.k?fmt(Math.round(T.k)):'–'],[c.prot,'Proteína',T.p?Math.round(T.p)+' g':'–'],[c.steps,'Pasos',se?fmt(se):'–'],[c.w,'Peso',+r.weight?fmt(+r.weight)+' kg':'–'],...(tr?[[c.tr,'Entreno',c.tr?'Hecho':'Pendiente'],[c.el,'Elíptica',c.el?'Hecha':'Pendiente']]:[])],ok=it.filter(x=>x[0]).length;
+ const miss=MIN4.filter(m=>!eat[m[0]]).map(m=>m[1].toLowerCase()),f=st.steps-se,dif=D.me-D.gh;
+ const hint=miss.length?`Sin apuntar: ${miss.join(', ')}. Si lo has comido, añádelo antes de cerrar.`:f>0&&f<=2500?`Estás a ${fmt(f)} pasos: unos ${Math.ceil(f/230)} minutos andando.`:ok===it.length?'Todo cumplido. Hoy no se le puede pedir más.':ok>=it.length/2?'Más de la mitad del día en plan. Mañana, a por el resto.':'Un día flojo no cambia la tendencia. Mañana empiezas de cero.';
+ const done=Object.values(S.sessions).filter(x=>x&&x.done!==false&&weekKeys(tm).includes(x.date)).length,yes=R.trainDay!==undefined&&R.trainDay!==null?String(R.trainDay):'',sug=nextDay(),A=mealOpts('comida'),pc=(R.plan||{}).comida||'';
+ anHTML(`<h3 id="ant">${parseD(k).toLocaleDateString('es-ES',{weekday:'long'}).replace(/^./,x=>x.toUpperCase())}: ${ok} de ${it.length}</h3><div class="cls">${it.map(([y,n,v])=>`<div class="${y?'y':''}">${y?'✓ ':''}${n}<b>${v}</b></div>`).join('')}</div><p>${hint}</p><p style="font-size:15px">👻 ${dif>0?`Vas ganando a tu fantasma ${D.me}–${D.gh}`:dif===0?`Empate con tu fantasma, ${D.me}–${D.gh}`:`Tu fantasma va por delante, ${D.gh}–${D.me}`}.</p>
+ <div class="man"><h4>Mañana</h4><label>Entreno<select id="clt"><option value="">Descanso</option>${['1','2','3'].map(d=>`<option value="${d}"${yes===d?' selected':''}>Día ${d} · ${DN[d]}${d===sug&&done<3?' (te toca)':''}</option>`).join('')}</select></label><label>Qué comerás<select id="clm"><option value="">Lo decido mañana</option>${A.map(o=>`<option value="${esc(o.id)}"${pc===o.id?' selected':''}>${esc(o.n)}</option>`).join('')}</select></label></div>
+ <div class="op"><button data-clok="1" class="pri">${r.close?'Guardar cambios':'Cerrar el día'}</button>${miss.length?'<button data-clgo="1">Apuntar lo que falta</button>':''}</div>`);
+ $('#an').classList.remove('hide');document.body.style.overflow='hidden';
+}
+$('#an').addEventListener('click',e=>{
+ if(e.target.closest('[data-clgo]')){anClose();location.hash='dieta';show('dieta');scrollTo(0,0);return}
+ if(!e.target.closest('[data-clok]'))return;
+ const k=today(),tm=addD(k,1),r=dayRec(k),t=$('#clt').value,m=$('#clm').value,R=S.days[tm];r.close=hhmm(tsMin(Date.now()));save('day',k);
+ if(t||m||R){const q=dayRec(tm);q.trainDay=t||null;q.plan=m?{...(q.plan||{}),comida:m}:null;save('day',tm)}
+ anClose();renderHoy();toast(t||m?'Mañana lo tienes listo. A descansar':'Día cerrado. A descansar')});
+
+/* Sueño: últimas 14 noches y comparación entre noches cortas y normales */
+function renderSleep(){
+ const ks=[...Array(28)].map((_,i)=>addD(today(),-27+i)),v=k=>+((S.days[k]||{}).sleep)||0,L=ks.filter(k=>v(k)),el=$('#hsl');
+ if(!L.length){el.innerHTML='<p class="small mut" style="margin:4px 0 0">Aún no hay noches apuntadas. Por la mañana te lo preguntaré en Hoy, en «Lo siguiente».</p>';return}
+ const W=ks.slice(14),avg=hAvg(L.map(v)),sh=L.filter(k=>v(k)<7&&k<today()),lg=L.filter(k=>v(k)>=7&&k<today()),n1=x=>fmt(Math.round(x*10)/10);
+ const pc=(a,f)=>Math.round(a.filter(f).length/a.length*100),q=(a,f)=>{const b=a.filter(k=>((S.days[k]||{}).ci||[]).length);return b.length>=3?pc(b,f)+' %':'–'},fe=x=>k=>((S.days[k]||{}).ci||[]).some(c=>(c.f||[]).includes(x));
+ const rows=[['😋 Días con hambre',a=>q(a,fe('hambre'))],['⚡ Días con energía',a=>q(a,fe('energia'))],['🍟 Días con antojo',a=>pc(a,k=>((S.days[k]||{}).an||[]).length)+' %'],['🍽️ Comes fuera del plan',a=>pc(a,k=>((S.days[k]||{}).extras||[]).length)+' %'],['👟 Pasos de media',a=>{const b=a.map(k=>stepsEq(S.days[k]||{})).filter(Boolean);return b.length?fmt(Math.round(hAvg(b)/100)*100):'–'}]];
+ el.innerHTML=`<p class="small mut" style="margin:4px 0 0">Media de ${L.length} ${L.length===1?'noche':'noches'}: <b>${n1(avg)} h</b>. La referencia para adultos es dormir 7 horas o más.</p><div class="slb" role="img" aria-label="Horas de sueño de las últimas 14 noches">${W.map(k=>`<i class="${!v(k)?'e':v(k)<7?'s':''}" style="height:${Math.min(100,v(k)*10)}%" title="${v(k)?n1(v(k))+' h':'sin apuntar'}"></i>`).join('')}</div>`+(sh.length>=4&&lg.length>=4?`<div class="slt"><span class="h">Cómo es el día después</span><span class="h">Menos de 7 h<br>(${sh.length} noches)</span><span class="h">7 h o más<br>(${lg.length} noches)</span>${rows.map(([n,f])=>`<span>${n}</span><b>${f(sh)}</b><b>${f(lg)}</b>`).join('')}</div><p class="small mut" style="margin:12px 0 0">Son coincidencias en tus registros, no causas seguras.</p>`:`<p class="small mut" style="margin:12px 0 0">Con 4 noches cortas y 4 de 7 horas o más, aquí verás si cambian tu hambre, tus antojos y tus pasos.</p>`);
+}
 
 /* La carta del día */
 function deck(){
@@ -927,7 +972,7 @@ function renderEta(){
  el.innerHTML=`<div class="eta"><div><small>Con tu tendencia de 8 semanas</small>${down?`<b>${far(-E.m)?'Más de año y medio':`Entre el ${f(at(-E.fast))} y ${E.slow<-.05&&!far(-E.slow)?'el '+f(at(-E.slow)):'más adelante'}`}</b><p>Bajas unos ${n(-E.m)} kg por semana y te quedan ${n(E.rem)}.</p>`:`<b>Sin fecha por ahora</b><p>Tu peso está ${E.m>=.15?'subiendo un poco':'estable'}, sobre ${n(E.lvl)} kg, y te quedan ${n(E.rem)}. En cuanto vuelva a bajar, aquí saldrá la fecha.</p>`}</div><div><small>Si bajaras entre 0,3 y 0,5 kg por semana</small><b>Entre el ${f(at(.5))} y el ${f(at(.3))}</b><p>Es una cuenta orientativa, no un plan. El ritmo lo marca tu coach.</p></div></div><p class="small mut" style="margin:10px 0 0">Usa medias semanales, así que un mal pesaje suelto casi no la mueve.</p>`;
 }
 function renderHoy(){
- renderNow();renderDuel();renderCarta();
+ renderNow();renderClb();renderDuel();renderCarta();
  renderWeek();
  renderMeas();
  const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings;
@@ -951,7 +996,7 @@ function renderHoy(){
  cf.innerHTML=r.cardioStart?`<div class="ic" aria-hidden="true">${ICO}</div><div><span class="n cclk">${clock(live)}</span><span class="l">${falta?`de ${mins} min`:'cardio'}</span></div><span class="cbtn"><button id="cfcancel" class="x" aria-label="Descartar cardio">✕</button><button id="cfend">Terminar</button></span>${falta?`<div class="pb"><i style="width:${Math.min(100,Math.round(live/60000/mins*100))}%"></i></div>`:''}`
  :falta?`<div class="ic" aria-hidden="true">${ICO}</div><div><span class="n">Faltan ${fmt(falta)} pasos</span><span class="l">o <b>${mins} min</b> de cardio</span></div><span class="cbtn2"><button id="cfstart">Iniciar cardio</button><button id="cfman" class="lnk">o apuntar minutos</button></span><div class="pb"><i style="width:${pct}%"></i></div>`
  :`<div class="ic" aria-hidden="true">${ICO}</div><div><span class="n">Pasos cumplidos</span><span class="l">${fmt(se)}${r.cardio?` · +${fmt(r.cardio)} min cardio`:''}</span></div>${r.cardio?'<button id="cfreset" aria-label="Quitar cardio">Quitar</button>':''}`;
- for(const [id,f] of [['#iw','weight'],['#ist','steps']]){const el=$(id);if(document.activeElement!==el)el.value=r[f]??''}
+ for(const [id,f] of [['#iw','weight'],['#isl','sleep'],['#ist','steps']]){const el=$(id);if(document.activeElement!==el)el.value=r[f]??''}
  if(document.activeElement!==$('#itd'))$('#itd').value=r.trainDay||'';
  const h=d.getHours();let al=null;
  if(T.k>st.kcal*1.1)al=['Te has pasado',`${fmt(Math.round(T.k-st.kcal))} kcal por encima del plan. Mañana vuelve a tu plan, sin compensar de golpe.`];
@@ -972,7 +1017,7 @@ function bindHoy(){
   el.addEventListener('change',()=>{clearTimeout(t);snap(k());put(true)});
   el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>put(false),600)});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&document.activeElement===el){clearTimeout(t);put(false)}})};
- num('#iw','weight');
+ num('#iw','weight');num('#isl','sleep');
  $('#measc').addEventListener('change',e=>{const f=e.target.dataset.m;if(!f)return;const kk=k(),r=dayRec(kk);r[f]=e.target.value===''?null:+e.target.value;save('day',kk);e.target.blur&&0;renderWeek();if(MF.every(([x])=>+r[x]>0)){document.activeElement.blur();renderMeas();toast('Medidas de la semana guardadas')}});num('#ist','steps');
  $('#itd').addEventListener('change',e=>{const r=dayRec(k());snap(k());r.trainDay=e.target.value||null;save('day',k());renderHoy();renderDieta();curDay=r.trainDay||curDay;renderEntreno()});
  $('#cf').addEventListener('click',e=>{const id=e.target.id,r=dayRec(k());
@@ -983,7 +1028,7 @@ function bindHoy(){
   else if(id==='cfmok'){const m=+$('#cfmin').value;if(!(m>0)){toast('Escribe los minutos');return}snap(k());r.cardio=(+r.cardio||0)+Math.round(m);save('day',k());renderHoy();undoT(`Cardio registrado: ${Math.round(m)} min`)}});
  setInterval(()=>{const r=S.days[k()];if(!r||!r.cardioStart||tab!=='hoy')return;const ms=Date.now()-r.cardioStart;const c=document.querySelector('#cf .cclk');if(c)c.textContent=clock(ms);if(ms%60000<1000)renderHoy()},1000);
  $('#cf').addEventListener('click',e=>{if(e.target.id!=='cfreset')return;const r=dayRec(k());snap(k(),'Cardio quitado');r.cardio=null;save('day',k());renderHoy()});
- $('#rsday').addEventListener('click',()=>{const kk=k(),r=dayRec(kk);snap(kk,'Registro de hoy restablecido');['weight','steps','cardio','trainDay','motiv'].forEach(f=>r[f]=null);r.elip=false;save('day',kk);renderAll()});
+ $('#rsday').addEventListener('click',()=>{const kk=k(),r=dayRec(kk);snap(kk,'Registro de hoy restablecido');['weight','sleep','steps','cardio','trainDay','motiv'].forEach(f=>r[f]=null);r.elip=false;save('day',kk);renderAll()});
  $('#wk').addEventListener('click',e=>{if(e.target.id==='wkp')wkOff--;else if(e.target.id==='wkn'&&wkOff<0)wkOff++;else return;renderWeek()});
  $('#askMotiv').addEventListener('click',async e=>{
   if(!sample)return;const b=e.target;b.disabled=true;b.textContent='Pensando…';
@@ -1526,6 +1571,7 @@ function renderHor(){
  $('#hsen').innerHTML=(an.length?`<p style="margin:12px 0 0;font-size:15px">🍟 <b>${anw} de ${an.length}</b> ${an.length===1?'antojo superado':'antojos superados'} en 4 semanas${an.length>=4&&Math.max(...anc)/an.length>=.6?`, sobre todo ${['por la mañana','al mediodía','por la tarde','por la noche'][anc.indexOf(Math.max(...anc))]}`:''}.</p>`:'')+(fs.length?`<div class="hm"><span></span>${FRJ.map(f=>`<span class="h">${f[0]}</span>`).join('')}${fs.map(([id,e,n])=>`<span class="l">${e} ${n}</span>`+C[id].map(v=>`<span class="c" style="background:${v?`color-mix(in srgb,#4338CA ${Math.round(25+75*v/mx)}%,var(--sf))`:'var(--sf)'};color:${v?(v/mx>.35?'#fff':'var(--ink)'):'transparent'}">${v}</span>`).join('')).join('')}</div>`:'')+(hard>=5?`<p style="margin:14px 0 0;font-size:15px;line-height:1.45">Has apuntado ansiedad o ánimo bajo en ${hard} días. Si te pesa, hablarlo con alguien de confianza o con tu médico puede ayudarte más que cualquier ajuste del plan.</p>`:'');
 }
 function renderHab(){
+ renderSleep();
  renderCi();
  renderHor();
  const A=hCons(),F=hFood(),H=habits();
@@ -1762,7 +1808,7 @@ function aiData(){
  const dias=ks.map(k=>{const r=S.days[k];if(!r)return null;const o={fecha:k};
   if(+r.weight)o.peso=+r.weight;['waist','hip','thigh','arm'].forEach((f,i)=>{if(+r[f])o[['cintura','cadera','muslo','brazo'][i]]=+r[f]});
   if(Object.keys(r.meals||{}).length||(r.extras||[]).length){const T=dayTot(k);o.kcal=Math.round(T.k);o.proteina=Math.round(T.p);o.comidas_del_plan=Object.keys(r.meals||{}).length;if((r.extras||[]).length)o.fuera_del_plan=r.extras.map(e=>`${e.n} (${e.k} kcal)`)}
-  const st=stepsEq(r);if(st)o.pasos=st;const mt=Object.entries(r.mt||{}).filter(([m,t])=>t&&(r.meals||{})[m]);if(mt.length)o.hora_comidas=Object.fromEntries(mt);if((r.an||[]).length)o.antojos=r.an.map(a=>`${a.h} ${a.f}: ${({pas:'superado',sig:'seguía',com:'se lo comió'})[a.r]||''}`);if((r.ci||[]).length)o.sensaciones=r.ci.map(c=>c.h+' '+(c.f||[]).filter(f=>FEN[f]).map(f=>FEN[f][2].toLowerCase()).join(', ')+(c.n?' ('+c.n+')':''));if(r.elip)o.eliptica_min=+r.elipMin||'sí';if(r.trainDay)o.entreno='día '+r.trainDay;
+  const st=stepsEq(r);if(st)o.pasos=st;const mt=Object.entries(r.mt||{}).filter(([m,t])=>t&&(r.meals||{})[m]);if(mt.length)o.hora_comidas=Object.fromEntries(mt);if(+r.sleep)o.sueno_h=+r.sleep;if((r.an||[]).length)o.antojos=r.an.map(a=>`${a.h} ${a.f}: ${({pas:'superado',sig:'seguía',com:'se lo comió'})[a.r]||''}`);if((r.ci||[]).length)o.sensaciones=r.ci.map(c=>c.h+' '+(c.f||[]).filter(f=>FEN[f]).map(f=>FEN[f][2].toLowerCase()).join(', ')+(c.n?' ('+c.n+')':''));if(r.elip)o.eliptica_min=+r.elipMin||'sí';if(r.trainDay)o.entreno='día '+r.trainDay;
   return Object.keys(o).length>1?o:null}).filter(Boolean);
  const entrenos=Object.values(S.sessions).filter(s=>s.done!==false&&s.date&&s.date>=ks[0]).sort((a,b)=>a.date<b.date?-1:1).map(s=>({fecha:s.date,dia:s.day,...(s.start?{hora_inicio:hhmm(tsMin(s.start)),minutos:s.min}:{}),series:Object.fromEntries(Object.entries(s.sets||{}).map(([id,a])=>[EXNAME[id]||id,a.map(x=>`${x.kg??'?'} kg × ${x.r}${x.e!=null&&FEEL[x.e]?' ('+FEEL[x.e][1]+')':''}`)]))}));
  const historico=Object.fromEntries(Object.keys(HIST).map(id=>[EXNAME[id]||id,HIST[id].slice(-4).map(([d,kg,r])=>`${d}: ${kg} kg × ${r}`)]));
