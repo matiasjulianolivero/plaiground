@@ -153,6 +153,7 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 .wg .dh.td{color:var(--ink)}
 .wg .c{height:30px;border-radius:10px;background:var(--sf);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
 .wg .c.y{background:var(--teal)}.wg .c.n{background:light-dark(rgba(255,122,89,.25),rgba(255,122,89,.3))}.wg .c.na{background:transparent;border:1px dashed var(--line)}
+#wk .wg button{min-height:0;min-width:0;padding:0;border:0;box-shadow:none;width:100%}#wk .wg button.c{min-height:34px;position:relative}#wk .wg button.c::after{content:"";position:absolute;inset:-3px -2px}#wk .wg button.dh{background:none;min-height:30px;text-decoration:underline dotted;text-underline-offset:3px}#wk .wg button.c.p{border:2px dashed light-dark(#8B8CF8,#5D6190)}#wk .wg button.c.n{color:light-dark(#B23A1B,#FFB29C);font-size:16px}
 .wg .pc{text-align:right;font-weight:700}
 .wg .lb{font-weight:600;font-size:14px}
 .wg .lb small{display:block;font-weight:400;color:var(--mut);font-size:12px}
@@ -603,6 +604,12 @@ details ul{margin:0;padding-left:20px}
 #ci{position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;background:rgba(11,13,31,.5)}
 #ci .box{width:min(520px,100%);max-height:88vh;overflow:auto;background:light-dark(#fff,#15183A);border-radius:28px 28px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 50px rgba(0,0,0,.35);animation:fin .25s ease}
 @media(min-width:701px){#ci{align-items:center}#ci .box{border-radius:28px}}
+#dd{position:fixed;inset:0;z-index:57;display:flex;align-items:flex-end;justify-content:center;background:rgba(11,13,31,.5)}#dd.hide{display:none}
+#dd .box{width:min(560px,100%);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:light-dark(#fff,#15183A);border-radius:28px 28px 0 0;padding:0 18px;box-shadow:0 -16px 50px rgba(0,0,0,.35);animation:fin .25s ease}
+#dd .top{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:10px;margin:0 -18px;padding:20px 18px 12px;background:inherit}#dd .box>.top{background:light-dark(#fff,#15183A)}#dd .top div{flex:1;min-width:0}#dd .top h3{font-size:23px;text-transform:none}#dd .top p{margin:2px 0 0;font-size:14.5px;color:var(--mut)}#dd .top p b{color:var(--ink)}#dd .top button{flex:none;width:44px;min-height:44px;padding:0;border-radius:50%}
+#dd h4{margin:18px 0 8px;font-size:17px}#dd .r{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}#dd .r label{font-weight:600;font-size:15px}#dd .r select,#dd .r input{width:100%;min-width:0;min-height:48px}#dd .nt{grid-column:2;margin:-2px 0 4px;font-size:14px;color:var(--mut)}#dd .nt button{min-height:40px;padding:0 12px;margin-top:4px;font-size:14px}
+#dd .dx{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:15px}#dd .dx span{flex:1;min-width:0}#dd .dx button{width:44px;min-height:44px;padding:0}#dd .add{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px;gap:8px}#dd .add input{width:100%;min-width:0;min-height:48px}#dd .add button{grid-column:1/-1}
+#dd .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:15px}#dd .ck input{width:22px;height:22px;flex:none}#dd .ft{position:sticky;bottom:0;margin:14px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));background:light-dark(#fff,#15183A)}#dd .ft button{width:100%;min-height:50px}@media(min-width:701px){#dd{align-items:center}#dd .box{border-radius:28px}}
 #ci h3{font-size:23px}#ci .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
 #ci .g button{display:grid;justify-items:center;gap:2px;padding:12px 4px;border-radius:18px;font-size:14px;line-height:1.2;border:1.5px solid var(--line);background:light-dark(#F4F5FB,#1D2148)}
 #ci .g button span{font-size:27px;line-height:1.15}#ci .g button[aria-pressed=true]{border-color:var(--or);background:var(--or2);box-shadow:inset 0 0 0 1px var(--or)}
@@ -620,6 +627,7 @@ details ul{margin:0;padding-left:20px}
 .hm{display:grid;grid-template-columns:minmax(104px,1.4fr) repeat(4,minmax(0,1fr));gap:5px;margin-top:14px;font-size:14px;align-items:center}
 .hm .h{text-align:center;font-size:12px;color:var(--mut)}.hm .c{height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700}.hm .l{font-weight:600}
 </style>
+<div id="dd" class="hide" role="dialog" aria-modal="true" aria-labelledby="ddt"></div>
 <div id="ci" class="hide" role="dialog" aria-modal="true" aria-labelledby="cit"></div>
 <audio id="nau" loop playsinline preload="auto"></audio><audio id="nau2" loop playsinline preload="auto"></audio>
 <div id="nb" class="hide" role="dialog" aria-modal="true" aria-label="Dormir"></div>
@@ -921,6 +929,8 @@ function daySteps(){
  const k=today(),r=S.days[k]||{},st=S.settings,n=tsMin(Date.now()),Z=hTimes(),o=[],eat=r.meals||{},T=dayTot(k);
  const usual=m=>Z.M[m].length>=3?hMed(Z.M[m]):null,key=k+'-'+r.trainDay,ss=S.sessions[key],live=Object.values(S.sessions).find(x=>x&&x.date===k&&x.start&&!x.done);
  if(live)return[{id:'live',e:'🏋️',t:'Entreno en marcha',d:`Día ${live.day} · ${DN[live.day]||''}`,b:'Seguir',a:'tr',day:live.day}];
+ /* hasta las 4:00 se ofrece cerrar lo de ayer */
+ if(n<240){const y=addD(k,-1),R=S.days[y],f=R?MIN4.filter(m=>!(R.meals||{})[m[0]]).map(m=>m[1].toLowerCase()):[],q=R?luego(R).length:0;if(R&&(f.length||q)&&dayTot(y).k<st.kcal*.95)o.push({id:'ay',e:'🌙',t:'Termina el día de ayer',d:f.length?`Falta por apuntar: ${f.join(', ')}. Contará para ayer, aunque ya sea otro día.`:'Dejaste algo para luego. Si te lo has comido, contará para ayer.',b:'Completar ayer',a:'ay',s:'lo de ayer'})}
  if(n<720&&!(+r.weight))o.push({id:'w',e:'⚖️',t:'Pésate',d:'En ayunas y después del baño.',b:'Apuntar peso',a:'w',s:'pesarte'});
  if(n<840&&!(+r.sleep))o.push({id:'sl',e:'😴',t:'¿Cuánto has dormido?',d:'Las horas de esta noche, más o menos.',sl:1,s:'el sueño'});
  if(n<720&&parseD(k).getDay()===5&&!weekMeasured(k))o.push({id:'ms',e:'📏',t:'Toca medirte',d:'Cintura, brazo, cadera y muslo, en ayunas.',b:'Apuntar medidas',a:'ms',s:'las medidas'});
@@ -945,7 +955,7 @@ function renderNow(){
 const goMeal=m=>{location.hash='dieta';show('dieta');const o=document.querySelector(`#meals .opts[data-mid="${m}"]`);if(o)o.closest('.meal').scrollIntoView({block:'center'});else scrollTo(0,0)};
 $('#now').addEventListener('click',e=>{const b=e.target.closest('[data-now]');if(!b)return;const a=b.dataset.now,d=b.dataset;
  const foc=id=>{const x=$(id);x.focus({preventScroll:true});x.scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'})};
- if(a==='w')foc('#iw');else if(a==='lu'){location.hash='dieta';show('dieta');$('#lud').scrollIntoView({block:'center'})}else if(a==='sle')foc('#isl');else if(a==='sl'){const k=today(),r=dayRec(k);snap(k);r.sleep=+d.h;save('day',k);renderHoy();undoT('Sueño apuntado')}
+ if(a==='w')foc('#iw');else if(a==='ay')ddShow(addD(today(),-1));else if(a==='lu'){location.hash='dieta';show('dieta');$('#lud').scrollIntoView({block:'center'})}else if(a==='sle')foc('#isl');else if(a==='sl'){const k=today(),r=dayRec(k);snap(k);r.sleep=+d.h;save('day',k);renderHoy();undoT('Sueño apuntado')}
  else if(a==='stn')foc('#ist');else if(a==='ms')$('#measc').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'});
  else if(a==='open')goMeal(d.mid)
  else if(a==='tr'||a==='el'){curDay=d.day;location.hash='entreno';show('entreno');renderEntreno();const x=a==='el'&&document.querySelector('#t-entreno .el');if(x)x.scrollIntoView({block:'center'});else scrollTo(0,0)}
@@ -1166,7 +1176,7 @@ function renderWeek(){
   tot+=pct||0;
   // Acumulado sobre el total de la semana: 7 días, 3 entrenos, 3 elípticas, 1 medición
   const okN=v.filter(x=>x===true).length,pa=kind==='w'?(weekMeasured(days[4])?1:0):kind==='t'||kind==='e'?Math.min(1,okN/3):okN/7;totA+=pa;
-  const cells=v.map(x=>x==='f'?'<div class="c"></div>':x==='p'?'<div class="c p" title="Hoy, en curso">…</div>':x===true?'<div class="c y">✓</div>':x===null?'<div class="c na"></div>':'<div class="c n"></div>').join('');
+  const cells=v.map((x,i)=>x==='f'?'<div class="c"></div>':x===null?'<div class="c na"></div>':`<button class="c ${x==='p'?'p':x?'y':'n'}" data-dd="${days[i]}" data-df="${l}" aria-label="${l}, ${parseD(days[i]).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})}: ${x==='p'?'en curso':x?'cumplido':'no cumplido'}. Abrir el día">${x==='p'?'…':x?'✓':'+'}</button>`).join('');
   return`<div class="lb">${l}<small>${s}</small></div>${cells}<div class="pc">${Math.round(pa*100)}%</div>`;
  }).join('');
  const avg=Math.round(totA/rows.length*100),pace=Math.round(tot/Math.max(1,rows.length-skip)*100);
@@ -1174,8 +1184,8 @@ function renderWeek(){
  $('#wk').innerHTML=`<div class="hd"><h3>${wkOff===0?'Esta semana':wkOff===-1?'Semana pasada':'Semana del '+f(days[0])}</h3><div class="nav2" style="display:flex;gap:6px;flex:none"><button id="wkp" aria-label="Semana anterior">‹</button><button id="wkn" aria-label="Semana siguiente" ${wkOff>=0?'disabled':''}>›</button></div></div>
  <div class="small mut">${f(days[0])} – ${f(days[6])}</div>
  <div class="wkt"><b>${avg}%</b><div class="big"><i style="width:${avg}%"></i></div><div class="wks"><span>de la semana${wkOff===0?' completa':''}</span>${wkOff===0?`<span>Ritmo hasta hoy <b>${pace}%</b></span>`:''}</div></div>
- <div class="scroll"><div class="wg"><div></div>${days.map(k=>`<div class="dh ${k===tk?'td':''}">${esc(parseD(k).toLocaleDateString('es-ES',{weekday:'narrow'}))}</div>`).join('')}<div></div>${html}</div></div>
- <p class="small mut" style="margin-bottom:0">Verde: cumplido. Coral: no cumplido. Borde azul con «…»: hoy, aún en curso (no resta hasta que acabe el día). Gris discontinuo: no aplica (día sin entreno). Cada porcentaje es lo acumulado sobre el total de la semana: 7 días, 3 entrenos, 3 elípticas y 1 medición los viernes. El «ritmo hasta hoy» compara con lo que era posible hasta ahora.</p>`;
+ <div class="scroll"><div class="wg"><div></div>${days.map(k=>{const n=esc(parseD(k).toLocaleDateString('es-ES',{weekday:'narrow'}));return k>tk?`<div class="dh">${n}</div>`:`<button class="dh ${k===tk?'td':''}" data-dd="${k}" aria-label="Abrir el ${parseD(k).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})}">${n}</button>`}).join('')}<div></div>${html}</div></div>
+ <p class="small mut" style="margin-bottom:0"><b>Toca cualquier casilla para completar o corregir ese día.</b> Verde: cumplido. Coral con «+»: no cumplido. Borde azul con «…»: hoy, aún en curso (no resta hasta que acabe el día). Gris discontinuo: no aplica (día sin entreno). Cada porcentaje es lo acumulado sobre el total de la semana: 7 días, 3 entrenos, 3 elípticas y 1 medición los viernes. El «ritmo hasta hoy» compara con lo que era posible hasta ahora.</p>`;
 }
 
 /* Horas de las comidas: se apunta la hora al marcarla, salvo que no cuadre (planificada antes o apuntada a posteriori) */
@@ -1226,7 +1236,7 @@ $('#ci').addEventListener('click',e=>{
  const k=today(),r=dayRec(k);(r.ci=r.ci||[]).push({h:hhmm(tsMin(Date.now())),f:[...ciSel],...(n?{n}:{})});save('day',k);ciHide();if(tab==='habitos')renderHab();toast('Apuntado')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ciOpen())ciHide()});
 function ciTick(){
- if(S.settings.ask===false||document.visibilityState!=='visible'||ciOpen()||anOpen()||nbOpen()||nDue())return;
+ if(S.settings.ask===false||document.visibilityState!=='visible'||ciOpen()||anOpen()||ddOpen()||nbOpen()||nDue())return;
  const n=tsMin(Date.now()),sl=CIS.find(x=>n>=x[1]&&n<x[2]);if(!sl)return;const r=S.days[today()]||{};
  if((r.ci||[]).some(c=>{const m=toMin(c.h);return m>=sl[1]&&m<sl[2]}))return;
  try{if(localStorage.getItem('miplan-ci-'+sl[0])===today())return}catch(e){return}
@@ -2203,6 +2213,38 @@ $('#exsel').addEventListener('change',renderProg);
 const roC=new ResizeObserver(()=>{if(tab==='progreso')renderProg();if(tab==='logros')renderLogros()});roC.observe($('#path'));roC.observe($('#cw'));
 
 // Cambio de día con la app abierta (o en segundo plano toda la noche): se repinta todo para el día nuevo
+/* Completar o corregir un día: se abre desde la tabla semanal, o pasada la medianoche con lo de ayer */
+let DD=null;
+const ddSes=k=>Object.keys(S.sessions).filter(x=>x.startsWith(k+'-')),ddOpen=()=>!$('#dd').classList.contains('hide');
+function ddShow(k,foco){DD=k;$('#dd').classList.remove('hide');document.body.style.overflow='hidden';ddRender();$('#dd .box').scrollTop=0;
+ const id={Pasos:'#ddst',Peso:'#ddw',Entreno:'#ddtr',Elíptica:'#ddtr',Medidas:'#ddms'}[foco],x=id&&$(id);if(x)setTimeout(()=>x.scrollIntoView({block:'center'}),30)}
+function ddHide(){if(document.activeElement&&$('#dd').contains(document.activeElement))document.activeElement.blur();$('#dd').classList.add('hide');document.body.style.overflow='';DD=null;renderAll();if(tab==='logros')renderLogros()}
+const ddTot=()=>{const T=dayTot(DD),st=S.settings;return`<b>${fmt(Math.round(T.k))}</b> / ${fmt(st.kcal)} kcal · <b>${fmt(Math.round(T.p))}</b> / ${st.prot} g de proteína`};
+function ddRender(){
+ const k=DD,r=S.days[k]||{},e=r.meals||{},sk=ddSes(k),hecho=sk.find(sesDone),dow=parseD(k).getDay(),t=parseD(k).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),y=$('#dd .box')?$('#dd .box').scrollTop:0;
+ const num=(f,l,o='')=>`<div class="r"><label for="${o||'dd'+f}">${l}</label><input id="${o||'dd'+f}" type="number" data-dn="${f}" inputmode="${f==='steps'||f==='cardio'?'numeric':'decimal'}" step="any" min="0" placeholder="–" value="${esc(r[f]??'')}"></div>`;
+ $('#dd').innerHTML=`<div class="box"><div class="top"><div><h3 id="ddt">${k===today()?'Hoy, ':k===addD(today(),-1)?'Ayer, ':''}${esc(t)}</h3><p id="ddk">${ddTot()}</p></div><button data-d="x" aria-label="Cerrar">✕</button></div>
+ <h4>Comidas</h4>${MEALS.filter(m=>!m.retired||e[m.id]).map(m=>{const sin=[...skipped(r,m.id)].length;return`<div class="r"><label for="ddm-${m.id}">${esc(m.name)}</label><select id="ddm-${m.id}" data-dm="${m.id}"><option value="">Sin apuntar</option>${mealOpts(m.id).map(o=>`<option value="${esc(o.id)}" ${e[m.id]===o.id?'selected':''}>${esc(o.n)} · ${o.k} kcal</option>`).join('')}</select>${e[m.id]&&sin?`<div class="nt">${sin===1?'Un ingrediente sin comer':sin+' ingredientes sin comer'}<br><button data-d="todo" data-m="${m.id}">Al final me lo comí todo</button></div>`:''}</div>`}).join('')}
+ <h4>Fuera del plan</h4>${(r.extras||[]).map((x,i)=>`<div class="dx"><span>${esc(x.n)} · ${fmt(x.k)} kcal</span><button data-d="del" data-i="${i}" aria-label="Quitar ${esc(x.n)}">✕</button></div>`).join('')}<div class="add"><input id="ddn" placeholder="Qué comiste" aria-label="Qué comiste"><input id="ddkc" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calorías"><input id="ddpr" type="number" inputmode="numeric" placeholder="prot." aria-label="Gramos de proteína"><button data-d="add">Añadir</button></div>
+ <h4>Movimiento y cuerpo</h4>${num('steps','Pasos','ddst')}${num('cardio','Cardio (min)')}${num('weight','Peso (kg)','ddw')}${num('sleep','Sueño (h)')}
+ <div id="ddtr"><h4>Entreno</h4>${hecho?`<p style="margin:0 0 4px">✓ Día ${esc(hecho.slice(11))} terminado${S.sessions[hecho].man?' (sin series)':''}.</p>${S.sessions[hecho].man?'<button data-d="nses">Quitar entreno</button>':''}`:`<div class="r"><label for="ddd">Rutina</label><select id="ddd">${Object.keys(DAYS).map(d=>`<option value="${d}" ${String(r.trainDay||'')===d?'selected':''}>${esc(DAYS[d].t)}</option>`).join('')}</select></div><button data-d="ses">Sí, entrené</button>`}
+ <label class="ck"><input type="checkbox" data-d2="elip" ${r.elip?'checked':''}> Elíptica hecha</label></div>
+ ${[5,6,0].includes(dow)?`<div id="ddms"><h4>Medidas (cm)</h4>${MF.map(([f,l])=>num(f,l)).join('')}</div>`:''}
+ <div class="ft"><button class="pri" data-d="x">Listo</button></div></div>`;$('#dd .box').scrollTop=y}
+const ddSave=()=>{save('day',DD);renderWeek()};
+$('#dd').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!DD)return;
+ if(d.dm){const r=dayRec(DD),m=d.dm;r.meals=r.meals||{};if(t.value)r.meals[m]=t.value;else delete r.meals[m];['skip','late','nol','sw','mt'].forEach(f=>{if(r[f])delete r[f][m]});if(t.value)(r.mt=r.mt||{})[m]='';ddSave();ddRender()}
+ else if(d.dn){const r=dayRec(DD),v=t.value===''?null:+t.value;if(v!=null&&(v<0||(d.dn==='weight'&&(v<30||v>300))||(d.dn==='sleep'&&v>16))){toast('Revisa ese dato');t.value=r[d.dn]??'';return}r[d.dn]=v;ddSave()}
+ else if(d.d2==='elip'){dayRec(DD).elip=t.checked;ddSave()}});
+$('#dd').addEventListener('click',e=>{if(e.target===$('#dd')){ddHide();return}const b=e.target.closest('[data-d]');if(!b||!DD)return;const a=b.dataset.d,r=()=>dayRec(DD);
+ if(a==='x')ddHide();
+ else if(a==='todo'){const x=r(),m=b.dataset.m;['skip','late','nol'].forEach(f=>{if(x[f])delete x[f][m]});ddSave();ddRender()}
+ else if(a==='del'){r().extras.splice(+b.dataset.i,1);ddSave();ddRender()}
+ else if(a==='add'){const n=$('#ddn').value.trim(),kk=+$('#ddkc').value;if(!n||!(kk>0)){toast('Pon qué fue y sus kcal');return}const x=r();(x.extras=x.extras||[]).push({n,k:kk,p:+$('#ddpr').value||0});ddSave();ddRender()}
+ else if(a==='ses'){const d=$('#ddd').value,key=DD+'-'+d,o=S.sessions[key];S.sessions[key]=o&&Object.keys(o.sets||{}).length?{...o,done:true,end:o.end||null}:{date:DD,day:d,sets:{},warm:[],start:null,end:null,done:true,man:true};r().trainDay=d;save('ses',key);ddSave();ddRender()}
+ else if(a==='nses'){const key=ddSes(DD).find(x=>sesDone(x)&&S.sessions[x].man);if(key){S.sessions[key]={...S.sessions[key],done:false};save('ses',key);ddSave();ddRender()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ddOpen())ddHide()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(b)ddShow(b.dataset.dd,b.dataset.df)});
 let shownDay=today();
 function dayCheck(){if(today()===shownDay)return;shownDay=today();curDay=null;window.MOPEN=new Set();window.EOPEN=new Set();RT=null;if(typeof wkOff!=='undefined')wkOff=0;try{const f=document.getElementById('focus');if(f)f.classList.add('hide')}catch(e){}renderAll();if(typeof cloud!=='undefined'&&cloud.on)cloudPull().catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});addEventListener('focus',dayCheck);addEventListener('pageshow',dayCheck);setInterval(dayCheck,30000);
