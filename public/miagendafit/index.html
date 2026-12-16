@@ -1094,11 +1094,15 @@ function motivation(r,T){
 }
 function bindHoy(){
  const k=()=>today();
- const num=(id,f)=>{const el=$(id);let t=null;const put=(re)=>{const v=el.value===''?null:+el.value,r=dayRec(k());if(r[f]===v)return;r[f]=v;save('day',k());if(re)renderHoy()};
-  el.addEventListener('change',()=>{clearTimeout(t);snap(k());put(true)});
+ /* Peso, sueño y pasos: al escribir se guarda y se actualiza todo lo que depende del dato, sin mover el campo bajo el dedo */
+ const num=(id,f,lo=0)=>{const el=$(id);let t=null,ed=false;
+  const pinta=()=>{const y=el.getBoundingClientRect().top;renderHoy();if(document.activeElement===el){const d=el.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'})}};
+  const put=fin=>{const v=el.value===''?null:+el.value,r=dayRec(k());if(!fin&&(el.validity.badInput||v!=null&&v<lo))return;if((r[f]??null)!==v){if(!ed){snap(k());ed=true}r[f]=v;save('day',k());pinta()}else if(fin)pinta()};
+  el.addEventListener('focus',()=>ed=false);
+  el.addEventListener('change',()=>{clearTimeout(t);put(true)});
   el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>put(false),600)});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&document.activeElement===el){clearTimeout(t);put(false)}})};
- num('#iw','weight');num('#isl','sleep');
+ num('#iw','weight',30);num('#isl','sleep');
  $('#measc').addEventListener('change',e=>{const f=e.target.dataset.m;if(!f)return;const kk=k(),r=dayRec(kk);r[f]=e.target.value===''?null:+e.target.value;save('day',kk);e.target.blur&&0;renderWeek();if(MF.every(([x])=>+r[x]>0)){document.activeElement.blur();renderMeas();toast('Medidas de la semana guardadas')}});num('#ist','steps');
  $('#itd').addEventListener('change',e=>{const r=dayRec(k());snap(k());r.trainDay=e.target.value||null;save('day',k());renderHoy();renderDieta();curDay=r.trainDay||curDay;renderEntreno()});
  $('#cf').addEventListener('click',e=>{const id=e.target.id,r=dayRec(k());
