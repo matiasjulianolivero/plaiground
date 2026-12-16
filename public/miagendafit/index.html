@@ -2203,6 +2203,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function renderAll(){if(S.settings.prot===118)S.settings.prot=140;renderHoy();renderDieta();renderEntreno();if(tab==='progreso')renderProg();if(tab==='habitos')renderHab()}
 bindHoy();bindDieta();bindEntreno();
 lsLoad();renderAll();show(location.hash.slice(1)||'hoy');
+/* enlace directo a la nube, desde el widget: /miagendafit/?ir=dormir */
+if(/[?&]ir=dormir\b/.test(location.search))setTimeout(()=>{try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(!nbOpen())$('#nbb').click()},0);
 
 /* Nube de plaiground (fuera de claude.ai): sesión por enlace al email y un registro por día, entreno o ajuste */
 const cloudKeep=()=>{try{localStorage.setItem('miplan-ts',JSON.stringify(cloud.ts));localStorage.setItem('miplan-dirty',JSON.stringify(cloud.dirty));localStorage.setItem('miplan-last',String(cloud.last))}catch(e){}};
