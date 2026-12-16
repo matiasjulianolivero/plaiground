@@ -450,7 +450,7 @@ details ul{margin:0;padding-left:20px}
 <p class="mut" id="hbn" style="margin:6px 0 0"></p>
 <div class="hfoc" id="hfoc"></div>
 <div class="card"><h3>Tu constancia</h3><p class="small mut" style="margin:4px 0 0" id="hconn"></p><div id="hcon"></div>
-<div class="hleg small mut"><span><i class="y"></i>cumplido</span><span><i class="n"></i>no cumplido</span><span><i class="u"></i>sin apuntar</span><span><i class="p"></i>hoy</span></div></div>
+<div class="hleg small mut"><span><i class="y"></i>cumplido</span><span><i class="n"></i>no cumplido</span><span><i class="u"></i>sin apuntar</span><span><i class="r"></i>descanso</span><span><i class="p"></i>hoy</span></div></div>
 <div class="card"><h3>Tu semana en el plato</h3><p class="small mut" style="margin:4px 0 0" id="hfn"></p>
 <div class="hfg" id="hfg"></div><div class="hfd" id="hfd" aria-live="polite"></div>
 <details><summary class="small">De dónde salen los objetivos</summary><p class="small mut" style="margin:0">Son orientativos, según las recomendaciones de la AESAN (2022) para adultos sanos; el tope de dulces es una guía de la app. Cada ingrediente que registras cuenta como una ración, así que mide variedad, no cantidades exactas.</p></details></div>
@@ -492,7 +492,7 @@ details ul{margin:0;padding-left:20px}
 .hc .ds{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:8px}
 .hc .ds i,.hleg i{display:block;height:20px;border-radius:7px;background:transparent;border:1px solid var(--line)}
 .hc .ds i.y,.hleg i.y{background:var(--teal);border-color:var(--teal)}.hc .ds i.n,.hleg i.n{background:#FF7A59;border-color:#FF7A59}
-.hc .ds i.u,.hleg i.u{background:var(--sf);border-color:var(--sf)}.hc .ds i.p,.hleg i.p{border:2px dashed light-dark(#8B8CF8,#7B7FC0)}.hc .ds i.x{opacity:.45}
+.hc .ds i.u,.hleg i.u{background:var(--sf);border-color:var(--sf)}.hc .ds i.p,.hleg i.p{border:2px dashed light-dark(#8B8CF8,#7B7FC0)}.hc .ds i.x{opacity:.45}.hc .ds i.r,.hleg i.r{background:radial-gradient(circle,var(--mut) 2.5px,transparent 3px)}
 .hc .t{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--mut)}
 .hleg{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:12px;border-top:1px solid var(--line)}.hleg span{display:inline-flex;align-items:center;gap:6px}.hleg i{width:14px;height:14px;border-radius:5px}
 .hfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
@@ -2030,7 +2030,12 @@ function hCons(){
   {id:'steps',e:'👟',n:'Pasos',has:k=>stepsEq(R(k))>0,ok:k=>stepsEq(R(k))>=st.steps,
    tip:b=>{const d=hAvg(b.map(k=>st.steps-stepsEq(R(k))));return`Esos días te faltan unos ${fmt(Math.round(d/100)*100)} pasos de media: más o menos ${Math.max(5,Math.round(d/500)*5)} minutos andando.`}},
   {id:'w',e:'⚖️',n:'Pesarte',has:()=>false,ok:k=>+R(k).weight>0,tip:()=>''}];
- return{n:ks.filter(k=>k>=first&&k<tk).length,first,rows:defs.map(h=>{
+ /* gym: el objetivo es semanal (3), así que un día sin entreno es descanso, no un fallo */
+ const tr=k=>Object.keys(S.sessions).some(x=>x.startsWith(k+'-')&&sesDone(x)),wk=weekKeys(tk),gv=wk.filter(tr).length,gq=3-gv,gl=wk.filter(k=>k>tk||(k===tk&&!tr(k))).length;
+ const gym={id:'gym',e:'🏋️',n:'Gym',pc:null,val:`${gv} de 3`,c:ks.map(k=>k<first?'x':tr(k)?'y':k===tk?'p':'r'),
+  tip:gq<=0?'Entrenos de la semana hechos. 👏':gq<=gl?`Esta semana te queda${gq>1?'n':''} ${gq} entreno${gq>1?'s':''}.`:`Esta semana ya no da para los 3. El lunes empieza otra.`};
+ gym.lab=`${gym.c.filter(x=>x==='y').length} entrenos en los últimos 14 días, ${gym.val} esta semana`;
+ return{n:ks.filter(k=>k>=first&&k<tk).length,first,gym,rows:defs.map(h=>{
   const c=ks.map(k=>k<first?'x':h.ok(k)&&(h.id==='w'||h.has(k))?'y':k===tk?'p':h.has(k)?'n':'u');
   const y=c.filter(x=>x==='y').length,tot=c.filter(x=>x!=='x'&&x!=='p').length,bad=ks.filter((k,i)=>c[i]==='n'),u=c.filter(x=>x==='u').length;
   const tip=h.id==='w'?(u?'Pésate al levantarte, en ayunas: con más pesajes, la media semanal es más fiable.':''):u>bad.length?`${u===1?'Falta 1 día':`Faltan ${u} días`} por apuntar, y cuenta${u===1?'':'n'} como no cumplido${u===1?'':'s'}. Apuntarlo a diario ya sube este porcentaje.`:bad.length?h.tip(bad):'';
@@ -2103,8 +2108,8 @@ function renderHab(){
   :F.logged?foc(hRing(1,'#19B5A5','🙌',T),'Vas al día','Llevas buen ritmo esta semana.','Mantén lo que haces y prueba una opción nueva de tu plan.')
   :foc(hRing(0,'#FF7A59','📝',T),'Apunta lo que comes','Esta semana aún no hay comidas registradas.','Elige tu próxima comida en Dieta: con el primer registro empieza a moverse tu semana.','<button data-go="dieta">Ir a Dieta</button>');
  $('#hconn').textContent=A.n?`Cada cuadro es un día: los últimos 14, con hoy a la derecha.${A.n<13?' Cuenta desde el '+parseD(A.first).toLocaleDateString('es-ES',{day:'numeric',month:'long'})+', tu primer día apuntado.':''}`:'Hoy es tu primer día. Mañana verás aquí cómo va cada hábito.';
- const nm={y:'cumplido',n:'no cumplido',u:'sin apuntar',p:'hoy, en curso',x:''};
- $('#hcon').innerHTML=A.rows.map(h=>`<div class="hc"><div class="a"><span aria-hidden="true">${h.e}</span><span>${h.n}</span><b>${h.pc==null?'–':Math.round(h.pc*100)+' %'}</b></div><div class="ds" role="img" aria-label="${h.y} de ${h.tot} días cumplidos">${h.c.map(x=>`<i class="${x}" title="${nm[x]}"></i>`).join('')}</div>${h.tip&&!(weak&&weak.id===h.id)?`<p class="t">${esc(h.tip)}</p>`:''}</div>`).join('');
+ const nm={y:'cumplido',n:'no cumplido',u:'sin apuntar',p:'hoy, en curso',r:'descanso',x:''};
+ $('#hcon').innerHTML=[...A.rows.slice(0,3),A.gym,...A.rows.slice(3)].map(h=>`<div class="hc"><div class="a"><span aria-hidden="true">${h.e}</span><span>${h.n}</span><b>${h.val||(h.pc==null?'–':Math.round(h.pc*100)+' %')}</b></div><div class="ds" role="img" aria-label="${h.lab||`${h.y} de ${h.tot} días cumplidos`}">${h.c.map(x=>`<i class="${x}" title="${nm[x]}"></i>`).join('')}</div>${h.tip&&!(weak&&weak.id===h.id)?`<p class="t">${esc(h.tip)}</p>`:''}</div>`).join('');
  $('#hfn').textContent=(F.logged?`Raciones desde el lunes, con ${F.logged} día${F.logged>1?'s':''} apuntado${F.logged>1?'s':''}.`:'Aún sin comidas apuntadas esta semana.')+' Toca un alimento para ver cómo mejorarlo.';
  $('#hfg').innerHTML=F.rows.map(g=>{const d=g.t-g.v,cl=g.max?(d<0?'r':'g'):d<=0?'g':'',tx=g.max?(d<0?`${-d} de más`:d===0?'en el tope':'bajo el tope'):d<=0?'¡hecho!':`falta${d===1?'':'n'} ${d}`;
   return`<button class="${cl}" data-hf="${g.id}" aria-pressed="${g.id===hfSel}">${hRing(g.v/g.t,cl==='r'?'#FF7A59':cl==='g'?'#19B5A5':'#8B8CF8',g.e)}<span>${g.n}</span><b>${g.v}/${g.t}</b><small>${tx}</small></button>`}).join('');
