@@ -1981,7 +1981,7 @@ function renderLogros(){
 }
 
 /* Navegación */
-function moveThumb(){const b=document.querySelector('nav button[aria-current=page]'),th=document.querySelector('nav .thumb');if(!b||!th)return;th.style.left=b.offsetLeft+'px';th.style.width=b.offsetWidth+'px';try{b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}catch(e){}}
+function moveThumb(){const b=document.querySelector('nav button[aria-current=page]'),th=document.querySelector('nav .thumb');if(!b||!th)return;th.style.left=b.offsetLeft+'px';th.style.width=b.offsetWidth+'px';try{(p=>{while(p&&p.scrollWidth<=p.clientWidth)p=p.parentElement;if(p&&p!==document.documentElement&&p!==document.body){const r=b.getBoundingClientRect(),q=p.getBoundingClientRect();if(r.left<q.left||r.right>q.right)p.scrollBy({left:r.left-q.left-(q.width-r.width)/2,behavior:'smooth'})}})(b.parentElement)}catch(e){}}
 window.addEventListener('resize',moveThumb);document.fonts&&document.fonts.ready.then(moveThumb);
 function show(t){
  if(!['hoy','dieta','entreno','progreso','habitos','logros'].includes(t))t='hoy';tab=t;
