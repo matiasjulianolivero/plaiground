@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Demo app Revival</title>
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<link rel="icon" href="logo.png">
+<meta name="claude:search" content="Demo interactiva de una app para un gimnasio: a un lado el móvil del cliente, al otro el panel del centro. Cuatro botones enseñan cómo crece por fases: reservas y cambios de clase, cuidado del cliente, planes de entreno y comidas, e inteligencia artificial. Fondo negro con granate y foto de la sala. También: prototipo de app de gimnasio, gym booking app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,500;1,500&family=Urbanist:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e0c0c;--s1:#1a1717;--s2:#262121;--line:#3a3333;--ink:#f7f3f1;--mut:#b9afab;--red:#931b12;--hot:#ff8577;--ok:#8fd6a0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 Urbanist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800}h1,h2{font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.01em}.n{font-family:Anton,Impact,sans-serif;font-weight:400}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.b{background:var(--red);color:#fff;font-weight:700;border-radius:12px;padding:10px 18px}
+.b.g{background:var(--s2)}.b:disabled{opacity:.45;cursor:default}
+.mut{color:var(--mut)}.hot{color:var(--hot)}.ok{color:var(--ok)}.sm{font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:#6b120b;padding:22px max(4vw,16px)}
+.top>div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin-bottom:6px}.top p{max-width:60ch}.top .acts{display:flex;flex-wrap:wrap;gap:8px}
+.top .b{background:#fff;color:#1a0505}.top .b.g{background:#3f0905;color:#fff}
+.ph{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;margin-top:18px!important}.ph button{background:#3f0905;border-radius:12px;padding:10px 14px;text-align:left;line-height:1.25}.ph b{display:block;font-size:17px}.ph small{font-size:14px;color:#e9c9c4}.ph [aria-pressed=true]{background:#f7f3f1;color:#1a0505}.ph [aria-pressed=true] small{color:#6b120b}@media(max-width:620px){.ph small{display:none}.ph button{padding:8px 6px;text-align:center}.ph b{font-size:14px}}
+.tabs{display:none;max-width:560px;margin:16px auto 0;padding:4px;background:var(--s1);border-radius:14px;width:calc(100% - 32px)}
+.tabs button{flex:1;border-radius:11px;font-weight:700}.tabs [aria-pressed=true]{background:var(--ink);color:#111}
+main{max-width:1272px;margin:auto;padding:28px 16px 40px;display:grid;grid-template-columns:390px minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:960px){.tabs{display:flex}main{grid-template-columns:minmax(0,1fr);padding-top:16px}main[data-v=c] #own,main[data-v=o] #cli{display:none}#cli{max-width:420px;width:100%;margin:auto}}
+</style>
+<header class="top"><div>
+<div><h1 id="ht"></h1><p id="hp"></p></div>
+<div class="acts"><button class="b" id="sim" data-a="sim">Liberar un hueco a las 18:15</button><button class="b g" data-a="reset">Reiniciar</button></div>
+</div><div class="ph" id="ph" role="group" aria-label="Fase de la app"></div></header>
+<div class="tabs" role="group" aria-label="Vista"><button id="vc" data-a="view" data-k="c" aria-pressed="true">App del cliente</button><button id="vo" data-a="view" data-k="o" aria-pressed="false">Panel de Alfonso</button></div>
+<main data-v="c">
+<style>
+.phone{position:relative;height:760px;background:#121010;border:8px solid #2b2626;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px #000}
+.bar{display:flex;justify-content:space-between;padding:12px 24px 4px;font-weight:700;font-size:14px}
+#scr{flex:1;overflow-y:auto;padding:0 16px 20px}
+.nav{display:flex;border-top:1px solid var(--line);background:var(--s1);padding-bottom:8px}
+.nav button{flex:1;min-height:60px;font-size:13px;font-weight:600;color:var(--mut);display:grid;justify-items:center;gap:2px;align-content:center;padding:0}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nav [aria-current=page]{color:#fff}.nav [aria-current=page] svg{stroke:var(--hot)}
+#scr h2{font-size:30px;margin:14px 0 12px}#scr h3{font-size:17px;margin:22px 0 8px}
+.hero{position:relative;margin:0 -16px;padding:172px 16px 18px;background:linear-gradient(#12101000 35%,#121010e6 78%,#121010),url(sala.jpg) 50% 0/auto 290px;overflow:hidden}
+.bar{align-items:center}.bar span{flex:1}.bar span:last-child{text-align:right}.bar img{width:34px;filter:brightness(1.25)}
+.hero .t{font:400 60px/1.12 Anton,Impact,sans-serif}
+.row>.b{flex:none}.row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.card{background:var(--s1);border-radius:16px;padding:14px;margin-top:8px}
+.cr{display:flex;gap:6px;margin:10px 0}.cr i{flex:1;height:10px;border-radius:5px;background:var(--red)}.cr i.u{background:var(--line)}
+.days{display:flex;gap:4px}.days button{flex:1;border-radius:14px;padding:8px 0;line-height:1.2;font-size:13px;color:var(--mut)}.days b{display:block;font-size:19px;color:var(--ink)}.days [aria-pressed=true]{background:var(--red);color:#fff}.days button:disabled{opacity:.4}
+.cls{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:12px 0}.cls strong{font:400 21px Anton,Impact,sans-serif}.cls:disabled{opacity:.4}
+.dots{display:flex;gap:3px;margin-top:5px}.dots i{width:14px;height:6px;border-radius:3px;background:var(--line)}.dots i.f{background:var(--mut)}
+.tag{font-size:13px;font-weight:700;border-radius:8px;padding:4px 9px;background:var(--s2);white-space:nowrap}.tag.r{background:var(--red)}
+.push{position:absolute;z-index:3;top:38px;left:10px;right:10px;background:#f7f3f1;color:#1a1414;border-radius:20px;padding:14px;text-align:left;box-shadow:0 12px 40px #000;animation:dn .4s}
+.push b{display:block}@keyframes dn{from{transform:translateY(-140%)}}
+.sheet{position:absolute;inset:0;z-index:4;background:#000a;display:flex;align-items:flex-end}
+.sheet>div{background:var(--s1);border-radius:26px 26px 0 0;padding:20px 18px 24px;width:100%;max-height:88%;overflow:auto;animation:up .25s}@keyframes up{from{transform:translateY(60%)}}
+.sheet h2{font-size:28px}.sheet .b{width:100%;margin-top:10px}
+.sw{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:16px 0 4px;text-align:center}.sw div{background:var(--s2);border-radius:14px;padding:12px 6px}.sw div:last-child{background:var(--red)}.sw b{display:block;font:400 32px/1.25 Anton,Impact,sans-serif}
+.inp{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+@media(min-width:961px){#cli{position:sticky;top:16px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{background:var(--s2);border-radius:12px;padding:8px 12px;font-size:15px;font-weight:600;text-align:left}.chips [aria-pressed=true]{background:#f7f3f1;color:#1a1414}.ex{margin-bottom:16px}.ex button{font-size:14px;color:var(--mut);padding:6px 11px}
+.tk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.tk>span:nth-child(2){flex:1}.tk>button:first-child{flex:none;width:30px;height:30px;min-height:30px;border:2px solid var(--mut);border-radius:50%;position:relative}.tk>button:first-child::after{content:'';position:absolute;inset:-9px}.tk>[aria-pressed=true]:first-child{background:var(--ok);border-color:var(--ok)}.kg{display:flex;align-items:center;white-space:nowrap;font-size:14px}.kg button{width:32px;font-size:22px}
+.wine{background:#6b120b}.card h3,#scr .card h3{font:500 21px 'Playfair Display',Georgia,serif;margin:0 0 6px}#scr .seg button{padding:6px}.sv{width:auto;max-width:132px;margin-left:auto;font-size:14px;padding:8px}.ia{background:#3f0905;border-radius:12px;padding:14px;margin-top:10px}.ia p{margin:4px 0 10px}
+#toast{position:fixed;z-index:9;left:50%;bottom:20px;transform:translateX(-50%);background:#f7f3f1;color:#1a1414;font-weight:700;border-radius:14px;padding:12px 18px;width:max-content;max-width:calc(100vw - 32px)}
+</style>
+<section id="cli" aria-label="App del cliente"><div class="phone"><div class="bar"><span>16:45</span><img src="logo.png" alt="Revival"><span>Lucía Vega</span></div><div id="scr"></div><nav class="nav" id="nav"></nav><div id="over"></div></div></section>
+<style>
+.big{font:400 72px/1.2 Anton,Impact,sans-serif}.sala li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);align-items:start;padding:14px 0;gap:16px}.sala .me{background:#6b120b;margin-inline:-14px;padding-inline:14px;border-radius:12px;border:0}.sala .me .hot{color:#ffb3a8}
+.chn{background:#6b120b;border-radius:16px;padding:18px;margin-top:24px}.chn h3{font:500 26px 'Playfair Display',Georgia,serif}.chn ol{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.chn li{display:block;flex:1 1 150px;border:0;background:#3f0905;border-radius:12px;padding:12px;animation:pop .5s both}.chn li:nth-child(2){animation-delay:.35s}.chn li:nth-child(3){animation-delay:.7s}.chn strong{display:block}@keyframes pop{from{opacity:0;transform:translateX(-24px)}}
+@media(max-width:480px){#own .seg{width:100%;gap:0}#own .seg button{flex:1 1 auto;min-width:max-content;padding:6px 4px;font-size:13px}}#own>.row{flex-wrap:wrap;margin-bottom:16px}#own h2{font-size:38px}
+.seg{display:flex;gap:4px;background:var(--s1);border-radius:13px;padding:4px}.seg button{border-radius:10px;padding:6px 14px;font-weight:700;color:var(--mut)}.seg [aria-pressed=true]{background:var(--s2);color:#fff}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:4px 0 18px}.kp b{display:block;font:400 46px/1.15 Anton,Impact,sans-serif}
+.wk{display:grid;grid-template-columns:48px repeat(6,minmax(0,1fr));gap:4px;font-size:14px;align-items:center}.wk button{border-radius:8px;font-weight:700;min-height:44px;padding:0;background:var(--s2);color:#fff}.wk .h{text-align:center;font-weight:700;color:var(--mut)}.wk .past{opacity:.5}.wk [aria-pressed=true]{outline:3px solid #fff;outline-offset:-1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}@media(max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+.two h3{font-size:20px;margin-bottom:8px}
+ul{list-style:none;margin:0;padding:0}li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+li button{color:var(--hot);font-weight:700;padding:0 4px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:8px 24px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}.rule label{font-weight:700;font-size:18px}.rule p{color:var(--mut);font-size:15px}@media(max-width:620px){.rule{grid-template-columns:minmax(0,1fr)}}
+.foot{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-size:14px}
+</style>
+<section id="own" aria-label="Panel de Alfonso"><div class="row"><h2>Panel de Alfonso</h2><div class="seg" id="seg"></div></div><div id="pan"></div></section>
+</main>
+<style>
+.pr{background:#f0f0f0;color:#1a1414;padding:48px max(4vw,16px) 56px;margin-bottom:28px}.pr>div{max-width:1240px;margin:auto}
+.pr h2{font-size:clamp(34px,4.4vw,50px);line-height:1.05;max-width:20ch;color:#6b120b}.pr>div>p{margin:10px 0 28px;max-width:65ch;color:#564a47}
+.pr .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px}.pr h3{font:500 22px 'Playfair Display',Georgia,serif;background:#000;color:#f0f0f0;padding:12px 18px;margin-bottom:6px;width:fit-content}
+.pr article{border-bottom:1px solid #cfcaca;padding:16px 0 12px}.pr article b{font-size:19px;line-height:1.25;display:block}.pr article p{margin-top:4px}
+.pr button{color:#6b120b;font-weight:700;padding:0;text-decoration:underline;text-underline-offset:4px}.pr :focus-visible{outline-color:#6b120b}
+@media(max-width:760px){.pr .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<p class="foot">Demo creada por plaiground para Revival. Personas, clases, entrenadores y cuotas son inventados. La hora está fijada en el miércoles 16 de diciembre a las 16:45.</p>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ME='Lucía Vega',CAP=7,NOW=2*1440+1005,D=['Lun','Mar','Mié','Jue','Vie','Sáb'],DL=['lunes','martes','miércoles','jueves','viernes','sábado'];
+const HRS=[8,9,10,13,14,15,16,17,18,19];
+const N=[[6,7,6,5,7],[5,4,6,4,5],[3,4,3,4,2],[4,5,5,3,4],[5,4,6,5,3],[6,5,6,4,4],[5,6,6,5,4],[7,6,7,6,6],[7,7,7,6,5],[6,7,7,5,3]];
+const F='Ana Bruno Carla Diego Elisa Fermín Gloria Hugo Inés Jaime Laura Marcos Noelia Óscar Paula Raúl Sonia Tomás Úrsula Víctor Yolanda Andrés Berta César'.split(' '),L=['Rey','Soler','Pardo','Vidal'];
+let S,toastT;
+const hm=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+const until=c=>c.d*1440+c.t-NOW,free=c=>c.off?0:CAP-c.p.length,get=id=>S.c.find(c=>c.id===id);
+const when=c=>(c.d===2?'hoy':c.d===3?'mañana':'el '+DL[c.d])+' a las '+hm(c.t);
+const mine=()=>S.c.filter(c=>c.p.includes(ME)&&until(c)>0);
+const credits=()=>3-S.c.filter(c=>c.p.includes(ME)).length-S.lost;
+const isLate=c=>until(c)<S.r.refund*60;
+function init(){
+ S={ph:S?.ph||1,svc:'none',pt:'ent',ow:{ent:[],com:[]},done:{},alt:{},kg:{},ia:[['Miércoles 18:15','Lleva tres semanas llena y con gente en espera. Propuesta: abrir otra clase a las 18:15 con Elena.','Clase propuesta al equipo'],['Víctor Pardo, 20 días sin venir','«Víctor, te echamos de menos por aquí. ¿Te guardo sitio el viernes a las 9:15?»','Mensaje enviado a Víctor Pardo']],v:'c',tab:'ini',day:2,sheet:null,offer:null,push:false,lost:0,late:0,saved:0,own:'hoy',sel:'2-18',q:'',remind:false,going:false,sim:false,
+ r:{refund:2,margin:15,max:2,scope:'day',order:'list',refill:'si',carry:1,fair:'fair',miss:'lose',svc:'extra'},feel:null,area:null,fis:false,say:'',chain:[],wish:['0-17','1-17','2-18'],auto:true,ch:'movil',note:null,att:{},off:false,paused:false,req:[{n:'Elisa Vidal',t:'Pausar la cuota en enero, por viaje'},{n:'Jaime Soler',t:'Pasar de 2 a 3 entrenos por semana'}],log:[],
+ posts:[{n:'Alfonso',w:'Ayer',t:'Cena de Navidad el viernes 18 a las 21:30. Apuntaos aquí y reservo mesa.',ev:true},{n:'Inés Soler',w:'Lunes',t:'¿Quién se anima a caminar por el río el sábado después de entrenar?'}]};
+ const cl=Array.from({length:92},(_,i)=>({n:F[i%24]+' '+L[(i+Math.floor(i/24))%4],plan:[3,3,2,4][i%4],paid:i%11!==5,svc:i%5===0?'pro':i%7===1?'own':'none',away:i>87?11+(i-88)*3:0,k:0,days:[]}));
+ S.cl=[{n:ME,plan:3,paid:true,svc:'none',away:0,k:3,days:[0,2,4]},...cl];
+ S.c=[];let ptr=0;
+ const pick=d=>{for(let i=0;i<cl.length;i++){const x=cl[ptr++%cl.length];if(!x.away&&x.k<x.plan&&!x.days.includes(d)){x.k++;x.days.push(d);return x.n}}return null};
+ for(let d=0;d<6;d++)HRS.forEach((h,i)=>{const n=d<5?N[i][d]:[0,6,5][i]||0;if(!n)return;
+  const c={id:d+'-'+h,d,t:h*60+15,co:h<14?'Elena':'Dani',p:[],w:[]};
+  if(h===17&&[0,2,4].includes(d))c.p.push(ME);
+  while(c.p.length<n){const x=pick(d);if(!x)break;c.p.push(x)}S.c.push(c)});
+ const q=cl.filter(x=>!x.away&&!x.days.includes(2)).map(x=>x.n);get('2-18').w=[ME,q[3]];get('2-17').w=[q[8]];get('2-19').w=[q[13]];
+}
+const log=t=>S.log.unshift(t);
+function fill(c){while(free(c)>0&&c.w.length){if(c.w[0]===ME){S.offer=c.id;S.push=true;log('Aviso a '+ME+': hueco '+when(c));break}const n=c.w.shift();c.p.push(n);S.saved++;if(S.chain.length)S.chain.push([n,'entra a las '+hm(c.t)]);log(n+' entra desde la lista de espera, '+when(c))}}
+function drop(c,n){c.p=c.p.filter(x=>x!==n)}
+function leaveWait(c){c.w=c.w.filter(x=>x!==ME);if(S.offer===c.id){S.offer=null;S.push=false}}
+function why(f,t){
+ if(until(t)<S.r.margin)return 'Los cambios se cierran '+S.r.margin+' minutos antes de la clase.';
+ if(isLate(f)&&S.r.scope==='day'&&f.d!==t.d)return 'A última hora solo puedes cambiar a otra clase del mismo día.';
+ if(isLate(f)&&S.late>=S.r.max)return S.r.max?'Ya has usado tus cambios de última hora de esta semana.':'El centro no permite cambios de última hora.';
+ return ''}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3800)}
+const dots=c=>'<span class="dots" aria-hidden="true">'+Array.from({length:CAP},(_,i)=>`<i class="${i<c.p.length?'f':''}"></i>`).join('')+'</span>';
+const tag=c=>c.off?'<span class="tag hot">Suspendida</span>':c.p.includes(ME)?'<span class="tag r">Reservada</span>':S.offer===c.id?'<span class="tag r">Hueco para ti</span>':c.w.includes(ME)?'<span class="tag">En espera</span>':free(c)?`<span class="tag">${free(c)} ${free(c)>1?'libres':'libre'}</span>`:'<span class="tag hot">Llena</span>';
+const row=c=>`<button class="cls" id="k${c.id}" data-a="open" data-k="${c.id}" ${until(c)<=0||c.off?'disabled':''}><strong>${hm(c.t)}</strong><span>${S.tab==='ini'&&c.d!==2?DL[c.d][0].toUpperCase()+DL[c.d].slice(1):'Grupal'} con ${c.co}${dots(c)}</span>${until(c)<=0?'<span class="tag">'+(until(c)>-60?'En curso':'Terminada')+'</span>':tag(c)}</button>`;
+const crs=()=>{const n=Math.max(0,credits());return `<div class="cr" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<n?'':'u'}"></i>`).join('')}</div><p class="sm mut">${n?'Úsalos antes del sábado 19.'+(S.r.carry?` Si te sobra ${S.r.carry>1?'alguno, pasan hasta 2':'uno, pasa'} a la semana que viene.`:' No pasan a la semana siguiente.'):'Ya has usado los 3 de esta semana. El domingo tienes 3 nuevos.'}</p>`};
+const SV=[['none','Solo clases'],['own','Plan propio'],['pro','Plan Revival']];
+const setSvc=(n,v)=>{S.cl.find(x=>x.n===n).svc=v;if(n===ME)S.svc=v};
+const bad=()=>S.feel==='mol'&&S.area==='Espalda';
+const ENT=()=>[bad()?['Puente de glúteo','3 × 12',40,'Cambiado por tu espalda']:['Peso muerto rumano','3 × 10',45],['Prensa','3 × 12',90],['Remo en polea','3 × 10',35],['Press de hombro','3 × 10',12],['Plancha','3 × 30 s',0]];
+const COM=[['Desayuno',[['Tostada con huevo y aguacate',410,21],['Yogur con avena y fruta',390,24]]],['Comida',[['Lentejas con verduras y arroz',620,28],['Pollo, patata asada y ensalada',600,45]]],['Merienda',[['Queso fresco con nueces',260,18],['Batido de leche y plátano',270,16]]],['Cena',[['Merluza con verduras',430,38],['Tortilla con ensalada',450,27]]]];
+const rows=()=>S.svc==='own'?{ent:S.ow.ent.map(x=>[x,'','']),com:S.ow.com}:null;
+const hoyPlan=()=>{const o=S.svc==='own',t=o?S.ow.ent.length+S.ow.com.length:9,d=o?Object.keys(S.done).filter(k=>S.done[k]&&k[0]==='o').length:Object.keys(S.done).filter(k=>S.done[k]&&k[0]==='p').length;return `<button class="card" style="width:100%;text-align:left" data-a="tab" data-k="pln" id="hoyp"><strong>Tu plan de hoy</strong><br><span class="sm mut">${t?d+' de '+t+' hechos':'Añade tu entreno y tus comidas'}</span></button>`};
+const tick=(k,t,sub,x='')=>`<div class="tk"><button id="t${k}" data-a="tick" data-k="${k}" aria-pressed="${!!S.done[k]}" aria-label="Hecho: ${t}"></button><span><strong>${t}</strong>${sub?`<br><span class="sm mut">${sub}</span>`:''}</span>${x}</div>`;
+const seg2=()=>`<div class="seg" style="margin-bottom:8px">${[['ent','Entreno'],['com','Comidas']].map(([k,t])=>`<button style="flex:1" id="pt${k}" data-a="pt" data-k="${k}" aria-pressed="${S.pt===k}">${t}</button>`).join('')}</div>`;
+function planScr(){
+ if(S.svc==='none'||S.svc==='wait')return `<h2>Tu plan</h2><p class="mut">Entreno y comidas, también los días que no vienes.</p>${S.r.svc!=='own'?`<div class="card wine"><h3>Que me lo prepare Revival</h3><p class="sm">Un plan hecho para ti por el equipo, que cambia contigo. ${S.r.svc==='inc'?'Incluido en tu cuota.':'Es un servicio aparte: el centro te dirá el precio antes de activarlo.'}</p><button class="b" id="askp" style="width:100%;margin-top:12px;background:#fff;color:#1a0505" data-a="askp" ${S.svc==='wait'?'disabled':''}>${S.svc==='wait'?'Pedido. Alfonso lo activará':'Pedirlo'}</button></div>`:''}<div class="card"><h3>Ya tengo el mío</h3><p class="sm mut">Apunta tu rutina y tus comidas y síguelas desde aquí.</p><button class="b g" id="ownp" style="width:100%;margin-top:12px" data-a="ownp">Cargar mi plan</button></div>`;
+ if(S.svc==='own'){const L=S.ow[S.pt],e=S.pt==='ent';return `<h2>Tu plan</h2>${seg2()}${L.map((x,i)=>tick('o'+S.pt+i,esc(x),'',`<button class="hot sm" data-a="delp" data-k="${i}" aria-label="Borrar ${esc(x)}">Borrar</button>`)).join('')||`<p class="mut" style="padding:10px 0">Todavía no hay nada.</p><button class="b g" id="exm" data-a="exm">Empezar con un ejemplo</button>`}<form id="ownf" style="margin-top:14px"><label class="sm mut" for="owi">${e?'Ejercicio, series y peso':'Comida y qué vas a tomar'}</label><div class="row"><input class="inp" id="owi" maxlength="80" autocomplete="off"><button class="b">Añadir</button></div></form>${S.r.svc!=='own'?'<button class="sm hot" style="margin-top:14px;font-weight:700;padding:0" data-a="askp">Prefiero que me lo prepare Revival</button>':''}`}
+ if(S.pt==='ent')return `<h2>Tu plan</h2>${seg2()}<p class="sm mut">Miércoles, cuerpo completo. Preparado por Dani.</p>${ENT().map((x,i)=>{const kg=S.kg[i]??x[2];return tick('pe'+i,x[0],x[1]+(x[3]?`. <span class="ok">${x[3]}</span>`:''),x[2]?`<span class="kg"><button data-a="kg" data-k="${i}" data-n="${kg-2.5}" aria-label="Menos peso en ${x[0]}">−</button><b>${String(kg).replace('.',',')} kg</b><button data-a="kg" data-k="${i}" data-n="${kg+2.5}" aria-label="Más peso en ${x[0]}">+</button></span>`:'')}).join('')}`;
+ const pick=COM.map((c,i)=>c[1][S.alt[i]?1:0]),sum=j=>pick.reduce((a,x,i)=>a+(S.done['pc'+i]?x[j]:0),0);
+ return `<h2>Tu plan</h2>${seg2()}<div class="row" style="justify-content:flex-start;gap:28px"><span><b class="n" style="font-size:30px">${sum(1)}</b> kcal</span><span><b class="n" style="font-size:30px">${sum(2)} g</b> proteína</span></div>${COM.map((c,i)=>tick('pc'+i,c[0],pick[i][0]+', '+pick[i][1]+' kcal',`<button class="hot sm" style="font-weight:700" id="al${i}" data-a="alt" data-k="${i}" aria-label="Cambiar ${c[0]} por otra opción">Cambiar</button>`)).join('')}<p class="sm mut" style="margin-top:10px">Ejemplo inventado. El plan real lo firma el nutricionista del centro.</p>`}
+const CH=[['top','A tope'],['ok','Normal'],['mol','Con molestias']],AR=['Espalda','Rodilla','Hombro','Cuello'];
+const chips=(a,k,v)=>`<div class="chips">${a.map(([x,t])=>`<button id="${k}${x}" data-a="${k}" data-k="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div>`;
+const feel=c=>`<div class="card"><strong>¿Cómo llegas hoy?</strong>${chips(CH,'feel',S.feel)}${S.feel==='mol'?`<p class="sm mut" style="margin-top:10px">¿Dónde?</p>${chips(AR.map(x=>[x,x]),'area',S.area)}`:''}${S.feel&&(S.feel!=='mol'||S.area)?`<p class="sm ok" style="margin-top:10px">${c.co} lo verá antes de empezar${S.feel==='mol'?' y te adapta el entreno':''}.</p>`:''}${S.feel==='mol'&&S.area?(S.fis?'<p class="sm" style="margin-top:8px">Fisio: mañana a las 12:00, con Marina.</p>':'<button class="b" id="fis" style="width:100%;margin-top:10px" data-a="fis">Ver a la fisio mañana a las 12:00</button>'):''}</div>`;
+const EX=['El viernes no puedo, pásame al jueves por la tarde','Cancela lo de hoy','¿Hay sitio mañana por la mañana?'];
+function understand(q){
+ let x=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),part='';S.say='';
+ x=x.replace(/(por|de|a) la manana/g,()=>{part='am';return ' '});if(/tarde|noche/.test(x))part='pm';const last=/ultima/.test(x);
+ const ds=[...x.matchAll(/hoy|manana|lunes|martes|miercoles|jueves|viernes|sabado|domingo/g)].map(m=>({hoy:2,manana:3,lunes:0,martes:1,miercoles:2,jueves:3,viernes:4,sabado:5,domingo:6})[m[0]]);
+ const hh=x.match(/\b(\d{1,2})\b/);let h=hh?+hh[1]:0;if(h&&h<8)h+=12;
+ const m=mine(),mv=/pasa|cambi|muev|mover/.test(x),no=/cancel|anul|no puedo|no voy|quita/.test(x);
+ const pick=(d,from)=>{const a=S.c.filter(c=>c.d===d&&until(c)>0&&!c.off&&!c.p.includes(ME)&&(!h||Math.floor(c.t/60)===h)&&(!part||(part==='am')===(c.t<780))).sort((a,b)=>from&&!last?Math.abs(a.t-from.t)-Math.abs(b.t-from.t):last?b.t-a.t:a.t-b.t);return a.find(c=>free(c)>0)||a[0]};
+ if(mv){const f=ds.length?m.find(c=>c.d===ds[0])||m[0]:m[0],d=ds.length?ds[ds.length-1]:f?.d,t=f&&pick(d,f);
+  if(!f)S.say='Esta semana no tienes ninguna clase que cambiar.';else if(!t)S.say='No encuentro clases a esa hora. Prueba con otro día u otra hora.';
+  else if(free(t)<1){S.sheet=t.id}else{const y=why(f,t);if(y)S.say=y;else{S.conf=f.id;S.sheet=t.id}}return}
+ if(no){const f=ds.length?m.find(c=>c.d===ds[0]):m[0];if(f){S.sheet=f.id;S.canc=true}else S.say='Ese día no tienes ninguna clase.';return}
+ if(ds.length||h||part||last){const t=pick(ds[0]??2);if(t)S.sheet=t.id;else S.say='No hay clases entonces. Prueba con otro día u otra hora.';return}
+ S.say='Dime un día o una hora. Por ejemplo: «'+EX[0]+'».'}
+const next=()=>`<h3>Tu semana habitual</h3><p class="mut sm">El domingo se abre cada clase a su hora. La app pide las tuyas por ti, sin estar pendiente del móvil.</p>${S.wish.map((w,i)=>`<label class="sm mut" for="wi${i}" style="display:block;margin-top:10px">Entreno ${i+1}</label><select class="inp" id="wi${i}" data-w="${i}">${S.c.filter(c=>c.d!==4).map(c=>`<option value="${c.id}" ${c.id===w?'selected':''}>${DL[c.d]} ${21+c.d}, ${hm(c.t)}</option>`).join('')}</select>`).join('')}<button class="b ${S.auto?'g':''}" id="au" style="width:100%;margin-top:14px" data-a="auto" aria-pressed="${S.auto}">${S.auto?'Se pedirán solas. Desactivar':'Pedirlas por mí el domingo'}</button><p class="card sm">${S.r.fair==='fair'?'Si hay más gente que plazas, va primero quien se quedó fuera la semana anterior.':'Si hay más gente que plazas, cuenta el orden en que se pidieron.'}</p>`;
+const scr={
+ pln:planScr,
+ ini(){const m=mine(),c=m[0],w=S.c.filter(x=>x.w.includes(ME));return `<div class="hero"><p>Tu próximo entreno</p>${c?`<div class="t">${hm(c.t)}</div><p>${c.d===2?'Hoy':c.d===3?'Mañana':'El '+DL[c.d]}, con ${c.co}. ${S.ph>1?'<strong>Será tu entreno 100.</strong>':''}</p>`:'<div class="t">Sin reservas</div>'}</div>
+ ${c?`<button class="b g" id="ges" style="width:100%" data-a="open" data-k="${c.id}">Cambiar o cancelar</button>`:'<button class="b" style="width:100%" data-a="tab" data-k="res">Reservar</button>'}
+ ${S.ph>1&&c&&c.d===2?feel(c):''}${S.ph>2&&S.svc!=='none'?hoyPlan():''}
+ ${w.length?'<h3>En lista de espera</h3>'+w.map(row).join(''):''}
+ <h3>Entrenos que te quedan: ${Math.max(0,credits())}</h3>${crs()}
+ ${m.length>1?'<h3>Después</h3>'+m.slice(1).map(row).join(''):''}`},
+ res(){return `<h2>Reservar</h2>${S.ph>3?`<form id="af"><label for="aq"><strong>Pídelo con tus palabras</strong></label><div class="row" style="margin-top:6px"><input class="inp" id="aq" maxlength="120" autocomplete="off"><button class="b">Pedir</button></div></form>${S.say?`<p class="card sm" role="status">${esc(S.say)}</p>`:''}<div class="chips ex">${EX.map((t,i)=>`<button id="ex${i}" data-a="say" data-k="${i}">${t}</button>`).join('')}</div>`:''}<div class="days">${D.map((x,i)=>`<button id="d${i}" data-a="day" data-k="${i}" aria-pressed="${S.day===i}" ${i<2?'disabled':''}>${x}<b>${14+i}</b></button>`).join('')}<button id="d6" data-a="day" data-k="6" aria-pressed="${S.day===6}">Próx.<b>+</b></button></div>${S.day===6?next():S.c.filter(c=>c.d===S.day&&until(c)>-60).map(row).join('')}
+`},
+ gru(){return `<h2>Grupo Revival</h2><form id="pf"><label class="sm mut" for="pt">Escribe al grupo</label><div class="row"><input class="inp" id="pt" maxlength="200" autocomplete="off"><button class="b">Enviar</button></div></form>${S.posts.map(p=>`<div class="card"><div class="row"><strong>${esc(p.n)}</strong><span class="sm mut">${p.w}</span></div><p>${esc(p.t)}</p>${p.ev?`<div class="row" style="margin-top:10px"><span class="sm mut">${S.going?13:12} apuntados</span><button class="b ${S.going?'g':''}" id="go" data-a="going" aria-pressed="${S.going}">${S.going?'Voy':'Me apunto'}</button></div>`:''}</div>`).join('')}`},
+ pla(){return `<h2>Cuenta</h2><div class="card"><strong>3 entrenos por semana</strong><p class="mut">70 € al mes. Diciembre, pagado en efectivo.</p></div><h3>Entrenos que te quedan: ${Math.max(0,credits())}</h3>${crs()}<h3>Normas del centro</h3><div class="card"><p>Cancela hasta ${S.r.refund} h antes y recuperas el entreno.</p></div><div class="card"><p>${S.r.max?`Cambia de clase hasta ${S.r.margin} min antes. Cambios de última hora esta semana: ${S.late} de ${S.r.max}.`:'Ahora no hay cambios de última hora.'}</p></div><div class="card"><p>${{lose:'Si no vienes y no avisas, pierdes el entreno.',warn:'Si no vienes, avisa: tu plaza le sirve a otro.',late:'A la tercera falta sin avisar, reservas un día después.'}[S.r.miss]}</p></div><h3>Cómo te avisamos</h3><label class="sm mut" for="ch">Si se libera un hueco o cambia tu clase</label><select class="inp" id="ch"><option value="movil" ${S.ch==='movil'?'selected':''}>Móvil y, si no lo abres, WhatsApp</option><option value="wa" ${S.ch==='wa'?'selected':''}>Solo WhatsApp</option><option value="mail" ${S.ch==='mail'?'selected':''}>Solo correo</option></select><h3>Tu historial</h3>${S.log.filter(x=>x.startsWith(ME)).map(x=>`<p class="sm" style="padding:6px 0">${esc(x.slice(ME.length+1).replace(/^./,m=>m.toUpperCase()))}</p>`).join('')}<p class="sm" style="padding:6px 0">Entreno hecho el lunes 14 a las 17:15</p><button class="b g" id="pz" style="width:100%;margin-top:12px" data-a="pause" ${S.paused?'disabled':''}>${S.paused?'Pausa solicitada':'Pedir una pausa de la cuota'}</button>${S.lost?`<div class="card hot">Entrenos perdidos por cancelar tarde: ${S.lost}</div>`:''}`}};
+function sheet(){if(!S.sheet)return '';const c=get(S.sheet);let h;
+ if(S.conf){const f=get(S.conf);h=`<h2>Cambiar entreno</h2><div class="sw"><div>${D[f.d]}<b>${hm(f.t)}</b>la dejas</div><span aria-hidden="true">→</span><div>${D[c.d]}<b>${hm(c.t)}</b>la coges</div></div><p class="ok">No gastas ningún entreno.</p>${isLate(f)?`<p class="sm mut">Es un cambio de última hora: te quedarán ${S.r.max-S.late-1} esta semana.</p>`:''}<button class="b" id="doit" data-a="swap">Confirmar cambio</button><button class="b g" data-a="back">Volver</button>`}
+ else if(S.canc)h=`<h2>¿Cancelar ${when(c)}?</h2><p style="margin-top:10px" class="${isLate(c)&&!(S.r.refill==='si'&&c.w.length)?'hot':'ok'}">${!isLate(c)?'Recuperas el entreno.':S.r.refill==='si'&&c.w.length?'Hay alguien esperando tu plaza, así que recuperas el entreno.':`Faltan menos de ${S.r.refund} h y nadie espera tu plaza: pierdes el entreno. Si puedes venir a otra hora, cámbialo.`}</p><button class="b" id="doc" data-a="cancel">Cancelar la clase</button><button class="b g" data-a="back">Volver</button>`;
+ else{h=`<h2>${D[c.d]} ${14+c.d}, ${hm(c.t)}</h2><p class="mut">60 min con ${c.co}. ${c.p.length} de ${CAP} plazas ocupadas.</p>`;
+  if(c.p.includes(ME)){const o=S.c.filter(x=>x!==c&&!x.p.includes(ME)&&(free(x)>0)&&until(x)>0&&!why(c,x)).slice(0,6);
+   h+=`<h3 style="margin-top:18px">Cambiar por otra</h3>${o.length?o.map(x=>`<button class="cls" data-a="conf" data-k="${c.id}" data-to="${x.id}"><strong>${hm(x.t)}</strong><span>${D[x.d]} con ${x.co}</span><span class="tag">${free(x)} libre${free(x)>1?'s':''}</span></button>`).join(''):'<p class="sm mut">Ahora no hay otra clase con hueco a la que puedas cambiarte. Apúntate a la lista de espera de la que quieras.</p>'}<button class="b g" id="ac" data-a="askc">Cancelar esta clase</button>`}
+  else if(free(c)>0){const m=mine();if(S.offer===c.id)h+=`<p class="ok" style="margin-top:10px">${S.r.order==='list'?'El hueco es tuyo: eres la primera de la lista.':'Se lo queda quien responda primero.'}</p>`;
+   if(credits()>0)h+=`<button class="b" data-a="join">Reservar con 1 entreno</button>`;
+   if(m.length)h+=`<h3 style="margin-top:18px">Cambiar una de tus clases</h3>`+m.map(f=>{const y=why(f,c);return y?`<p class="sm mut" style="padding:8px 0">${D[f.d]} ${hm(f.t)}. ${y}</p>`:`<button class="b" id="sw${f.id}" data-a="conf" data-k="${f.id}" data-to="${c.id}">Dejo la de ${D[f.d].toLowerCase()} ${hm(f.t)}</button>`}).join('');
+   if(c.w.includes(ME))h+='<button class="b g" data-a="unwait">No me interesa</button>'}
+  else if(c.w.includes(ME))h+=`<p style="margin-top:10px">Estás en la lista de espera, en el puesto ${c.w.indexOf(ME)+1}. Te avisamos si se libera un hueco.</p><button class="b g" data-a="unwait">Salir de la lista</button>`;
+  else h+=`<p style="margin-top:10px">Está llena. ${c.w.length?c.w.length+' en espera por delante.':'Serías la primera de la lista.'}</p><button class="b" data-a="wait">Apuntarme a la espera</button>`;
+ }
+ return `<div class="sheet" data-a="close"><div role="dialog" aria-label="Clase">${h}${S.conf||S.canc?'':'<button class="b g" data-a="x">Cerrar</button>'}</div></div>`}
+const IC={ini:'M4 11 12 4l8 7v9H4z',res:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pln:'M6 4h12v16H6zM9 9h6M9 13h6',gru:'M4 5h16v11H10l-5 4v-4H4z',pla:'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M4 20c1-7 15-7 16 0'};
+const sel=(id,o)=>`<select class="inp" id="r-${id}" data-r="${id}">${o.map(([v,t])=>`<option value="${v}" ${String(S.r[id])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+const pan={
+ hoy(){const t=S.c.filter(c=>c.d===2),c=get(S.sel),occ=Math.round(t.reduce((a,x)=>a+x.p.length,0)/(t.length*CAP)*100);
+ return `<div class="kp"><div><b>${occ}%</b>ocupación de hoy</div><div><b>${S.saved}</b>huecos llenados solos</div><div><b>${S.cl.filter(x=>!x.paid).length}</b>cuotas sin pagar</div></div>
+ <div class="wk"><span></span>${D.map((x,i)=>`<span class="h" ${i===2?'style="color:#fff"':''}>${x} ${14+i}</span>`).join('')}${HRS.map(h=>`<span class="mut">${h}:15</span>`+D.map((_,d)=>{const x=get(d+'-'+h);return x&&x.off?'<span class="h sm">Susp.</span>':x?`<button id="w${x.id}" data-a="sel" data-k="${x.id}" aria-pressed="${S.sel===x.id}" aria-label="${DL[d]} ${h}:15, ${x.p.length} de ${CAP}" class="${until(x)<=0?'past':''}" style="background:color-mix(in srgb,#a11d13 ${Math.max(0,(x.p.length-2)*20)}%,#2b2525)">${x.p.length}${x.w.length?`<span class="sm"> +${x.w.length}</span>`:''}</button>`:'<span></span>'}).join('')).join('')}</div>
+ <p class="sm mut" style="margin-top:8px">Personas por clase, de ${CAP} plazas. El + indica la lista de espera.</p>
+ ${S.chain.length>1?`<div class="chn"><h3>Una baja, ${['','una','dos'][S.chain.length-1]||S.chain.length-1} ${S.chain.length>2?'personas colocadas':'persona colocada'}</h3><ol>${S.chain.map(x=>`<li><strong>${esc(x[0])}</strong>${x[1]}</li>`).join('')}</ol></div>`:''}<div class="two"><div><h3>${DL[c.d][0].toUpperCase()+DL[c.d].slice(1)} ${hm(c.t)}, con ${c.co}</h3><ul>${c.p.map(n=>`<li>${esc(n)}${until(c)>0?(n!==ME?`<button data-a="kick" data-n="${esc(n)}" aria-label="Quitar a ${esc(n)}">Quitar</button>`:''):`<button data-a="miss" data-n="${esc(n)}" aria-pressed="${!!S.att[c.id+n]}" style="color:${S.att[c.id+n]?'var(--hot)':'var(--ok)'}" aria-label="${esc(n)}: ${S.att[c.id+n]?'no vino':'vino'}">${S.att[c.id+n]?'No vino':'Vino'}</button>`}</li>`).join('')}${c.w.map((n,i)=>`<li class="mut">${esc(n)}<span>espera, ${i+1}.º</span></li>`).join('')}</ul>${c.off?'<p class="hot">Clase suspendida.</p>':until(c)<=0?'<p class="sm mut" style="margin-top:8px">Pasa lista: toca a quien no haya venido.</p>':S.ask?`<p style="margin:12px 0">Se avisa a ${c.p.length} personas y se les devuelve el entreno.</p><button class="b" id="dos" data-a="dosusp">Suspender y avisar</button> <button class="b g" data-a="nosusp">No</button>`:'<button class="b g" id="sus" style="margin-top:12px" data-a="susp">Suspender esta clase</button>'}</div>
+ <div><h3>Movimientos</h3>${S.log.length?'<ul>'+S.log.slice(0,9).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p class="mut">Aquí verás los cambios según pasan. Libera un hueco a las 18:15 para probarlo.</p>'}</div></div>`},
+ sal(){const c=S.c.find(x=>x.d===2&&until(x)>0&&x.p.includes(ME))||get('2-17'),NT=[['Rodilla cargada','Cambia zancadas por puente de glúteo.'],['A tope',''],['Primera semana','Repasa la técnica de sentadilla.'],['Normal',''],['Hoy cumple años','Felicítale.'],['Normal','']];let i=0;
+ const P=c.p.map(n=>{if(n!==ME){const x=NT[i++%6];return [n,...x]}const mo=S.feel==='mol'&&S.area;return [n,mo?S.area+' con molestias':S.feel==='top'?'A tope':S.feel?'Normal':'Aún no ha respondido',(mo?(S.area==='Espalda'?'Hoy sin peso muerto. ':'Baja la carga en esa zona. ')+(S.fis?'Mañana la ve la fisio. ':''):'')+'Hoy hace su entreno 100.',1]});
+ return `<p class="mut">Lo que ve ${c.co} antes de empezar</p><p class="big">${hm(c.t)}</p><ul class="sala">${P.map(x=>`<li class="${x[3]?'me':''}"><strong>${esc(x[0])}</strong><span><b class="${/Rodilla|molest/.test(x[1])?'hot':''}">${x[1]}</b>${x[2]?'<br>'+x[2]:''}</span></li>`).join('')}</ul>`},
+ pen(){const up=S.c.filter(c=>until(c)>0&&!c.off),full=up.filter(c=>c.w.length),low=[...up].filter(c=>c.p.length<=3).sort((a,b)=>a.p.length-b.p.length).slice(0,4),un=S.cl.filter(x=>!x.paid),aw=S.cl.filter(x=>x.away);
+ return `${S.ph>3&&S.ia.length?`<div class="chn" style="margin:0 0 24px"><h3>La app ha preparado esto</h3><p class="sm" style="margin-top:4px">No sale nada sin tu visto bueno.</p>${S.ia.map((x,i)=>`<div class="ia"><strong>${x[0]}</strong><p>${x[1]}</p><button class="b" data-a="ia" data-k="1" data-n="${i}" aria-label="Aprobar: ${x[0]}">Aprobar</button> <button class="b g" data-a="ia" data-k="0" data-n="${i}" aria-label="Descartar: ${x[0]}">Descartar</button></div>`).join('')}</div>`:''}<div class="two" style="margin-top:0"><div><h3>Peticiones</h3><ul>${S.req.map((q,i)=>`<li><span><strong>${q.n}</strong><br><span class="sm mut">${q.t}</span></span><span style="flex:none"><button data-a="req" data-k="1" data-n="${i}" class="ok" aria-label="Aceptar a ${q.n}" style="color:var(--ok)">Aceptar</button> <button data-a="req" data-k="0" data-n="${i}" aria-label="Rechazar a ${q.n}">No</button></span></li>`).join('')||'<li class="mut">Todo respondido.</li>'}</ul></div>
+ <div><h3>Cuotas sin pagar</h3><p style="margin-bottom:12px">${un.length?un.length+' clientes deben diciembre.':'Nadie debe la cuota.'}</p>${un.length?`<button class="b" id="dun" data-a="dun" ${S.dunned?'disabled':''}>${S.dunned?'Recordatorio enviado':'Enviar recordatorio a todos'}</button>`:''}</div>
+ ${S.ph>1?`<div><h3>Dejan de venir</h3><ul>${aw.map(x=>`<li><span><strong>${x.n}</strong><br><span class="sm hot">${x.away} días sin venir</span></span>${x.hi?'<span class="sm ok">Escrito</span>':`<button data-a="hi" data-n="${x.n}" aria-label="Escribir a ${x.n}">Escribir</button>`}</li>`).join('')}</ul></div>`:''}
+ <div><h3>Clases que piden un cambio</h3><ul>${full.map(c=>`<li><span><strong>${D[c.d]} ${hm(c.t)}</strong><br><span class="sm mut">Llena y ${c.w.length} en espera</span></span><span class="sm hot">Falta sitio</span></li>`).join('')}${low.map(c=>`<li><span><strong>${D[c.d]} ${hm(c.t)}</strong><br><span class="sm mut">${c.p.length} de ${CAP} plazas</span></span>${c.promo?'<span class="sm ok">Ofrecida</span>':`<button id="pr${c.id}" data-a="promo" data-k="${c.id}">Ofrecer huecos</button>`}</li>`).join('')}</ul></div></div>`},
+ cli(){return `<label for="q">Buscar cliente</label><input class="inp" id="q" value="${esc(S.q)}" autocomplete="off" style="margin:6px 0 10px"><div id="cl">${clist()}</div><button class="b g" id="csv" style="margin-top:14px" data-a="csv">Copiar todos para Excel</button>`},
+ nor(){return `<div class="rule"><div><label for="r-max">Cambios de última hora</label><p>Por cliente y semana, dentro del plazo en que cancelar ya no devuelve el entreno.</p></div>${sel('max',[[0,'No permitir'],[1,'1 por semana'],[2,'2 por semana'],[99,'Sin límite']])}</div>
+ <div class="rule"><div><label for="r-margin">Cierre de cambios</label><p>Cuánto antes de la clase se deja de poder entrar.</p></div>${sel('margin',[[15,'15 min antes'],[30,'30 min antes'],[60,'1 h antes'],[120,'2 h antes']])}</div>
+ <div class="rule"><div><label for="r-scope">A qué clases, a última hora</label><p>Con tiempo se puede cambiar a cualquiera de la semana.</p></div>${sel('scope',[['day','Mismo día'],['week','Toda la semana']])}</div>
+ <div class="rule"><div><label for="r-order">Quién se queda el hueco</label><p>Al liberarse una plaza con gente en espera.</p></div>${sel('order',[['list','El primero de la lista'],['fast','El primero que responda']])}</div>
+ <div class="rule"><div><label for="r-refund">Cancelar sin perder el entreno</label><p>Plazo mínimo antes de la clase.</p></div>${sel('refund',[[1,'1 h antes'],[2,'2 h antes'],[4,'4 h antes'],[12,'12 h antes']])}</div><div class="rule"><div><label for="r-refill">Si alguien ocupa la plaza cancelada</label><p>Para quien cancela tarde con gente esperando.</p></div>${sel('refill',[['si','Recupera el entreno'],['no','Lo pierde igual']])}</div>
+ <div class="rule"><div><label for="r-carry">Entrenos sin usar</label><p>Cuántos pasan a la semana siguiente.</p></div>${sel('carry',[[0,'Ninguno'],[1,'Pasa 1'],[2,'Pasan 2']])}</div>
+ <div class="rule"><div><label for="r-fair">Apertura del domingo</label><p>Si hay más peticiones que plazas en una clase.</p></div>${sel('fair',[['fair','Primero quien se quedó fuera'],['fast','Orden de petición']])}</div>
+ <div class="rule"><div><label for="r-miss">Faltas sin avisar</label><p>Se marcan al pasar lista.</p></div>${sel('miss',[['lose','Pierde el entreno'],['warn','Solo un aviso'],['late','A la tercera, reserva un día después']])}</div>${S.ph>2?`<div class="rule"><div><label for="r-svc">Planes de entreno y comidas</label><p>Cómo los ofrece el centro.</p></div>${sel('svc',[['extra','Servicio aparte'],['inc','Incluidos en la cuota'],['own','Solo el plan de cada uno']])}</div>`:''}<p class="mut" style="margin-top:14px">El cliente las ve en su app, en Cuenta.</p>`}};
+function clist(){const k=S.q.trim().toLowerCase(),a=S.cl.filter(x=>x.n.toLowerCase().includes(k)).sort((x,y)=>S.ph>2?(y.n===ME)-(x.n===ME)||(y.away-x.away)||(x.paid-y.paid):(y.away-x.away)||(x.paid-y.paid));
+ return `<ul>${a.slice(0,14).map(x=>`<li><span><strong>${esc(x.n)}</strong><br><span class="sm ${x.away?'hot':'mut'}">${x.away?`Lleva ${x.away} días sin venir`:`${x.plan} por semana`}</span></span>${S.ph>2?`<select class="inp sv" data-svc="${esc(x.n)}" aria-label="Plan de ${esc(x.n)}">${SV.map(([v,t])=>`<option value="${v}" ${v===x.svc?'selected':''}>${t}</option>`).join('')}</select>`:''}${x.paid?'<span class="ok sm">Pagado</span>':`<button data-a="pay" data-n="${esc(x.n)}">Marcar pagado</button>`}</li>`).join('')}</ul><p class="sm mut" style="margin-top:10px">${a.length?`${Math.min(14,a.length)} de ${a.length} clientes. ${S.ph>2?'Activa aquí el plan de cada persona.':'Primero, los que dejan de venir y los que deben la cuota.'}`:'Nadie con ese nombre.'}</p>`}
+function draw(){const id=document.activeElement?.id,y=$('#scr').scrollTop,same=$('#scr').dataset.t===S.tab;
+ $('main').dataset.v=S.v;$('#ht').innerHTML=PH[S.ph-1][2];$('#hp').textContent=PH[S.ph-1][3];$('#sim').hidden=S.ph>1;$('#ph').innerHTML=PH.map((x,i)=>`<button id="f${i+1}" data-a="ph" data-k="${i+1}" aria-pressed="${S.ph===i+1}"><b>${i+1}. ${x[0]}</b><small>${x[1]}</small></button>`).join('');$('#vc').setAttribute('aria-pressed',S.v==='c');$('#vo').setAttribute('aria-pressed',S.v==='o');$('#sim').disabled=S.sim;
+ $('#scr').innerHTML=scr[S.tab]();$('#scr').dataset.t=S.tab;$('#scr').scrollTop=same?y:0;
+ $('#nav').innerHTML=[['ini','Inicio'],['res','Reservar'],['pln','Tu plan'],['gru','Grupo'],['pla','Cuenta']].filter(x=>x[0]!=='pln'||S.ph>2).map(([k,t])=>`<button id="n${k}" data-a="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>${t}</button>`).join('');
+ const o=S.offer&&get(S.offer);$('#over').innerHTML=(S.note&&!S.sheet?`<button class="push" id="note" data-a="note"><b>${S.note.h}</b>${S.note.t}</button>`:'')+(S.push&&o&&!S.sheet&&!S.note?`<button class="push" id="push" data-a="open" data-k="${o.id}"><b>Hueco ${when(o)}</b>Toca para cambiar tu entreno sin perder el crédito.</button>`:'')+sheet();
+ $('#seg').innerHTML=[['hoy','Semana'],...(S.ph>1?[['sal','En sala']]:[]),['pen','Pendientes'],['cli','Clientes'],['nor','Normas']].map(([k,t])=>`<button id="s${k}" data-a="own" data-k="${k}" aria-pressed="${S.own===k}">${t}</button>`).join('');
+ $('#pan').innerHTML=pan[S.own]();if(id)document.getElementById(id)?.focus({preventScroll:true})}
+const shut=()=>{S.sheet=S.conf=S.canc=null};
+const PH=[['Reservas','Cambiar sin perder','Cambia de hora <em>sin perder</em> el entreno','Faltan 30 minutos para tu clase y se libera un hueco a las 18:15.'],['Cuidar','Fisio y sala','Tu entrenador sabe <em>cómo llegas</em>','Dile cómo vienes hoy y mira qué aparece en la pantalla «En sala».'],['Planes','Entreno y comidas','Tu plan, <em>también fuera</em> de clase','Cada persona carga el suyo o se lo prepara Revival. Pídelo desde «Tu plan».'],['IA','Ayuda al equipo','Lo escribes y <em>la app lo hace</em>','Pide un cambio con tus palabras en «Reservar». El panel trae propuestas listas para aprobar.']];
+function setPh(n){S.ph=n;if(n<3&&S.tab==='pln')S.tab='ini';if(n<2&&S.own==='sal')S.own='hoy'}
+const RT={cambio:[1],reservas:[1],domingo:[1,'c','res',6],cuenta:[1,'c','pla'],semana:[1,'o','hoy','2-18'],lista:[1,'o','hoy','2-16'],suspender:[1,'o','hoy','3-17'],pendientes:[1,'o','pen'],normas:[1,'o','nor'],cuidar:[2],sala:[2,'o','sal'],planes:[3,'c','pln'],adapta:[3,'c','pln'],clientes:[3,'o','cli'],ia:[4,'c','res',2],propuestas:[4,'o','pen']};
+function route(){const x=RT[location.hash.slice(1)];if(!x)return;shut();setPh(x[0]);S.v=x[1]||'c';if(S.v==='c'){S.tab=x[2]||'ini';if(x[3])S.day=x[3]}else{S.own=x[2];if(x[3])S.sel=x[3]}if(location.hash==='#adapta'){setSvc(ME,'pro');S.feel='mol';S.area='Espalda';S.pt='ent'}if(location.hash==='#cambio'&&!S.sim)A.sim();draw()}
+const A={
+ ph(k){setPh(+k);S.say='';S.tab=k==='3'?'pln':k==='4'?'res':'ini';S.own=k==='2'?'sal':k==='3'?'cli':k==='4'?'pen':'hoy';if(k==='4')S.day=2;shut()},
+ pt(k){S.pt=k},tick(k){S.done[k]=!S.done[k]},alt(k){S.alt[k]=!S.alt[k]},kg(k,e){S.kg[k]=Math.max(0,+e.dataset.n)},
+ ownp(){setSvc(ME,'own')},delp(k){S.ow[S.pt].splice(k,1);S.done={}},exm(){S.ow={ent:['Sentadilla, 3 × 10, 40 kg','Remo con mancuernas, 3 × 12, 14 kg','Fondos en banco, 3 × 8'],com:['Desayuno: yogur con avena','Comida: arroz con pollo','Cena: tortilla y ensalada']}},
+ askp(){S.svc='wait';S.req.unshift({n:ME,t:'Plan de entreno y comidas',plan:1});toast('Petición enviada al centro')},
+ ia(k,e){const x=S.ia.splice(+e.dataset.n,1)[0];if(k==='1')log(x[2]);toast(k==='1'?x[2]:'Descartado')},
+ view(k){S.v=k},tab(k){S.tab=k;shut()},day(k){S.day=+k},own(k){S.own=k},sel(k){S.sel=k;S.ask=false},
+ open(k){S.conf=S.canc=null;S.sheet=k;S.push=false},x:shut,close:shut,back(){S.conf=S.canc=null},askc(){S.canc=true},
+ conf(k,e){S.sheet=e.dataset.to;S.conf=k},
+ swap(){const f=get(S.conf),t=get(S.sheet);if(why(f,t)||free(t)<1)return;if(isLate(f))S.late++;leaveWait(t);drop(f,ME);t.p.push(ME);S.saved++;if(S.chain.length)S.chain.push([ME,'pasa a las '+hm(t.t)]);const w0=f.w.length;log(ME+' cambia '+hm(f.t)+' por '+hm(t.t)+(f.d===t.d?'':' del '+DL[t.d]));fill(f);S.sel=t.id;shut();S.tab='ini';toast('Hecho: entrenas '+when(t)+(f.w.length<w0?'. Tu plaza ya es de otra persona.':''))},
+ join(){const c=get(S.sheet);if(credits()<1||free(c)<1)return;leaveWait(c);c.p.push(ME);log(ME+' reserva '+when(c));shut();toast('Reservada: '+when(c))},
+ cancel(){const c=get(S.sheet),l=isLate(c)&&!(S.r.refill==='si'&&c.w.length);drop(c,ME);if(l)S.lost++;log(ME+' cancela '+when(c)+(l?' y pierde el entreno':' y recupera el entreno'));fill(c);shut();toast(l?'Cancelada. Has perdido el entreno.':'Cancelada. Recuperas el entreno.')},
+ wait(){const c=get(S.sheet);c.w.push(ME);log(ME+' entra en espera, '+when(c));shut();toast('Te avisaremos si hay hueco')},
+ unwait(){const c=get(S.sheet);leaveWait(c);fill(c);shut();toast('Has salido de la lista de espera')},
+ auto(){S.auto=!S.auto},say(k){understand(EX[k])},
+ feel(k){S.feel=k;if(k!=='mol')S.area=null},area(k){S.area=k},
+ fis(){S.fis=true;log(ME+' reserva fisio, mañana a las 12:00');toast('Fisio reservada: mañana a las 12:00')},
+ dom(){if(!S.sim)A.sim();S.v='c';setTimeout(()=>$('#cli').scrollIntoView({block:'start'}),0)},
+ pause(){S.paused=true;S.req.unshift({n:ME,t:'Pausar la cuota en enero'});toast('Petición enviada al centro')},
+ note(){S.note=null},
+ susp(){S.ask=true},nosusp(){S.ask=false},
+ dosusp(){const c=get(S.sel),n=c.p.length;if(c.p.includes(ME))S.note={h:'Clase suspendida',t:'No hay clase '+when(c)+'. Ya tienes tu entreno de vuelta.'};leaveWait(c);c.off=true;c.p=[];c.w=[];S.ask=false;log('Clase suspendida, '+when(c)+': '+n+' avisados y entrenos devueltos');toast(n+' personas avisadas')},
+ miss(k,e){const i=S.sel+e.dataset.n;S.att[i]=!S.att[i]},
+ req(k,e){const q=S.req.splice(+e.dataset.n,1)[0];log((k==='1'?'Aceptada: ':'Rechazada: ')+q.n+', '+q.t.toLowerCase());if(q.plan){setSvc(ME,k==='1'?'pro':'none');S.note={h:k==='1'?'Tu plan está listo':'Plan no activado',t:k==='1'?'Dani ha preparado tu entreno y tus comidas.':'Escribe al centro si tienes dudas.'};if(k==='1')S.tab='pln'}else if(q.n===ME)S.note={h:k==='1'?'Pausa aceptada':'Pausa no aceptada',t:k==='1'?'No se te cobra enero.':'Escribe al centro si tienes dudas.'};toast('Respuesta enviada')},
+ promo(k){const c=get(k);c.promo=true;S.posts.unshift({n:'Alfonso',w:'Ahora',t:'Quedan '+free(c)+' plazas '+when(c)+'. ¿Quién se apunta?'});log('Huecos ofrecidos al grupo, '+when(c));toast('Publicado en el grupo')},
+ dun(){const n=S.cl.filter(x=>!x.paid).length;S.dunned=true;log('Recordatorio de cuota a '+n+' clientes');toast('Recordatorio enviado a '+n)},
+ hi(k,e){S.cl.find(x=>x.n===e.dataset.n).hi=true;log('Mensaje enviado a '+e.dataset.n);toast('Mensaje enviado')},
+ csv(){const t='Nombre;Entrenos por semana;Cuota\n'+S.cl.map(x=>x.n+';'+x.plan+';'+(x.paid?'Pagada':'Pendiente')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Lista copiada: pégala en Excel'),()=>toast('El navegador no deja copiar aquí'))},
+ go(k){const [v,t,x]=k.split('|');shut();S.v=v;S.note=null;if(v==='c'){S.tab=t;if(x)S.day=+x}else{S.own=t;if(x)S.sel=x}setTimeout(()=>$(v==='c'?'#cli':'#own').scrollIntoView({block:'start'}),0)},going(){S.going=!S.going},
+ sim(){const c=get('2-18'),n=c.p.find(x=>x!==ME);drop(c,n);S.chain=[[n,'cancela la de las 18:15']];log(n+' cancela '+when(c));S.sim=true;S.sel=c.id;S.v='c';shut();fill(c)},
+ kick(k,e){const c=get(S.sel);drop(c,e.dataset.n);log('Baja de '+e.dataset.n+', '+when(c));fill(c);toast('Plaza liberada')},
+ pay(k,e){S.cl.find(x=>x.n===e.dataset.n).paid=true;toast('Cuota marcada como pagada')},
+ reset(){const v=S.v;init();S.v=v}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='close'&&e.target!==b)return;A[b.dataset.a](b.dataset.k,b);draw()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){shut();draw()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#cl').innerHTML=clist()}});
+document.addEventListener('change',e=>{const r=e.target.dataset.r,w=e.target.dataset.w;if(w){if(S.wish.includes(e.target.value)){toast('Esa clase ya está en tu semana');draw();return}S.wish[w]=e.target.value;toast('Semana guardada')}if(e.target.id==='ch'){S.ch=e.target.value;toast('Guardado')}const sv=e.target.dataset.svc;if(sv){setSvc(sv,e.target.value);toast('Plan actualizado: '+sv);draw();return}if(r){S.r[r]=isNaN(e.target.value)?e.target.value:+e.target.value;draw();toast('Norma actualizada')}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='ownf'){const t=$('#owi').value.trim();if(t){S.ow[S.pt].push(t);draw();$('#owi').focus()}return}if(e.target.id==='af'){const q=$('#aq').value.trim();if(q){understand(q);draw()}return}const t=$('#pt').value.trim();if(t){S.posts.unshift({n:ME,w:'Ahora',t});draw()}});
+init();draw();route();addEventListener('hashchange',route);
+}
+</script></body></html>
