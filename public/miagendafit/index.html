@@ -202,6 +202,7 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 <div class="act" id="rings" role="group" aria-label="Objetivos del día"></div>
 </div>
 <div class="hfoc now" id="now"></div>
+<div id="av"></div>
 <div id="clb"></div>
 <div class="card duel" id="duel"></div>
 <div id="carta"></div>
@@ -481,6 +482,9 @@ details ul{margin:0;padding-left:20px}
 .hb .tg{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
 .hb .v{text-align:right;font-weight:600;white-space:nowrap}
 @media(max-width:560px){.hb{grid-template-columns:minmax(0,1fr) 84px}.hb .tr{grid-column:1/-1;order:3}}
+.avc .k,.avc .ft{display:flex;justify-content:space-between;align-items:center;gap:10px}.avc .k{font-size:13px;font-weight:700;color:var(--or)}.avc .k span+span{font-weight:500;color:var(--mut);white-space:nowrap}
+.avc .m{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;margin-top:12px}.avc .m>span{font-size:32px;line-height:1.1}.avc h3{font-size:20px;line-height:1.2}.avc .m p{margin:6px 0 0;font-size:15.5px;line-height:1.45}
+.avc .ai{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--or2);font-size:15px;line-height:1.45;white-space:pre-line}.avc .cbtns{margin-top:16px}.avc .ft{margin-top:8px;flex-wrap:wrap}.avc .ft .lnk{min-height:44px}.avc .nt{margin:4px 0 0;font-size:13.5px;color:var(--mut)}
 .hfoc{margin-top:16px;padding:20px;border-radius:28px;color:#ECEEFF;background:radial-gradient(60% 90% at 100% 0%,rgba(139,140,248,.55),transparent 70%),radial-gradient(50% 80% at 0% 100%,rgba(255,122,89,.28),transparent 70%),#14162E}
 .hfoc .k{font-size:13px;font-weight:700;color:#FAC775}
 .hfoc .m{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
@@ -798,6 +802,7 @@ function setSync(t){const el=document.createElement('span');const ok=/cuenta|^Gu
 function save(kind,key){
  lsSave();
  if(cloud.on||cloud.pending)cloudMark(kind+'|'+key);
+ avSync();
  if(!store)return;
  const id=kind+'|'+key;clearTimeout(timers[id]);
  timers[id]=setTimeout(async()=>{
@@ -968,7 +973,7 @@ $('#now').addEventListener('click',e=>{const b=e.target.closest('[data-now]');if
  else if(a==='st'){const x=$('#cfstart');if(x){x.click();$('#cf').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'})}}
  else if(a==='later'){const L=later(),k=today();Object.keys(L).forEach(i=>{if(!(L[i]>Date.now()))delete L[i]});L[k+d.id]=Date.now()+72e5;try{localStorage.setItem('miplan-later',JSON.stringify(L))}catch(x){}renderNow();toast('Volverá a salir aquí en 2 horas')}
 });
-setInterval(()=>{if(tab==='hoy'&&document.visibilityState==='visible'){renderNow();renderClb()}},60000);
+setInterval(()=>{if(tab==='hoy'&&document.visibilityState==='visible'){renderNow();renderClb();renderAv()}},60000);
 /* Duelo semanal: tú contra tu semana pasada (o contra el 85 % del plan si aún no hay semana pasada) */
 const PTS=[['kcal','Calorías',1],['prot','Proteína',1],['steps','Pasos',1],['w','Peso',1],['tr','Entreno',2],['el','Elíptica',1]],WMAX=37;
 function dayPts(k){const r=S.days[k]||{},T=dayTot(k),st=S.settings,tr=Object.keys(S.sessions).some(x=>x.startsWith(k+'-')&&sesDone(x));return{kcal:T.k>0&&Math.abs(T.k-st.kcal)<=st.kcal*.1,prot:T.p>=st.prot,steps:stepsEq(r)>=st.steps,w:+r.weight>0,tr,el:tr&&!!r.elip}}
@@ -1070,6 +1075,7 @@ function renderEta(){
 }
 function renderHoy(){
  renderLuego();renderNow();renderClb();renderDuel();renderCarta();
+ try{renderAv()}catch(e){console.error(e)}
  renderWeek();
  renderMeas();
  const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings;
@@ -2294,6 +2300,123 @@ function dayCheck(){if(today()===shownDay)return;shownDay=today();curDay=null;wi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});addEventListener('focus',dayCheck);addEventListener('pageshow',dayCheck);setInterval(dayCheck,30000);
 function renderAll(){if(S.settings.prot===118)S.settings.prot=140;renderHoy();renderDieta();renderEntreno();if(tab==='progreso')renderProg();if(tab==='habitos')renderHab()}
 bindHoy();bindDieta();bindEntreno();
+/* Lo que veo: mira todo lo apuntado cada vez que cambia algo y elige qué merece un mensaje. Son reglas, sin IA. */
+const AV={top:null,ai:null,busy:0,i:0},avGet=()=>{try{const v=JSON.parse(localStorage.getItem('miplan-av')||'{}');return v.d===today()?v:{d:today(),s:{}}}catch(e){return{d:today(),s:{}}}};
+const avSeen=id=>{const v=avGet();if(v.s[id])return;v.s[id]=Date.now();try{localStorage.setItem('miplan-av',JSON.stringify(v))}catch(e){}};
+/* Un extra grande cuenta como cena si se apuntó por la noche, o si no se sabe la hora y ya es de noche */
+const cenaDone=(r,n)=>!!(r.meals||{}).cena||(r.extras||[]).some(e=>+e.k>=400&&(e.ts?tsMin(e.ts)>=1170:n>=1260));
+function avisos(){
+ const k=today(),r=S.days[k]||{},st=S.settings,T=dayTot(k),n=tsMin(Date.now()),o=[],f1=x=>fmt(Math.round(x*10)/10),kc=x=>fmt(Math.round(x)),y=addD(k,-1),Y=S.days[y]||{},TY=dayTot(y);
+ const add=(id,p,e,t,d,b)=>o.push({id,p,e,t,d,b}),inR=t=>Math.abs(t.k-st.kcal)<=st.kcal*.1,hi=st.kcal*1.1,low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+ const ks=weekKeys(k),past=ks.filter(d=>d<k&&dayTot(d).k>0),cena=!cenaDone(r,n)?nextMeal('cena'):null,op=cena&&cena.top[0].o,opT=op?`${low(op.n)} (${op.k} kcal, ${op.p} g de proteína)`:'';
+ const big=(r.extras||[]).filter(e=>+e.k>=400).sort((a,b)=>b.k-a.k)[0];
+ /* Hoy */
+ if(T.k>hi)add('over',98,'🧭',`Hoy vas por ${kc(T.k)} kcal`,`Son ${kc(T.k-st.kcal)} más que tu plan${big?`, sobre todo por «${big.n}»`:''}. ${op?`Si tienes hambre, cena igualmente algo de tu plan. `:''}Un día no cambia la tendencia: mañana, lo normal, sin recortar para compensar.`);
+ else if(big&&op)add('big',96,'🍽️',`«${big.n}» ya está contado`,`Llevas ${kc(T.k)} kcal. ${st.kcal-T.k>=op.k*.9?`Para cenar te encaja ${opT}`:`Aun así, cena de tu plan: ${opT}. Pasarte un poco es mejor que saltártela`}.`,['Ver cenas','cena']);
+ const L14=[...Array(14)].map((_,i)=>addD(k,-1-i)).filter(d=>dayTot(d).k>0),ov=L14.filter(d=>dayTot(d).k>hi),ovC=ov.filter(d=>!((S.days[d].meals||{}).cena));
+ if(op&&n>=960&&!big){const left=st.kcal-T.k,q=cena.rest>1;add('cena',94,'🌙','Elige ya la cena, antes de tener hambre',`${ovC.length>=2&&ovC.length>=ov.length*.6?`${ovC.length===ov.length?`Los ${ov.length} últimos días que te pasaste`:`${ovC.length} de los ${ov.length} últimos días que te pasaste`} no cenaste de tu plan. `:''}Te quedan ${kc(Math.max(0,left))} kcal${q?' para lo que falta del día':''}. Te encaja ${opT}.`,['Ver cenas','cena'])}
+ if(T.p>=st.prot&&T.k<=hi)add('prot',52,'💪','Proteína del día, hecha',`Llevas ${kc(T.p)} g de ${st.prot}. Lo que queda puedes elegirlo por lo que te apetezca de tu plan.`);
+ /* Ayer */
+ if(TY.k>0&&n<960){
+  const falta=MIN4.filter(m=>!(Y.meals||{})[m[0]]);
+  if(TY.k>hi)add('yover',86,'🌤️','Hoy, un día normal',`Ayer fueron ${kc(TY.k)} kcal, ${kc(TY.k-st.kcal)} por encima. No hace falta comer menos hoy: con volver a tu plan basta.`);
+  else if(falta.length&&TY.k<st.kcal*.8)add('ymiss',84,'📝','Ayer parece incompleto',`Solo hay ${kc(TY.k)} kcal. Falta por apuntar: ${falta.map(m=>m[1].toLowerCase()).join(', ')}. Si lo completas, el resto de mensajes acertarán más.`,['Completar ayer','ayer']);
+  else if(inR(TY)&&TY.p>=st.prot&&stepsEq(Y)>=st.steps)add('yfull',80,'✅','Ayer, pleno',`Calorías, proteína y pasos: ${kc(TY.k)} kcal, ${kc(TY.p)} g y ${kc(stepsEq(Y))} pasos. Repetir un día así vale más que uno perfecto.`);
+ }
+ /* Semana */
+ if(past.length>=2){
+  const ok=past.filter(d=>inR(dayTot(d))).length,av=hAvg(past.map(d=>dayTot(d).k)),ml=past.reduce((a,d)=>a+MIN4.filter(m=>(S.days[d].meals||{})[m[0]]).length,0)/(past.length*4),ex=past.flatMap(d=>S.days[d].extras||[]).reduce((a,e)=>a+(+e.k||0),0);
+  if(ok===past.length)add('wk',74,'🎯',`${ok} de ${past.length} días en calorías`,`Media de ${kc(av)} kcal esta semana. Es justo lo que tiene que pasar para que el peso se mueva.`);
+  else if(ml>=.85&&ok/past.length<=.7)add('wk',82,'🔎','Comes tu plan, pero los extras no se ven',`Has hecho el ${Math.round(ml*100)} % de las comidas del plan, pero solo ${ok} de ${past.length} días quedan en calorías. Los extras suman ${kc(ex)} kcal esta semana y ese porcentaje no los cuenta.`);
+  else add('wk',76,'📊',`${ok} de ${past.length} días en calorías`,`Esta semana llevas ${kc(av)} kcal de media; tu plan son ${kc(st.kcal)}. Intenta que hoy sea uno de los buenos.`);
+ }
+ let ps=0;for(let d=y;dayTot(d).k>0&&dayTot(d).p>=st.prot;d=addD(d,-1))ps++;
+ if(ps>=3)add('pstk',48,'🥩',`${ps} días seguidos de proteína`,`Es lo que protege tu músculo mientras bajas. Aquí no hay nada que tocar.`);
+ const sd=ks.filter(d=>d<k&&stepsEq(S.days[d]||{})>0),ss=sd.reduce((a,d)=>a+stepsEq(S.days[d]),0),rem=ks.filter(d=>d>=k).length;
+ if(sd.length>=2){const need=Math.ceil((st.steps*(sd.length+rem)-ss)/rem/100)*100,av=ss/sd.length;
+  if(need<=st.steps)add('st',50,'👟',`${kc(av)} pasos de media`,`Con unos ${kc(need)} al día hasta el domingo cierras la semana en ${kc(st.steps)} de media.`);
+  else if(need<=st.steps*1.6)add('st',64,'👟','Pasos: aún llegas a la media',`Llevas ${kc(av)} de media. Con unos ${kc(need)} al día hasta el domingo la dejas en ${kc(st.steps)}.`)}
+ const done=Object.values(S.sessions).filter(s=>s&&s.done!==false&&s.day!=='4'&&ks.includes(s.date)),nt=new Set(done.map(s=>String(s.day))).size;
+ if(nt>=3)add('tr3',58,'🏋️','Los 3 entrenos, hechos',`${String(r.trainDay)==='4'&&!sesDone(k+'-4')?'El día extra de hoy es opcional: suave, o descanso si lo notas cargado.':'Semana de pesas cerrada. Ahora descansar también es entrenar.'}`);
+ else if(done.length&&rem>=2&&rem<=3&&!sesDone(k+'-'+r.trainDay))add('tr3',72,'🏋️',`Te ${3-nt===1?'queda 1 entreno':`quedan ${3-nt} entrenos`} y ${rem} días`,`Reserva ya el hueco y saldrán los 3 de la semana.`);
+ /* Peso y medidas: medias, nunca un día suelto */
+ const wp=[...Array(7)].map((_,i)=>+((S.days[addD(k,-1-i)]||{}).weight)||0).filter(Boolean),w0=+r.weight||0;
+ if(w0&&wp.length>=3){const m=hAvg(wp),d=w0-m;if(d>=.5)add('wday',78,'⚖️','Un pesaje alto no es grasa de un día',`Hoy marcas ${fmt(w0)} y tu media reciente es ${f1(m)}. Un salto así suele ser agua, sal o digestión.`)}
+ const W=weekly(),cw=ks.filter(d=>+(S.days[d]||{}).weight>0).length,V=(cw>=3?W:W.filter(x=>x.d!==ks[0])).slice(-8).map(x=>x.v);
+ if(V.length>=6){const a=hMed(V.slice(0,-3)),b=hMed(V.slice(-3)),d=b-a;
+  let g=0;for(let j=y;dayTot(j).k>0&&inR(dayTot(j));j=addD(j,-1))g++;
+  if(d<=-.3)add('trend',79,'📉',`Tu media ya baja: −${f1(-d)} kg`,`Las tres últimas semanas están en ${f1(b)} kg, frente a ${f1(a)} antes. Sigue igual.`);
+  else if(b>st.goal)add('trend',70,'🧱','Tu peso lleva semanas sin bajar',`En las ${V.length} últimas semanas no ha bajado: ahora ronda los ${f1(b)} kg. La prueba más clara son 14 días seguidos en calorías${g?`; llevas ${g}`:''}. Si aun así no se mueve, toca revisar el plan con tu coach.`)}
+ const md=[k,y].find(d=>+(S.days[d]||{}).waist>0);
+ if(md){const v=+S.days[md].waist,p=lastMeas('waist',md)??MEAS[0][2],d=v-p;if(d>=1.5)add('waist',88,'📏','Repite la cintura mañana en ayunas',`Sale ${f1(v)} cm y la anterior era ${f1(p)}. ${f1(d)} cm de golpe suele ser hinchazón o medir en otro punto.`,md===k?['Ver medidas','ms']:null);else if(d<=-.5)add('waist',83,'📏',`${f1(-d)} cm menos de cintura`,`De ${f1(p)} a ${f1(v)}. Cuando el peso se para, esta es la medida que más cuenta.`)}
+ /* Fuerza: el último entreno, de los 3 últimos días */
+ const ls=Object.entries(S.sessions).filter(([,s])=>s&&s.done!==false&&s.sets&&String(s.day)!=='4'&&s.date>=addD(k,-4)).sort((a,b)=>a[1].date<b[1].date?1:-1);
+ for(const [,s] of ls.slice(0,1)){const up=Object.keys(s.sets).map(id=>{const h=exHistory(id),i=h.findIndex(x=>x.d===s.date);return i>0?{id,p:Math.round((h[i].v/h[i-1].v-1)*100)}:null}).filter(x=>x&&x.p>=3).sort((a,b)=>b.p-a.p);
+  if(up.length)add('str',66,'📈','Más fuerte que la última vez',`${up.slice(0,3).map(x=>`${EXNAME[x.id]} +${x.p} %`).join(', ')}. Ganar fuerza con el peso estable es buena señal.`)}
+ const rp=ls.flatMap(([,s])=>((DAYS[s.day]||{}).ex||[]).filter(e=>(s.sets[e.id]||[]).length).map(e=>({e,l:s.sets[e.id].map(x=>[+x.kg||0,+x.r||0,x.e==null?null:+x.e])}))).filter(x=>x.l[0][2]===3).map(x=>({e:x.e,pl:plan(x.e,x.l)})).find(x=>x.pl&&x.pl.mode==='up');
+ if(rp)add('rise',62,'⬆️',`${rp.e.n}: toca subir`,`La última vez te sobró. La próxima, prueba con ${fmt(rp.pl[0].kg)} kg.`);
+ /* Sueño */
+ const bd=ks.filter(d=>d<=k).map(d=>toMin(((S.days[d]||{}).sl||{}).a)).filter(x=>x!=null&&x>=50&&x<360).length,sl=[0,1,2].map(i=>+((S.days[addD(k,-i)]||{}).sleep)||0).filter(Boolean);
+ if(sl.length===3&&hAvg(sl)<6.5)add('sleep',68,'😴','Tres noches cortas',`Media de ${f1(hAvg(sl))} h. Dormir poco suele dar más hambre al día siguiente: hoy merece la pena acostarse antes.`);
+ else if(bd>=2)add('sleep',56,'😴',`${bd} noches acostándote cerca de la 1:00 o más tarde`,'Es esta semana. Adelantarlo media hora hoy te da margen para descansar mejor mañana.');
+ const off=st.avOff||{};
+ return o.filter(x=>!(off[x.id]>k)).map(x=>({...x,h:x.id+':'+x.t})).sort((a,b)=>b.p-a.p);
+}
+/* Primero lo que aún no has visto. El de arriba se mantiene mientras miras, salvo que aparezca algo más urgente */
+function avOrder(L){const s=avGet().s,v=x=>x.p-(s[x.h]&&Date.now()-s[x.h]>6e4?45:0);return L.slice().sort((a,b)=>v(b)-v(a))}
+function renderAv(next){
+ const el=$('#av');if(!el)return;const L=avisos();if(!L.length){el.innerHTML='';AV.top=null;return}
+ let x=L.find(a=>a.h===AV.top);const O=avOrder(L);
+ if(next&&x){const i=L.indexOf(x);x=L[(i+1)%L.length]}else if(!x||(O[0].p>=90&&!avGet().s[O[0].h]&&O[0].p>x.p))x=O[0];
+ if(AV.top!==x.h){AV.top=x.h;AV.ai=null}if(document.visibilityState==='visible'&&tab==='hoy')avSeen(x.h);
+ const s=avGet().s,nw=L.filter(a=>!s[a.h]).length,P=AV.push;
+ el.innerHTML=`<div class="card avc"><div class="k"><span>Lo que veo en tus datos</span><span>${L.indexOf(x)+1} de ${L.length}${nw?` · ${nw} sin leer`:''}</span></div><div class="m" aria-live="polite"><span aria-hidden="true">${x.e}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p></div></div>${AV.ai?`<p class="ai">${esc(AV.ai)}</p>`:''}<div class="cbtns">${L.length>1?'<button class="pri" data-av="next">Siguiente</button>':''}${x.b?`<button data-av="go" data-go="${x.b[1]}">${esc(x.b[0])}</button>`:''}${sample&&!AV.ai?`<button data-av="ai"${AV.busy?' disabled':''}>${AV.busy?'Pensando…':'Que Claude lo mire'}</button>`:''}</div><div class="ft"><button class="lnk" data-av="off" data-id="${x.id}">No me sirve</button>${P==='off'?'<button class="lnk" data-av="on">Avisarme en este dispositivo</button>':P==='on'?'<button class="lnk" data-av="stop">Quitar avisos de este dispositivo</button>':''}</div>${P==='ios'?'<p class="nt">Para recibir avisos en el iPhone, abre esta página en Safari, toca Compartir y «Añadir a pantalla de inicio».</p>':P==='no'?'<p class="nt">Los avisos están bloqueados en los ajustes de este dispositivo.</p>':''}</div>`;
+}
+$('#av').addEventListener('click',async e=>{const b=e.target.closest('[data-av]');if(!b)return;const a=b.dataset.av;
+ if(a==='next')renderAv(1);
+ else if(a==='go'){const g=b.dataset.go;if(g==='cena')goMeal('cena');else if(g==='ayer')ddShow(addD(today(),-1));else if(g==='ms')$('#measc').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'})}
+ else if(a==='off'){const id=b.dataset.id,c={...(S.settings.avOff||{})},old=S.settings.avOff;c[id]=addD(today(),14);S.settings.avOff=c;save('cfg','settings');AV.top=null;renderAv();toast('No saldrá en dos semanas',()=>{S.settings.avOff=old||{};save('cfg','settings');renderAv();toast('Deshecho')})}
+ else if(a==='ai'){const top=AV.top;AV.busy=1;renderAv();try{const D=[...Array(14)].map((_,i)=>addD(today(),-i)).filter(d=>S.days[d]).map(d=>{const r=S.days[d],T=dayTot(d);return{d,kcal:Math.round(T.k),prot:Math.round(T.p),extras:(r.extras||[]).map(x=>x.n+' '+x.k),cena:!!(r.meals||{}).cena,pasos:stepsEq(r),peso:+r.weight||null,sueno:+r.sleep||null,entreno:r.trainDay||null}}),L=avisos(),x=L.find(y=>y.h===top)||L[0];
+   const out=await sample(`Mira mis datos y dime en 2 o 3 frases algo útil sobre esto: «${x.t}. ${x.d}». Relaciónalo con otros datos (peso, sueño, entreno, extras, día de la semana) solo si se ve de verdad en ellos; no repitas lo que ya dice ni inventes causas. El día de hoy está a medias. No propongas comer menos que el plan ni compensar. Termina con una acción concreta para hoy. Plan: ${S.settings.kcal} kcal ±10 %, ${S.settings.prot} g de proteína, ${S.settings.steps} pasos, meta ${S.settings.goal} kg. Hoy es ${today()}, ${hhmm(tsMin(Date.now()))}.\nDías: ${JSON.stringify(D)}\nMedias semanales de peso: ${JSON.stringify(weekly().slice(-10).map(w=>[w.d,Math.round(w.v*10)/10]))}`,{modelTier:'default',cache:false});
+   if(AV.top===top)AV.ai=String(out.text||'').trim().slice(0,700)}catch(x){toast('Claude no ha podido responder ahora')}AV.busy=0;renderAv()}
+ else if(a==='on')avOn();else if(a==='stop')avStop()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){AV.top=null;if(tab==='hoy')renderAv()}});
+/* Avisos al móvil: aquí se decide qué y cuándo; el servidor solo los envía a su hora, aunque la app esté cerrada */
+function avPlan(){
+ const k=today(),r=S.days[k]||{},st=S.settings,now=Date.now(),n=tsMin(now),Z=hTimes(),o=[],at=(d,m)=>{const x=parseD(d);x.setMinutes(m);return x.getTime()},off=st.avOff||{};
+ const put=(id,d,m,t,x)=>{const a=at(d,m);if(a>now)o.push({id:id+'-'+d,at:a,t,d:x})},hc=Math.max(1140,Math.min(1260,(Z.M.cena.length>=3?hMed(Z.M.cena):1260)-60));
+ if(!(off.cena>k)){
+  if(!cenaDone(r,n)){const N=nextMeal('cena'),x=N&&N.top[0].o;if(x)put('cena',k,hc,'¿Ya sabes qué cenas?',`Te encaja: ${x.n}, ${x.k} kcal y ${x.p} g de proteína.`)}
+  put('cena',addD(k,1),hc,'¿Ya sabes qué cenas?','Elígela ahora, antes de tener hambre, y apúntala.');
+ }
+ const live=Object.values(S.sessions).some(x=>x&&x.date===k&&x.start&&!x.done);
+ if(r.trainDay&&String(r.trainDay)!=='4'&&!live&&!sesDone(k+'-'+r.trainDay))put('tr',k,(Z.tr.length>=3?hMed(Z.tr.map(x=>x.t)):1080)-30,`Hoy toca ${DN[r.trainDay].toLowerCase()}`,`${dN(r.trainDay)}, ${DAYS[r.trainDay].ex.length} ejercicios y después la elíptica.`);
+ const ks=weekKeys(k),dom=ks[6],lg=ks.filter(d=>d<=k&&dayTot(d).k>0),ok=lg.filter(d=>Math.abs(dayTot(d).k-st.kcal)<=st.kcal*.1).length,W=weekly(),c=W[W.length-1],p=W[W.length-2];
+ if(k===dom&&lg.length>=3&&c&&p&&c.d===ks[0]){const df=Math.round((c.v-p.v)*10)/10;put('dom',k,1230,'Tu semana, en una línea',`${ok} de ${lg.length} días en calorías. Media de peso: ${fmt(Math.round(c.v*10)/10)} kg (${df>0?'+':df<0?'−':'='}${df?fmt(Math.abs(df)):''} frente a la anterior).`)}
+ return o;
+}
+function avSync(){clearTimeout(AV.t);if(!cloud.on||!AV.dev)return;AV.t=setTimeout(async()=>{const L=avPlan(),j=JSON.stringify(L);if(j===AV.last)return;try{const q=await api('agenda/avisos',{method:'POST',body:JSON.stringify({items:L})});if(q.ok)AV.last=j}catch(e){}},1500)}
+async function avInit(){
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const q=await api('agenda/push');if(!q.ok)return;AV.key=q.j.key;AV.dev=q.j.devices||0;
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))AV.push=ios?'ios':null;
+ else if(Notification.permission==='denied')AV.push='no';
+ else{const g=await navigator.serviceWorker.getRegistration('/miagendafit/'),s=g&&await g.pushManager.getSubscription();AV.push='off';
+  if(s&&Notification.permission==='granted'){const z=await api('agenda/push',{method:'POST',body:JSON.stringify({endpoint:s.endpoint})});if(z.ok){AV.push='on';AV.dev=Math.max(1,AV.dev)}}}
+ if(tab==='hoy')renderAv();avSync();
+}
+async function avOn(){
+ try{const p=await Notification.requestPermission();if(p!=='granted'){AV.push=p==='denied'?'no':'off';renderAv();return}
+  await navigator.serviceWorker.register('/miagendafit/sw.js',{scope:'/miagendafit/'});const g=await navigator.serviceWorker.ready;
+  const key=Uint8Array.from(atob(AV.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),s=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  const z=await api('agenda/push',{method:'POST',body:JSON.stringify({endpoint:s.endpoint})});if(!z.ok)throw 0;
+  AV.push='on';AV.dev=(AV.dev||0)+1;AV.last=null;avSync();renderAv();toast('Avisos activados en este dispositivo');
+ }catch(e){toast('No se han podido activar los avisos')}
+}
+async function avStop(){
+ try{const g=await navigator.serviceWorker.getRegistration('/miagendafit/'),s=g&&await g.pushManager.getSubscription();if(s){const z=await api('agenda/push',{method:'DELETE',body:JSON.stringify({endpoint:s.endpoint})});if(!z.ok)throw 0;await s.unsubscribe()}AV.push='off';AV.dev=Math.max(0,(AV.dev||1)-1);renderAv();toast('Avisos quitados de este dispositivo')}catch(e){toast('No se han podido quitar')}
+}
+
 lsLoad();renderAll();show(location.hash.slice(1)||'hoy');
 /* enlace directo a la nube, desde el widget: /miagendafit/?ir=dormir */
 if(/[?&]ir=dormir\b/.test(location.search))setTimeout(()=>{try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(!nbOpen())$('#nbb').click()},0);
@@ -2332,7 +2455,7 @@ async function cloudPull(){
   cloudSet(it.k,it.data);cloud.ts[it.k]=it.ts;delete cloud.dirty[it.k];changed=true;
   cloud.last=Math.max(cloud.last,it.u);
  }
- cloudKeep();if(changed){lsSave();renderAll();if(tab==='progreso')renderProg();if(tab==='logros')renderLogros()}
+ cloudKeep();if(changed){lsSave();AV.top=null;renderAll();avSync();if(tab==='progreso')renderProg();if(tab==='logros')renderLogros()}
  return true;
 }
 function cloudOff(){cloud.on=false;if(aiWeb){aiWeb=false;sample=null;$('#askMotiv').classList.add('hide');$('#asktips').classList.add('hide')}try{renderAi()}catch(e){}syncTxt('☁️ Guardar en la nube')}
@@ -2355,6 +2478,7 @@ async function cloudStart(){
  }
  if(await cloudPull()!==false){await cloudPush();if(!Object.keys(cloud.dirty).length)syncTxt('☁️ En la nube')}
  else syncTxt('Sin conexión · guardado aquí');
+ avInit().catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloud.on)cloudPull().then(cloudPush).catch(()=>{})});
 addEventListener('online',()=>{if(cloud.on)cloudPull().then(cloudPush).catch(()=>{})});
@@ -2364,7 +2488,7 @@ function accOpen(){
  :`<div class="box"><h3>☁️ Guarda tu agenda en la nube</h3><p>Escribe tu email y te mandamos un enlace para entrar, sin contraseña. Así no pierdes nada y lo tienes en el móvil y en el ordenador. Lo que ya has apuntado aquí se sube solo.</p><input type="email" id="accm" placeholder="tu@email.com" autocomplete="email"><label><input type="checkbox" id="acct"> Acepto los <a href="/legal/terminos/" target="_blank">términos</a> y la <a href="/legal/privacidad/" target="_blank">política de privacidad</a>.</label><div class="row2"><button data-a="x">Ahora no</button><button class="pri" data-a="send">Enviar enlace</button></div><div class="msg" id="accmsg"></div></div>`;
  d.addEventListener('click',async e=>{
   const a=e.target.dataset&&e.target.dataset.a;if(e.target===d||a==='x'){d.remove();return}
-  if(a==='out'){await api('auth/logout',{method:'POST'});try{localStorage.removeItem('miplan-cloud')}catch(_){}cloudOff();d.remove();toast('Sesión cerrada; los datos siguen en la nube')}
+  if(a==='out'){if(AV.push==='on')await avStop();AV.push=null;AV.dev=0;await api('auth/logout',{method:'POST'});try{localStorage.removeItem('miplan-cloud')}catch(_){}cloudOff();d.remove();toast('Sesión cerrada; los datos siguen en la nube')}
   if(a==='code'){const c=$('#acccode').value.replace(/\D/g,''),msg=$('#accmsg');if(c.length!==6){msg.textContent='Son 6 cifras.';return}
    e.target.disabled=true;msg.textContent='Comprobando…';
    const r=await api('auth/verify',{method:'POST',body:JSON.stringify({email:d.dataset.email,code:c,src:'miagendafit'})});
