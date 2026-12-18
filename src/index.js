@@ -1,5 +1,6 @@
 import { createAibb } from './aibb.js';
 import { createRadar } from './radar.js';
+import { avisosApi, avisosRun, avisosDelete } from './avisos.js';
 import { track, metricsAdmin, METRICS_SCHEMA } from './metrics.js';
 import { crmTrack, linkVisitor, logEmail, crmApi, CRM_SCHEMA } from './crm.js';
 /**
@@ -13,6 +14,7 @@ import { crmTrack, linkVisitor, logEmail, crmApi, CRM_SCHEMA } from './crm.js';
  *   GET    /api/me                                         → { email } o 401
  *   GET    /api/agenda?since=                              → Mi Agenda: registros guardados (días, entrenos, ajustes) cambiados desde `since`
  *   POST   /api/agenda        { items: [{ k, data, ts }] } → Mi Agenda: guarda registros (data null = borrado)
+ *   *      /api/agenda/push, /api/agenda/avisos             → Mi Agenda: dispositivos con avisos y lista de avisos pendientes (src/avisos.js)
  *   POST   /api/agenda/ai     { kind: 'semana'|'sesion'|'texto', data|prompt } → Mi Agenda: análisis con Claude (solo el titular, 20 al día)
  *   DELETE /api/me                                         → borra la cuenta y todos sus datos
  *   GET    /api/dashboards                                 → lista de dashboards del usuario
@@ -668,6 +670,7 @@ async function logout(req, env) {
 }
 
 async function deleteAccount(env, user) {
+  await avisosDelete(env, user);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM dashboards WHERE user_id = ?').bind(user.id),
     env.DB.prepare(AGENDA_SCHEMA),
@@ -919,6 +922,7 @@ async function api(req, env, url, ctx) {
   if (pathname === '/api/agenda' && m === 'GET') return agendaGet(env, user, url);
   if (pathname === '/api/agenda' && m === 'POST') return agendaPut(req, env, user);
   if (pathname === '/api/agenda/ai' && m === 'POST') return agendaAi(req, env, user);
+  if (pathname === '/api/agenda/push' || pathname === '/api/agenda/avisos') return avisosApi(req, env, user, pathname, m, { json, readJson });
 
   if (pathname === '/api/dashboards' && m === 'GET') {
     const { results } = await env.DB.prepare('SELECT data FROM dashboards WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?').bind(user.id, MAX_DASHBOARDS).all();
@@ -1015,6 +1019,7 @@ export default {
     if (event.cron === '* * * * *') {
       aibb = aibb || createAibb({ json, currentUser, randomToken, sha256, notifyOwner, issueLoginLink, validEmail, linkVisitor });
       ctx.waitUntil(aibb.runJobs(env).catch(e => console.error('aibb jobs', e)));
+      ctx.waitUntil(avisosRun(env).catch(e => console.error('avisos agenda', e)));
       return;
     }
     ctx.waitUntil(nlWelcome(env).then(r => console.log('newsletter bienvenida', JSON.stringify(r))).catch(e => console.error('newsletter bienvenida', e)));
