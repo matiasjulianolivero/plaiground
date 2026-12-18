@@ -370,6 +370,7 @@ details ul{margin:0;padding-left:20px}
 @media(max-width:520px){.figs{grid-template-columns:1fr 1fr}.fig b{font-size:27px}.figs>.fig:last-child:nth-child(odd){grid-column:1/-1}}
 .fig{background:var(--gl);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--sh)}
 .fig{display:flex;flex-direction:column;gap:2px}
+.figs.fis{grid-template-columns:repeat(4,minmax(0,1fr))}.figs.fis>.fig:first-child{grid-column:1/-1}@media(max-width:760px){.figs.fis{grid-template-columns:repeat(2,minmax(0,1fr))}.figs.fis>.fig:last-child{grid-column:auto!important}.figs.fis>.fig{padding:15px 15px}}
 .fig .sp2{display:block;width:100%;height:30px;margin-top:6px;overflow:visible}
 .focus{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:55;max-width:520px;margin:0 auto;padding:14px 44px 14px 16px;border-radius:22px;background:linear-gradient(160deg,#1B1E4B,#0B0D1F);color:#fff;box-shadow:0 16px 40px rgba(11,13,31,.45);border:1px solid rgba(139,140,248,.35);animation:fin .3s ease}
 .focus .ft{font-size:14px;color:#C9CBF7}.focus .ft b{color:#fff;font-variant-numeric:tabular-nums}
@@ -1991,7 +1992,7 @@ function renderProg(){
  const days=b=>{const o=[];for(let d=parseD(b.a);dkey(d)<=b.b&&dkey(d)<=today();d.setDate(d.getDate()+1))o.push(dkey(d));return o};
  const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
  const ser=fn=>B.map(b=>fn(b,days(b)));
- const SP=v=>{const pts=v.map((x,i)=>[i,x]).filter(p=>p[1]!=null);if(pts.length<2)return'';const mn=Math.min(...pts.map(p=>p[1])),mx=Math.max(...pts.map(p=>p[1])),h=mx-mn||1,X=i=>i/(v.length-1)*100,Y=x=>26-(x-mn)/h*22;const l=pts[pts.length-1];return`<svg class="sp2" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="#8B8CF8" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${X(l[0])}" cy="${Y(l[1])}" r="2.5" fill="#4338CA" vector-effect="non-scaling-stroke"/></svg>`};
+ const SP=v=>{const pts=v.map((x,i)=>[i,x]).filter(p=>p[1]!=null);if(pts.length<2)return'';const mn=Math.min(...pts.map(p=>p[1])),mx=Math.max(...pts.map(p=>p[1])),h=mx-mn||1,X=i=>i/(v.length-1)*100,Y=x=>26-(x-mn)/h*22;const l=pts[pts.length-1];return`<svg class="sp2" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="#8B8CF8" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="M${X(l[0])} ${Y(l[1])}h.01" stroke="#8B8CF8" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`};
  const last2=v=>{const n=v.map((x,i)=>[i,x]).filter(p=>p[1]!=null);return{c:n.length?n[n.length-1][1]:null,p:n.length>1?n[n.length-2][1]:null,adj:n.length>1&&n[n.length-1][0]-n[n.length-2][0]===1}};
  const cmp=(v,down,unit,dec)=>{const c=v[v.length-1],p=v[v.length-2];return c!=null&&p!=null?D(dec?dec(c-p):c-p,down,unit,vsP):`<div class="dl n"><span>${c==null?'sin datos este '+PN:'sin datos del '+PN+' anterior'}</span></div>`};
  const wP=ser(b=>avg(w.filter(x=>x.d>=b.a&&x.d<=b.b).map(x=>x.v)));
@@ -2009,11 +2010,12 @@ function renderProg(){
  const cw=wP[wP.length-1]??cur,cK=dit[dit.length-1],cKc=kcs[kcs.length-1],cPr=prt[prt.length-1],cSt=stp[stp.length-1];
  $('#figs').innerHTML=
  G('💪 Físico','',[
-  (z=>F('Peso · '+PN,fmt(r1(z.c??cur)),'kg',z.c!=null&&z.p!=null?D(z.c-z.p,true,' kg',z.adj?vsP:'vs registro anterior'):'<div class="dl n"><span>media del '+PN+'</span></div>',SP(wP)))(last2(wP)),
-  (()=>{const ws=Object.entries(S.days).filter(([,r])=>+r.weight>0).sort((a,b)=>a[0]<b[0]?-1:1);if(!ws.length)return'';const [d,r]=ws[ws.length-1],pv=ws.length>1?+ws[ws.length-2][1].weight:null,lbl=d===today()?'hoy':parseD(d).toLocaleDateString('es-ES',{weekday:'long'});return F('Último pesaje · '+lbl,fmt(+r.weight),'kg',pv?D(+r.weight-pv,true,' kg','vs pesaje anterior'):'<div class="dl n"><span>primer pesaje</span></div>')})(),
-  F('Cintura',fmt(K.waist),'cm',(K.waistPrev!=null?D(K.waist-K.waistPrev,true,' cm','vs medida anterior'):D(K.waist-MEAS[0][1],true,' cm','desde abril')),SP(wz)),
-  F('Ritmo · 8 sem.',(K.slope>0?'+':K.slope<0?'−':'')+fmt(r1(Math.abs(K.slope))),'kg/sem',`<div class="dl ${Math.abs(K.slope)<0.15?'n':K.slope<0?'g':'r'}">${Math.abs(K.slope)<0.15?'estable':K.slope<0?'bajando':'subiendo'}</div>`),
-  F('Hasta '+K.goal+' kg',fmt(r1(Math.max(0,cur-K.goal))),'kg',`<div class="dl n"><span>${Math.round(Math.min(100,Math.max(0,(90.1-cur)/(90.1-K.goal)*100)))} % del camino</span></div>`)])+
+  (()=>{const z=last2(wP),ws=Object.entries(S.days).filter(([,r])=>+r.weight>0).sort((a,b)=>a[0]<b[0]?-1:1),u=ws[ws.length-1],lbl=u&&(u[0]===today()?'Hoy':'Último, '+parseD(u[0]).toLocaleDateString('es-ES',{weekday:'long'})),q=r1(Math.max(0,cur-K.goal));
+   return F('Peso · media '+PN,fmt(r1(z.c??cur)),'kg',(z.c!=null&&z.p!=null?D(z.c-z.p,true,' kg',z.adj?vsP:'vs registro anterior'):'<div class="dl n"><span>media del '+PN+'</span></div>')+`<div class="dl n"><span>${u?`${lbl}: ${fmt(+u[1].weight)} kg · `:''}${q?`faltan ${fmt(q)} kg para ${K.goal}`:'meta cumplida 🏆'}</span></div>`,SP(wP))})(),
+  ...MEAS.map(([n,m0,m1])=>{const f={Cintura:'waist',Cadera:'hip',Muslo:'thigh',Brazo:'arm'}[n],v=Object.entries(S.days).filter(([,r])=>+r[f]>0).sort((a,b)=>a[0]<b[0]?-1:1).map(([,r])=>+r[f]),h=[m0,m1,...v].filter(x=>x>0),c=h[h.length-1],pv=v.length&&h.length>2?h[h.length-2]:null,baja=f==='waist'||f==='hip';
+   /* en cintura y cadera bajar es la meta; en muslo y brazo el cambio se muestra sin juzgarlo */
+   const ch=(d,t)=>{const x=D(d,true,'',t);return baja?x:x.replace(/class="dl [gr]"/,'class="dl"')};
+   return F(n,c?fmt(c):'–','cm',c?(pv!=null?ch(c-pv,'vs anterior'):'')+(h.length>1?ch(c-h[0],'desde abril'):''):'<div class="dl n"><span>sin medidas</span></div>',SP(h))})]).replace('class="figs"','class="figs fis"')+
  G('🏋️ Entrenamiento','1RM estimado, mejor '+(per==='w'?'de la semana':'del mes'),[
   F('Entrenos · '+PN,trn[trn.length-1],'/ '+tgt,cmp(trn,false,''),SP(trn)),
   L('banca','Press banca'),L('militar','Press militar'),L('inclinado','Press inclinado'),L('jalon','Jalón al pecho'),L('remomanc','Remo mancuerna'),L('sentadilla','Sentadilla'),L('hipthrust','Hip thrust'),L('prensa','Prensa')])+
