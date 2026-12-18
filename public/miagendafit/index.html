@@ -444,6 +444,7 @@ details ul{margin:0;padding-left:20px}
 <p class="small mut">Máximo estimado a una repetición (peso × (1 + reps/30)). En fondos, repeticiones de la mejor serie.</p>
 <svg id="ce" class="chart" role="img" aria-label="Evolución de fuerza"></svg></div>
 <div class="card" id="coachc"><h3>💬 Resumen para tu coach</h3><p class="small mut" style="margin:4px 0 10px">Tu semana en un mensaje listo para WhatsApp. Puedes editarlo antes de enviarlo.</p><textarea id="coachtxt" rows="9" aria-label="Mensaje para tu coach"></textarea><div class="cbtns"><button id="coachgen" class="pri">Actualizar</button><button id="coachcopy">Copiar</button><button id="coachwa">Abrir WhatsApp</button></div></div>
+<div class="card" id="cldc"><h3>📋 Mis datos para Claude</h3><p class="small mut" style="margin:4px 0 0">Copia tus últimos 14 días: peso, medidas, comidas, pasos, sueño, sensaciones y series. Pégalo en el chat.</p><div class="cbtns"><button id="cldcopy" class="pri">Copiar mis datos</button></div><textarea id="cldtxt" class="hide" rows="8" readonly aria-label="Tus datos de los últimos 14 días" style="margin-top:10px"></textarea></div>
 
 </div></section>
 <section id="t-habitos" class="band hide"><div class="wrap">
@@ -2411,6 +2412,19 @@ function aiData(){
   inicio_abril:{peso:90.1,cintura:105},medias_semanales_peso:weekly().slice(-12).map(x=>[x.d,Math.round(x.v*10)/10]),dias,entrenos,historico_fuerza:historico,plan_entreno,sugerencias_app,
   contexto:'Dolor lumbar en el lado izquierdo tras el día de pierna del jueves 10 de diciembre, ya está mejor. El entrenador pide subir la dieta al 85–90 % de cumplimiento; con eso no hacen falta más cardio ni pasos. En el femoral le pidió la cadera en retroversión. Si hay horas de comidas, entrenos y sensaciones suficientes, busca patrones de horario (huecos largos, hambre, sueño, rendimiento) y propón ajustes de reparto sin cambiar las calorías; habla de coincidencias, no de causas, y no diagnostiques emociones.'};
 }
+/* Texto compacto de los últimos 14 días para pegarlo en un chat; no se envía a ningún sitio */
+function datosTxt(){
+ const D=aiData(),d0=addD(today(),-13),v=x=>Array.isArray(x)?x.join('; '):typeof x==='object'?Object.entries(x).map(([a,b])=>`${a} ${b}`).join(', '):x;
+ return`MI AGENDA · datos del ${d0} al ${today()} (hoy aún en curso)
+Objetivos: ${D.objetivos.kcal} kcal (±10 %), ${D.objetivos.proteina_g} g proteína, ${D.objetivos.pasos} pasos, meta ${D.objetivos.peso_objetivo_kg} kg
+Medias semanales de peso: ${D.medias_semanales_peso.map(([a,b])=>`${a.slice(5)}: ${b}`).join(' · ')}
+
+DÍAS
+${D.dias.filter(x=>x.fecha>=d0).map(x=>`${x.fecha} | `+Object.entries(x).filter(([k])=>k!=='fecha').map(([k,z])=>`${k==='eliptica_min'?'elíptica':k.replace(/_/g,' ')}: ${v(z)}`).join(' | ')).join('\n')||'Sin registros'}
+
+ENTRENOS
+${D.entrenos.filter(x=>x.fecha>=d0).map(x=>`${x.fecha} · ${dN(x.dia)}${x.minutos?` · ${x.minutos} min`:''}\n`+Object.entries(x.series).map(([n,a])=>`  ${n}: ${a.join(', ')}`).join('\n')).join('\n')||'Sin entrenos'}`}
+$('#cldcopy').addEventListener('click',async()=>{const t=datosTxt(),x=$('#cldtxt');try{await navigator.clipboard.writeText(t);toast('Copiado: pégalo en el chat de Claude')}catch(_){x.value=t;x.classList.remove('hide');x.focus();x.select();toast('Selecciona y copia el texto')}});
 function lastAi(){const e=Object.entries(S.days).filter(([,r])=>r&&r.ai&&r.ai.res).sort((a,b)=>a[0]<b[0]?1:-1);return e.length?{d:e[0][0],...e[0][1].ai}:null}
 function renderAi(){
  const c=$('#aic');if(!c)return;c.classList.toggle('hide',!aiReady()&&!lastAi());$('#aib').classList.toggle('hide',!aiReady());
