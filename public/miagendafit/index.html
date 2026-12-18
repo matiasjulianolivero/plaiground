@@ -204,6 +204,7 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 <div class="hfoc now" id="now"></div>
 <div id="av"></div>
 <div id="clb"></div>
+<div id="igb"></div>
 <div class="card duel" id="duel"></div>
 <div id="carta"></div>
 <button class="anb" id="anb"><span aria-hidden="true">🍟</span><span><b>Tengo un antojo</b><small>Un par de minutos para dejarlo pasar</small></span></button>
@@ -466,6 +467,7 @@ details ul{margin:0;padding-left:20px}
 </div></section>
 <section id="t-logros" class="band hide"><div class="wrap">
 <div class="lvl" id="lvl"></div>
+<button class="anb" data-igo="1" style="margin:14px 0 0"><span aria-hidden="true">📸</span><span><b>Mi semana para Instagram</b><small>Una imagen para tu story con lo que has conseguido</small></span></button>
 <div class="card"><h3>Tu camino hacia los 80 kg</h3><p class="small mut" id="pathsub"></p><svg id="path" class="path" role="img" aria-label="Camino de evolución del peso"></svg></div>
 <div class="card"><h3>🏁 Fecha de llegada</h3><div id="eta"></div></div>
 <div class="card"><div class="row"><h3 style="flex:2 1 200px">Medallas</h3><span class="mut small" id="mcount" style="flex:0 0 auto"></span></div><div class="medals" id="medals"></div></div>
@@ -582,6 +584,8 @@ details ul{margin:0;padding-left:20px}
 #an .cue{min-height:50px;margin-top:14px;font:700 20px/1.25 'Bricolage Grotesque',sans-serif;color:#fff}#an .pg{height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:8px}#an .pg i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF7A59,#FAC775);transition:width .4s}
 #an .ct{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:#C9CCEA}#an .ct button{min-height:40px;padding:0 14px;font-size:14px}
 #an .big{font-size:68px;line-height:1.1}
+#an .igp{display:block;width:min(205px,52vw);aspect-ratio:9/16;margin:14px auto 0;border-radius:22px;background:#14162E;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.14)}
+#an .igc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}#an .igc button{min-height:44px;padding:0 14px;font-size:14px}#an .igc button[aria-pressed=true]{background:rgba(139,140,248,.38);border-color:#8B8CF8}#an .igc button[aria-pressed=false]{color:#A3A8CC}
 @media(max-height:700px){#an .st{width:82%;margin:10px auto 0}}
 .slq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}.slq button{margin:0;padding:0}
 #an{color-scheme:dark}#an .cls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;text-align:left}#an .cls div{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.3;color:#C9CCEA}#an .cls b{display:block;font-size:17px;color:#fff}#an .cls .y{background:rgba(25,181,165,.28)}
@@ -1012,7 +1016,7 @@ $('#now').addEventListener('click',e=>{const b=e.target.closest('[data-now]');if
  else if(a==='st'){const x=$('#cfstart');if(x){x.click();$('#cf').scrollIntoView({block:'center',behavior:MOVE?'smooth':'auto'})}}
  else if(a==='later'){const L=later(),k=today();Object.keys(L).forEach(i=>{if(!(L[i]>Date.now()))delete L[i]});L[k+d.id]=Date.now()+72e5;try{localStorage.setItem('miplan-later',JSON.stringify(L))}catch(x){}renderNow();toast('Volverá a salir aquí en 2 horas')}
 });
-setInterval(()=>{if(tab==='hoy'&&document.visibilityState==='visible'){renderNow();renderClb();renderAv()}},60000);
+setInterval(()=>{if(tab==='hoy'&&document.visibilityState==='visible'){renderNow();renderClb();renderIgb();renderAv()}},60000);
 /* Duelo semanal: tú contra tu semana pasada (o contra el 85 % del plan si aún no hay semana pasada) */
 const PTS=[['kcal','Calorías',1],['prot','Proteína',1],['steps','Pasos',1],['w','Peso',1],['tr','Entreno',2],['el','Elíptica',1]],WMAX=37;
 function dayPts(k){const r=S.days[k]||{},T=dayTot(k),st=S.settings,tr=Object.keys(S.sessions).some(x=>x.startsWith(k+'-')&&sesDone(x));return{kcal:T.k>0&&Math.abs(T.k-st.kcal)<=st.kcal*.1,prot:T.p>=st.prot,steps:stepsEq(r)>=st.steps,w:+r.weight>0,tr,el:tr&&!!r.elip}}
@@ -1113,7 +1117,7 @@ function renderEta(){
  el.innerHTML=`<div class="eta"><div><small>Con tu tendencia de 8 semanas</small>${down?`<b>${far(-E.m)?'Más de año y medio':`Entre el ${f(at(-E.fast))} y ${E.slow<-.05&&!far(-E.slow)?'el '+f(at(-E.slow)):'más adelante'}`}</b><p>Bajas unos ${n(-E.m)} kg por semana y te quedan ${n(E.rem)}.</p>`:`<b>Sin fecha por ahora</b><p>Tu peso está ${E.m>=.15?'subiendo un poco':'estable'}, sobre ${n(E.lvl)} kg, y te quedan ${n(E.rem)}. En cuanto vuelva a bajar, aquí saldrá la fecha.</p>`}</div><div><small>Si bajaras entre 0,3 y 0,5 kg por semana</small><b>Entre el ${f(at(.5))} y el ${f(at(.3))}</b><p>Es una cuenta orientativa, no un plan. El ritmo lo marca tu coach.</p></div></div><p class="small mut" style="margin:10px 0 0">Usa medias semanales, así que un mal pesaje suelto casi no la mueve.</p>`;
 }
 function renderHoy(){
- renderLuego();renderNow();renderClb();renderDuel();renderCarta();
+ renderLuego();renderNow();renderClb();renderIgb();renderDuel();renderCarta();
  try{renderAv()}catch(e){console.error(e)}
  renderWeek();
  renderMeas();
@@ -2449,6 +2453,8 @@ function avPlan(){
  if(r.trainDay&&String(r.trainDay)!=='4'&&!live&&!sesDone(k+'-'+r.trainDay))put('tr',k,(Z.tr.length>=3?hMed(Z.tr.map(x=>x.t)):1080)-30,`Hoy toca ${DN[r.trainDay].toLowerCase()}`,`${dN(r.trainDay)}, ${DAYS[r.trainDay].ex.length} ejercicios y después la elíptica.`);
  const ks=weekKeys(k),dom=ks[6],lg=ks.filter(d=>d<=k&&dayTot(d).k>0),ok=lg.filter(d=>Math.abs(dayTot(d).k-st.kcal)<=st.kcal*.1).length,W=weekly(),c=W[W.length-1],p=W[W.length-2];
  if(k===dom&&lg.length>=3&&c&&p&&c.d===ks[0]){const df=Math.round((c.v-p.v)*10)/10;put('dom',k,1230,'Tu semana, en una línea',`${ok} de ${lg.length} días en calorías. Media de peso: ${fmt(Math.round(c.v*10)/10)} kg (${df>0?'+':df<0?'−':'='}${df?fmt(Math.abs(df)):''} frente a la anterior).`)}
+ /* viernes: la story de la semana, con la misma regla que la ventana de la app (igWhen). El servidor solo admite avisos a 3 días vista */
+ const vi=ks[4];if(k<=vi&&at(vi,IGH)<now+25e7&&!(S.days[vi]||{}).ig)put('ig',vi,k===vi?igWhen():IGH,'Tu semana, lista para Instagram','Abre tu agenda y comparte la story con tus logros.');
  return o;
 }
 function avSync(){clearTimeout(AV.t);if(!cloud.on||!AV.dev)return;AV.t=setTimeout(async()=>{const L=avPlan(),j=JSON.stringify(L);if(j===AV.last)return;try{const q=await api('agenda/avisos',{method:'POST',body:JSON.stringify({items:L})});if(q.ok)AV.last=j}catch(e){}},1500)}
@@ -2472,6 +2478,93 @@ async function avOn(){
 async function avStop(){
  try{const g=await navigator.serviceWorker.getRegistration('/miagendafit/'),s=g&&await g.pushManager.getSubscription();if(s){const z=await api('agenda/push',{method:'DELETE',body:JSON.stringify({endpoint:s.endpoint})});if(!z.ok)throw 0;await s.unsubscribe()}AV.push='off';AV.dev=Math.max(0,(AV.dev||1)-1);renderAv();toast('Avisos quitados de este dispositivo')}catch(e){toast('No se han podido quitar')}
 }
+
+/* Story de los viernes: imagen 1080 × 1920 con los logros de la semana. Se dibuja en el propio móvil y se comparte con el menú del sistema;
+   una web no puede publicar sola en Instagram. El peso y la cintura solo salen si los activas. */
+const IGH=1140,IG={url:null,file:null,v:0};
+/* Minuto del viernes en que toca: tras el último entreno (con su elíptica, o 30 min si no la apuntas); sin entreno, a las 19:00;
+   con un entreno pendiente espera, como mucho hasta las 21:30 */
+function igWhen(){
+ const k=today(),r=S.days[k]||{},L=Object.values(S.sessions).filter(x=>x&&x.date===k),pend=L.some(x=>x.start&&!x.done)||(r.trainDay&&!sesDone(k+'-'+r.trainDay)),dn=L.filter(x=>x.done!==false&&x.ts);
+ if(pend)return 1290;if(!dn.length)return IGH;
+ const e=tsMin(Math.max(...dn.map(x=>x.ts)));return r.elip&&!r.elipStart?e:e+31;
+}
+function igItems(){
+ const k=today(),ks=weekKeys(k).filter(d=>d<=k),st=S.settings,o=[],R=d=>S.days[d]||{},sum=f=>ks.reduce((a,d)=>a+f(d),0);
+ const add=(id,e,v,l,ch,on=true)=>o.push({id,e,v,l,ch,on});
+ const ss=Object.values(S.sessions).filter(x=>x&&x.done!==false&&ks.includes(x.date)),min=ss.reduce((a,x)=>a+(+x.min||0),0);
+ if(ss.length)add('ent','🏋️',`${ss.length} ${ss.length===1?'entreno':'entrenos'}`,min?`${min>=60?Math.floor(min/60)+' h ':''}${min%60?min%60+' min ':''}de pesas`:'completados','Entrenos');
+ const vol=ss.reduce((a,x)=>a+Object.values(x.sets||{}).flat().reduce((b,z)=>b+(+z.kg||0)*(+z.r||0),0),0);
+ if(vol>=100)add('vol','💪',`${fmt(Math.round(vol))} kg`,'levantados, sumando todas las series','Kilos levantados');
+ /* récord: mejor que todo lo anterior a esta semana */
+ const pr=[...new Set(ss.flatMap(x=>Object.keys(x.sets||{})))].map(id=>{const h=exHistory(id),a=h.filter(x=>x.d<ks[0]).map(x=>x.v),b=h.filter(x=>x.d>=ks[0]).map(x=>x.v);return a.length&&b.length?{id,p:Math.round((Math.max(...b)/Math.max(...a)-1)*100)}:null}).filter(x=>x&&x.p>=1).sort((a,b)=>b.p-a.p);
+ if(pr.length)add('pr','📈',`+${pr[0].p} % de fuerza`,`récord en ${EXNAME[pr[0].id].replace(/ \(.*\)$/,'').replace(/^./,c=>c.toLowerCase())}`,'Récord');
+ const ps=sum(d=>stepsEq(R(d)));if(ps)add('st','👟',`${fmt(ps)} pasos`,`${fmt(Math.round(ps/ks.filter(d=>stepsEq(R(d))>0).length/100)*100)} de media al día`,'Pasos');
+ /* hoy solo cuenta si ya está cumplido: el día no ha terminado */
+ const days=f=>{const n=ks.filter(f).length,t=ks.filter(d=>d<k||f(d)).length;return[n,t]};
+ const [pn,pt]=days(d=>dayTot(d).p>=st.prot),[cn,ct]=days(d=>dayPts(d).kcal);
+ if(pn)add('prot','🥩',`Proteína ${pn} de ${pt}`,'días cumplidos','Proteína',pn/pt>=.6);
+ if(cn)add('kcal','🎯',`Dieta ${cn} de ${ct}`,'días dentro de mi plan','Dieta',cn/ct>=.6);
+ const rc=gameStats().streak;if(rc>=3)add('rac','🔥',`${rc} días de racha`,'cumpliendo mis objetivos','Racha');
+ const el=sum(d=>+R(d).elipMin||0);if(el)add('el','🚴',`${el} min`,'de elíptica','Elíptica',false);
+ const W=weekly(),lost=Math.round((90.1-W[W.length-1].v)*10)/10;if(lost>0)add('kg','⚖️',`−${fmt(lost)} kg`,'desde abril','Peso',false);
+ const ci=lastMeas('waist')??MEAS[0][2],cm=Math.round((105-ci)*10)/10;if(cm>0)add('cin','📏',`−${fmt(cm)} cm`,'de cintura desde abril','Cintura',false);
+ const c=st.ig||{};let n=0;return o.map(x=>({...x,on:(x.id in c?!!c[x.id]:x.on)&&++n<=6}));
+}
+const igRange=()=>{const a=parseD(weekKeys(today())[0]),b=parseD(today()),m=d=>d.toLocaleDateString('es-ES',{month:'long'});return a.getTime()===b.getTime()?`${b.getDate()} de ${m(b)}`:a.getMonth()===b.getMonth()?`Del ${a.getDate()} al ${b.getDate()} de ${m(b)}`:`Del ${a.getDate()} de ${m(a)} al ${b.getDate()} de ${m(b)}`};
+async function igDraw(L){
+ const H="'Bricolage Grotesque',system-ui,sans-serif",T="'DM Sans',system-ui,sans-serif",C='Caveat,"Segoe Print","Bradley Hand",cursive';
+ try{await Promise.race([Promise.all(['800 90px '+H,'500 40px '+T,'600 130px Caveat'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
+ g.fillStyle='#14162E';g.fillRect(0,0,1080,1920);
+ [[1080,60,900,'139,140,248',.62],[0,1800,820,'255,122,89',.42],[1080,1500,640,'25,181,165',.26]].forEach(([x,y,r,k,a])=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${k},${a})`);q.addColorStop(1,`rgba(${k},0)`);g.fillStyle=q;g.fillRect(0,0,1080,1920)});
+ const tx=(t,x,y,f,col,w)=>{let z=+f.match(/(\d+)px/)[1];g.font=f;while(w&&g.measureText(t).width>w&&z>24){z-=2;g.font=f.replace(/\d+px/,z+'px')}g.fillStyle=col;g.fillText(t,x,y)};
+ g.textBaseline='alphabetic';
+ tx(igRange(),80,300,'500 42px '+T,'#C9CCEA');
+ tx('Mi semana,',76,430,'800 136px '+H,'#fff');
+ g.save();g.translate(84,570);g.rotate(-.045);tx('sin excusas',0,0,'600 150px '+C,'#FF9A7E');g.restore();
+ /* Filas: entre y=650 y y=1490, lejos de los botones de Instagram */
+ const n=L.length,gap=22,h=Math.min(196,(840-gap*(n-1))/n),y0=650+(840-(h*n+gap*(n-1)))/2;
+ L.forEach((x,i)=>{const y=y0+i*(h+gap),r=h*.36,v=Math.min(70,h*.42),l=Math.min(38,h*.25);
+  g.fillStyle='rgba(255,255,255,.1)';g.beginPath();g.roundRect(80,y,920,h,44);g.fill();g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=2;g.stroke();
+  g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.arc(172,y+h/2,r,0,7);g.fill();
+  g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(r*1.05)}px ${T}`;g.fillStyle='#fff';g.fillText(x.e,172,y+h/2+r*.07);g.textAlign='left';g.textBaseline='alphabetic';
+  const b=y+h/2;tx(x.v,268,b+v*.02,`800 ${Math.round(v)}px ${H}`,'#fff',700);tx(x.l,270,b+v*.02+l*1.4,`500 ${Math.round(l)}px ${T}`,'#C9CCEA',700)});
+ tx('Mi Agenda Fit',80,1572,'700 40px '+H,'#fff');
+ g.font='800 48px '+H;const w=['pl','ai','ground'],W=w.map(t=>g.measureText(t).width);let X=1000-W.reduce((a,b)=>a+b,0);w.forEach((t,i)=>{g.fillStyle=i===1?'#8B8CF8':'#fff';g.fillText(t,X,1572);X+=W[i]});
+ return new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error('png')),'image/png'));
+}
+async function igPaint(){
+ const v=++IG.v,L=igItems(),on=L.filter(x=>x.on),q=s=>document.querySelector('#an '+s);
+ q('.igc').innerHTML=L.map(x=>`<button data-igt="${x.id}" aria-pressed="${x.on}">${x.on?'✓ ':''}${x.ch}</button>`).join('');
+ document.querySelectorAll('#an [data-igs]').forEach(b=>b.disabled=true);IG.file=null;if(!on.length)return;
+ try{const b=await igDraw(on);if(v!==IG.v||!q('.igp'))return;if(IG.url)URL.revokeObjectURL(IG.url);IG.url=URL.createObjectURL(b);IG.file=new File([b],`mi-semana-${today()}.png`,{type:'image/png'});
+  const im=q('.igp');im.src=IG.url;im.alt='Story con tu semana: '+on.map(x=>x.v+' '+x.l).join('; ');document.querySelectorAll('#an [data-igs]').forEach(b=>b.disabled=false)}
+ catch(e){toast('No se ha podido crear la imagen')}
+}
+function igOpen(){
+ if(!igItems().length){toast('Aún no hay nada apuntado esta semana');return}
+ const k=today();if(parseD(k).getDay()===5&&!(S.days[k]||{}).ig){dayRec(k).ig=Date.now();save('day',k)}
+ let sh=false;try{sh=!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]})}catch(e){}
+ anHTML(`<h3 id="ant" style="padding:0 44px;font-size:25px">Tu semana, en una story</h3><img class="igp" alt=""><div class="igc" role="group" aria-label="Qué sale en la imagen"></div><div class="op">${sh?'<button class="pri" data-igs="share" disabled>Compartir en Instagram</button>':''}<button ${sh?'':'class="pri" '}data-igs="save" disabled>Guardar imagen</button><button data-an="close">Ahora no</button></div><p style="font-size:14px">${sh?'En el menú que se abre, elige Instagram y después Historia.':'Guárdala y súbela a tu story desde Instagram.'}</p>`);
+ $('#an').classList.remove('hide');document.body.style.overflow='hidden';igPaint();renderIgb();
+}
+$('#an').addEventListener('click',async e=>{
+ const t=e.target.closest('[data-igt]'),b=e.target.closest('[data-igs]');
+ if(t){const id=t.dataset.igt,L=igItems(),x=L.find(y=>y.id===id);if(!x.on&&L.filter(y=>y.on).length>=6){toast('Caben seis: quita uno antes');return}if(x.on&&L.filter(y=>y.on).length===1){toast('Deja al menos uno');return}
+  S.settings.ig={...(S.settings.ig||{}),...Object.fromEntries(L.map(y=>[y.id,y.on])),[id]:!x.on};save('cfg','settings');await igPaint();const f=document.querySelector(`#an [data-igt="${id}"]`);if(f)f.focus({preventScroll:true});return}
+ if(!b||!IG.file)return;
+ if(b.dataset.igs==='share'){try{await navigator.share({files:[IG.file]})}catch(x){if(x&&x.name!=='AbortError')toast('No se ha podido compartir. Prueba con «Guardar imagen»')}}
+ else{const a=document.createElement('a');a.href=IG.url;a.download=IG.file.name;document.body.append(a);a.click();a.remove()}
+});
+function renderIgb(){const d=parseD(today()).getDay();$('#igb').innerHTML=d===5||d===6||d===0?`<button class="anb" data-igo="1" style="margin:14px 0 0"><span aria-hidden="true">📸</span><span><b>Tu semana para Instagram</b><small>La story con tus logros, lista para compartir</small></span></button>`:''}
+document.addEventListener('click',e=>{if(e.target.closest('[data-igo]'))igOpen()});
+function igTick(){
+ const k=today(),r=S.days[k]||{};if(parseD(k).getDay()!==5||r.ig||tsMin(Date.now())<igWhen()||document.visibilityState!=='visible')return;
+ if(ciOpen()||anOpen()||ddOpen()||nbOpen()||(N&&N.sleep)||RT||r.cardioStart||r.elipStart||Object.values(S.sessions).some(s=>s&&s.date===k&&s.start&&!s.done)||(document.activeElement&&document.activeElement.matches('input:not([type=checkbox]),textarea,select'))||document.querySelector('#acc:not(.hide)'))return;
+ if(igItems().length)igOpen();
+}
+setTimeout(igTick,5000);setInterval(igTick,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(igTick,3500)});
 
 lsLoad();renderAll();show(location.hash.slice(1)||'hoy');
 /* enlace directo a la nube, desde el widget: /miagendafit/?ir=dormir */
