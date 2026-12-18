@@ -250,7 +250,7 @@ button.sp{cursor:pointer}button.sp:hover{transform:none;filter:brightness(1.07)}
 .row > *{flex:1 1 140px}
 .res{margin-top:12px;padding:14px 16px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
 .ext{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.ext button{min-height:36px}
+.ext button{min-height:36px}.ext{flex-wrap:wrap}.rps{flex:1 0 100%;width:100%;min-height:44px;font-size:15px}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 details ul{margin:0;padding-left:20px}
 </style>
@@ -614,7 +614,7 @@ details ul{margin:0;padding-left:20px}
 #dd .box{width:min(560px,100%);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:light-dark(#fff,#15183A);border-radius:28px 28px 0 0;padding:0 18px;box-shadow:0 -16px 50px rgba(0,0,0,.35);animation:fin .25s ease}
 #dd .top{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:10px;margin:0 -18px;padding:20px 18px 12px;background:inherit}#dd .box>.top{background:light-dark(#fff,#15183A)}#dd .top div{flex:1;min-width:0}#dd .top h3{font-size:23px;text-transform:none}#dd .top p{margin:2px 0 0;font-size:14.5px;color:var(--mut)}#dd .top p b{color:var(--ink)}#dd .top button{flex:none;width:44px;min-height:44px;padding:0;border-radius:50%}
 #dd h4{margin:18px 0 8px;font-size:17px}#dd .r{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}#dd .r label{font-weight:600;font-size:15px}#dd .r select,#dd .r input{width:100%;min-width:0;min-height:48px}#dd .nt{grid-column:2;margin:-2px 0 4px;font-size:14px;color:var(--mut)}#dd .nt button{min-height:40px;padding:0 12px;margin-top:4px;font-size:14px}
-#dd .dx{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:15px}#dd .dx span{flex:1;min-width:0}#dd .dx button{width:44px;min-height:44px;padding:0}#dd .add{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px;gap:8px}#dd .add input{width:100%;min-width:0;min-height:48px}#dd .add button{grid-column:1/-1}
+#dd .dx{flex-wrap:wrap;display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:15px}#dd .dx span{flex:1;min-width:0}#dd .dx button{width:44px;min-height:44px;padding:0}#dd .add{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px;gap:8px}#dd .add input{width:100%;min-width:0;min-height:48px}#dd .add button{grid-column:1/-1}
 #dd .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:15px}#dd .ck input{width:22px;height:22px;flex:none}#dd .ft{position:sticky;bottom:0;margin:14px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));background:light-dark(#fff,#15183A)}#dd .ft button{width:100%;min-height:50px}@media(min-width:701px){#dd{align-items:center}#dd .box{border-radius:28px}}
 #ci h3{font-size:23px}#ci .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
 #ci .g button{display:grid;justify-items:center;gap:2px;padding:12px 4px;border-radius:18px;font-size:14px;line-height:1.2;border:1.5px solid var(--line);background:light-dark(#F4F5FB,#1D2148)}
@@ -880,6 +880,21 @@ const rawP=t=>{const l=t.toLowerCase(),m=l.match(/^([\d.,]+)/),n=/queso fresco/.
 /* ingredientes tal como se comen hoy, con los cambios. Las kcal se mantienen (son equivalentes) y la proteína se recalcula */
 function ingD(r,mid,o){const ig=ingr(o),w=((r||{}).sw||{})[mid];return w?ig.map((g,i)=>w[i]?{t:w[i],o:g.t,k:g.k,p:g.p*rawP(w[i])/(rawP(g.t)||1)}:g):ig}
 function dayTot(k){const r=S.days[k];if(!r)return{k:0,p:0};const m=allOpts();let kc=0,p=0;Object.entries(r.meals||{}).forEach(([mid,id])=>{const o=m[id];if(!o)return;kc+=o.k;p+=o.p;const ing=ingD(r,mid,o);if((r.sw||{})[mid]){const b=ingr(o);ing.forEach((g,i)=>p+=g.p-b[i].p)}skipped(r,mid).forEach(i=>{if(ing[i]){kc-=ing[i].k;p-=ing[i].p}})});(r.extras||[]).forEach(e=>{kc+=+e.k||0;p+=+e.p||0});return{k:kc,p}}
+/* Extras que sustituyen a una comida del plan. Lo que elijas (e.m) manda; si no, se deduce por la hora a la que lo apuntas,
+   o, en días pasados, porque solo falta esa comida. Cambia qué queda pendiente, nunca las calorías */
+const RW={desayuno:[360,720],comida:[765,1020],cena:[1170,1440]},RN={desayuno:'del desayuno',comida:'de la comida',snack:'del snack',cena:'de la cena'};
+function repl(k){
+ const r=S.days[k]||{},M=r.meals||{},o={},a={};
+ (r.extras||[]).forEach((e,i)=>{
+  if(e.m!=null){if(e.m&&!M[e.m])(o[e.m]=o[e.m]||[]).push(i);return}
+  let m=null;if(e.ts){const t=tsMin(e.ts);if(dkey(new Date(e.ts))===k)m=Object.keys(RW).find(w=>t>=RW[w][0]&&t<RW[w][1])}
+  if(!e.ts&&+e.k>=400&&(k<today()||tsMin(Date.now())>=1260)){const f=['comida','cena'].filter(w=>!M[w]);if(f.length===1)m=f[0]}
+  if(m&&!M[m])(a[m]=a[m]||[]).push(i)});
+ Object.keys(a).forEach(m=>{if(a[m].reduce((x,i)=>x+(+r.extras[i].k||0),0)>=300)o[m]=(o[m]||[]).concat(a[m])});
+ return o;
+}
+const eatM=k=>{const o={...((S.days[k]||{}).meals||{})};Object.keys(repl(k)).forEach(m=>o[m]=o[m]||'extra');return o};
+const rpSel=(k,i,at)=>{const R=repl(k),M=(S.days[k]||{}).meals||{},e=S.days[k].extras[i],c=Object.keys(R).find(m=>R[m].includes(i))||'';return`<select class="rps" ${at} data-i="${i}" aria-label="Qué comida sustituye ${esc(e.n)}"><option value="">Además de mis comidas</option>${Object.keys(RN).filter(m=>!M[m]).map(m=>`<option value="${m}"${c===m?' selected':''}>En lugar ${RN[m]}</option>`).join('')}</select>`};
 const stepsEq=r=>(+r.steps||0)+Math.round((+r.cardio||0)*230);
 const sesDone=key=>{const s=S.sessions[key];return !!s&&s.done!==false};
 const e1=(kg,r)=>kg>0?kg*(1+r/30):r;
@@ -937,11 +952,11 @@ const MIN4=[['desayuno','Desayuno','🥣',480,690],['comida','Comida','🍽️',
 const DN={1:'Pecho',2:'Espalda',3:'Pierna',4:'Full body'},dN=d=>String(d)==='4'?'Día extra':'Día '+d;
 const later=()=>{try{return JSON.parse(localStorage.getItem('miplan-later')||'{}')}catch(e){return{}}};
 function daySteps(){
- const k=today(),r=S.days[k]||{},st=S.settings,n=tsMin(Date.now()),Z=hTimes(),o=[],eat=r.meals||{},T=dayTot(k);
+ const k=today(),r=S.days[k]||{},st=S.settings,n=tsMin(Date.now()),Z=hTimes(),o=[],eat=eatM(k),T=dayTot(k);
  const usual=m=>Z.M[m].length>=3?hMed(Z.M[m]):null,key=k+'-'+r.trainDay,ss=S.sessions[key],live=Object.values(S.sessions).find(x=>x&&x.date===k&&x.start&&!x.done);
  if(live)return[{id:'live',e:'🏋️',t:'Entreno en marcha',d:`${dN(live.day)} · ${DN[live.day]||''}`,b:'Seguir',a:'tr',day:live.day}];
  /* hasta las 4:00 se ofrece cerrar lo de ayer */
- if(n<240){const y=addD(k,-1),R=S.days[y],f=R?MIN4.filter(m=>!(R.meals||{})[m[0]]).map(m=>m[1].toLowerCase()):[],q=R?luego(R).length:0;if(R&&(f.length||q)&&dayTot(y).k<st.kcal*.95)o.push({id:'ay',e:'🌙',t:'Termina el día de ayer',d:f.length?`Falta por apuntar: ${f.join(', ')}. Contará para ayer, aunque ya sea otro día.`:'Dejaste algo para luego. Si te lo has comido, contará para ayer.',b:'Completar ayer',a:'ay',s:'lo de ayer'})}
+ if(n<240){const y=addD(k,-1),R=S.days[y],f=R?MIN4.filter(m=>!eatM(y)[m[0]]).map(m=>m[1].toLowerCase()):[],q=R?luego(R).length:0;if(R&&(f.length||q)&&dayTot(y).k<st.kcal*.95)o.push({id:'ay',e:'🌙',t:'Termina el día de ayer',d:f.length?`Falta por apuntar: ${f.join(', ')}. Contará para ayer, aunque ya sea otro día.`:'Dejaste algo para luego. Si te lo has comido, contará para ayer.',b:'Completar ayer',a:'ay',s:'lo de ayer'})}
  if(n<720&&!(+r.weight))o.push({id:'w',e:'⚖️',t:'Pésate',d:'En ayunas y después del baño.',b:'Apuntar peso',a:'w',s:'pesarte'});
  if(n<840&&!(+r.sleep))o.push({id:'sl',e:'😴',t:'¿Cuánto has dormido?',d:'Las horas de esta noche, más o menos.',sl:1,s:'el sueño'});
  if(n<720&&parseD(k).getDay()===5&&!weekMeasured(k))o.push({id:'ms',e:'📏',t:'Toca medirte',d:'Cintura, brazo, cadera y muslo, en ayunas.',b:'Apuntar medidas',a:'ms',s:'las medidas'});
@@ -1004,7 +1019,7 @@ function renderClb(){
 $('#clb').addEventListener('click',e=>{if(e.target.closest('[data-cl]'))clOpen()});
 const nextDay=()=>{const L=Object.values(S.sessions).filter(x=>x&&x.done!==false&&x.date&&x.day!=='4').sort((a,b)=>a.date<b.date?1:-1)[0];return L?String(+L.day%3+1):'1'};
 function clOpen(){
- const k=today(),r=S.days[k]||{},st=S.settings,c=dayPts(k),T=dayTot(k),se=stepsEq(r),D=duel(k),tm=addD(k,1),R=S.days[tm]||{},tr=r.trainDay||c.tr,eat=r.meals||{};
+ const k=today(),r=S.days[k]||{},st=S.settings,c=dayPts(k),T=dayTot(k),se=stepsEq(r),D=duel(k),tm=addD(k,1),R=S.days[tm]||{},tr=r.trainDay||c.tr,eat=eatM(k);
  const it=[[c.kcal,'Calorías',T.k?fmt(Math.round(T.k)):'–'],[c.prot,'Proteína',T.p?Math.round(T.p)+' g':'–'],[c.steps,'Pasos',se?fmt(se):'–'],[c.w,'Peso',+r.weight?fmt(+r.weight)+' kg':'–'],...(tr?[[c.tr,'Entreno',c.tr?'Hecho':'Pendiente'],[c.el,'Elíptica',c.el?'Hecha':'Pendiente']]:[])],ok=it.filter(x=>x[0]).length;
  const miss=MIN4.filter(m=>!eat[m[0]]).map(m=>m[1].toLowerCase()),f=st.steps-se,dif=D.me-D.gh;
  const hint=miss.length?`Sin apuntar: ${miss.join(', ')}. Si lo has comido, añádelo antes de cerrar.`:f>0&&f<=2500?`Estás a ${fmt(f)} pasos: unos ${Math.ceil(f/230)} minutos andando.`:ok===it.length?'Todo cumplido. Hoy no se le puede pedir más.':ok>=it.length/2?'Más de la mitad del día en plan. Mañana, a por el resto.':'Un día flojo no cambia la tendencia. Mañana empiezas de cero.';
@@ -1276,7 +1291,7 @@ const anHTML=h=>{$('#an').innerHTML='<button class="x" data-an="close" aria-labe
 function anStart(){$('#an').classList.remove('hide');document.body.style.overflow='hidden';anHTML('<h3 id="ant">¿Hambre o antojo?</h3><p>Una pista: si te comerías ahora mismo un plato de pollo con verdura, es hambre. Si solo te vale una cosa concreta, es antojo.</p><div class="op"><button data-an="hambre">Tengo hambre</button><button data-an="antojo" class="pri">Es un antojo</button></div>')}
 function anClose(){$('#an').classList.add('hide');$('#an').innerHTML='';document.body.style.overflow='';AN.f=null}
 function anHungry(){
- const eat=(S.days[today()]||{}).meals||{},m=!eat.snack?'snack':(MIN4.find(x=>!eat[x[0]])||[])[0],N=m&&nextMeal(m);
+ const eat=eatM(today()),m=!eat.snack?'snack':(MIN4.find(x=>!eat[x[0]])||[])[0],N=m&&nextMeal(m);
  if(!N){anHTML('<h3 id="ant">Entonces, come algo</h3><p>Ya has apuntado todas las comidas de hoy, pero el hambre también cuenta. Toma algo sencillo, como un yogur o una fruta, y apúntalo.</p><p>Si te pasa a menudo, coméntaselo a tu coach: puede repartir mejor el día.</p><div class="op"><button data-an="extra" class="pri">Apuntar lo que coma</button><button data-an="close">Cerrar</button></div>');return}
  const x=N.top[0].o;anHTML(`<h3 id="ant">Entonces, toca comer</h3><p>El hambre no se aguanta. Te queda ${m==='snack'?'el snack':m==='cena'?'la cena':m==='comida'?'la comida':'el desayuno'} de hoy, y esta opción encaja:</p><p style="font-size:19px;color:#fff"><b>${esc(x.n)}</b><br><span style="font-size:15px;color:#C9CCEA">${x.k} kcal · ≈${x.p} g de proteína</span></p><div class="op"><button data-nx="${esc(x.id)}" data-m="${m}" class="pri">Apuntar esta</button><button data-an="dieta" data-mid="${m}">Ver otras</button></div>`);
 }
@@ -1767,17 +1782,19 @@ function renderDieta(){
  const left=st.kcal-T.k;$('#dleft').textContent=left>=0?`Te quedan ${Math.round(left)} kcal`:`${Math.round(-left)} kcal por encima`;
  const OPEN=window.MOPEN||(window.MOPEN=new Set());
  // Conserva la posición de cada carrusel al repintar (antes volvía a la primera opción)
- const SC={};document.querySelectorAll('#meals .opts[data-mid]').forEach(o=>SC[o.dataset.mid]=o.scrollLeft);
+ const RPL=repl(k),SC={};document.querySelectorAll('#meals .opts[data-mid]').forEach(o=>SC[o.dataset.mid]=o.scrollLeft);
  $('#meals').innerHTML=MEALS.filter(m=>!m.retired||(r.meals||{})[m.id]).map(m=>{
   const sel=(r.meals||{})[m.id];
   const so=sel&&allOpts()[sel],sk=skipped(r,m.id);
   // Comida ya apuntada: se minimiza para dejar paso a la siguiente
   if(so&&!OPEN.has(m.id)){const ig=ingD(r,m.id,so),kk=so.k-sk.reduce((a,i)=>a+(ig[i]?.k||0),0),pp=ig.reduce((a,g,i)=>a+(sk.includes(i)?0:g.p),0),cb=ig.filter((g,i)=>g.o&&!sk.includes(i));
    return`<div class="meal done"><div class="mdone"><span class="ck" aria-hidden="true">✓</span><div class="mt"><b>${esc(m.name)}</b><span>${esc(so.n)} · ${Math.round(kk)} kcal · ≈${Math.round(pp)} g prot.${cb.length?` · con ${cb.map(g=>esc(g.t)).join(', ')}`:''}${sk.length?` · sin ${sk.map(i=>esc((ig[i]||{}).t||'')).join(', ')}`:''}</span>${mhTag(r,m.id)}</div><button data-mopen="${m.id}" class="small">Cambiar</button></div></div>`}
+  const rp=!so&&!OPEN.has(m.id)?RPL[m.id]:null;
+  if(rp)return`<div class="meal done"><div class="mdone"><span class="ck" aria-hidden="true">✓</span><div class="mt"><b>${esc(m.name)}</b><span>En su lugar: ${rp.map(i=>esc(r.extras[i].n)).join(', ')} · ${Math.round(rp.reduce((a,i)=>a+(+r.extras[i].k||0),0))} kcal</span></div><button data-rpno="${m.id}" class="small">No la sustituye</button></div></div>`;
   const pick=so?`<div class="pick"><div class="small mut">Desmarca lo que no te comas y queda para luego. Toca un ingrediente para ver cómo se pesa y con ⇄ lo cambias.</div>`+ingD(r,m.id,so).map((g,i)=>{const off=sk.includes(i),cs=off?[]:cambios(ingr(so)[i].t,m.id),ky=m.id+'|'+i,op=SWO===ky&&cs.length,em=(EMO.find(([kk])=>g.t.toLowerCase().includes(kk))||[,'🍽️'])[1];return`<label class="${off?'off':''}"><input type="checkbox" data-sk="${m.id}" data-i="${i}" ${off?'':'checked'}><span aria-hidden="true">${em}</span><button type="button" class="t" data-inf="${ky}" aria-expanded="${INF===ky}">${esc(g.t)}${pMut(g.t)}${g.o?`<small>en vez de ${esc(g.o)}</small>`:''}</button><span class="kc">≈${Math.round(g.k)} kcal</span>${cs.length?`<button class="swb" data-swo="${ky}" aria-expanded="${!!op}" aria-label="Cambiar ${esc(ingName(g.t))} por un equivalente">⇄</button>`:'<i></i>'}</label>${INF===ky?`<p class="pn">⚖️ ${pNota(g.t)}</p>`:''}${op?`<div class="swx">${g.o?`<button data-sws="" data-ky="${ky}">↩ ${esc(g.o)}${pMut(g.o)}</button>`:''}${cs.filter(c=>c.t!==g.t).map(c=>`<button data-sws="${esc(c.t)}" data-ky="${ky}">${esc(c.t)}${pMut(c.t)}</button>`).join('')}</div>`:''}`}).join('')+(sk.length?`<p class="sv">Te guardas ≈${Math.round(sk.reduce((a,i)=>a+(ingr(so)[i]?.k||0),0))} kcal para más tarde.</p>`:'')+'</div>':'';
   return`<div class="meal"><div class="hd"><h3>${m.name}</h3><span class="hb"><button data-clear="${m.id}" class="small" ${sel?'':'hidden'}>Quitar</button>${sel?`<button data-mclose="${m.id}" class="small pri">Listo</button>`:''}</span></div>${m.note?`<p class="small mut" style="margin:2px 0 8px">${esc(m.note)}</p>`:''}<div class="opts" data-mid="${m.id}">`+mealOpts(m.id).map(o=>`<button class="opt" data-m="${m.id}" data-o="${esc(o.id)}" aria-pressed="${sel===o.id}"><span class="n">${esc(o.n)}</span>${o.it?ingList(o.it):ingList(o.n)}<span class="k"><span>${esc(o.k)} kcal</span><span class="p">≈${esc(o.p)} g prot.</span></span></button>`).join('')+'</div>'+pick+'</div>';
  }).join('');
- $('#exts').innerHTML=(r.extras||[]).map((e,i)=>`<div class="ext"><span>${esc(e.n)}${e.v?` · <span class="mut">${esc(e.v)}</span>`:''}</span><span>${esc(e.k)} kcal · ${esc(e.p)} g <button data-del="${i}" aria-label="Quitar">Quitar</button></span></div>`).join('')||'<p class="small mut">Nada fuera del plan hoy.</p>';
+ $('#exts').innerHTML=(r.extras||[]).map((e,i)=>`<div class="ext"><span>${esc(e.n)}${e.v?` · <span class="mut">${esc(e.v)}</span>`:''}</span><span>${esc(e.k)} kcal · ${esc(e.p)} g <button data-del="${i}" aria-label="Quitar">Quitar</button></span>${rpSel(k,i,'data-rp="1"')}</div>`).join('')||'<p class="small mut">Nada fuera del plan hoy.</p>';
  document.querySelectorAll('#meals .opts[data-mid]').forEach(o=>{const id=o.dataset.mid;if(SC[id]!=null){o.scrollLeft=SC[id];return}const b=o.querySelector('[aria-pressed=true]');if(b){const d=b.getBoundingClientRect().left-o.getBoundingClientRect().left;o.scrollLeft+=d-12}});
  renderNext();
 }
@@ -1792,6 +1809,8 @@ function bindDieta(){
  });
  $('#meals').addEventListener('change',e=>{const c=e.target;if(!c.dataset.sk)return;const k=today(),r=dayRec(k);snap(k);r.skip=r.skip||{};const a=new Set(r.skip[c.dataset.sk]||[]),i=+c.dataset.i;['late','nol'].forEach(f=>{const o=(r[f]||{})[c.dataset.sk];if(o)delete o[i]});c.checked?a.delete(i):a.add(i);r.skip[c.dataset.sk]=[...a].sort((x,y)=>x-y);if(!r.skip[c.dataset.sk].length)delete r.skip[c.dataset.sk];save('day',k);renderDieta();renderHoy()});
  $('#exa').addEventListener('click',()=>{const n=$('#exn').value.trim(),kk=+$('#exk').value,p=+$('#exp').value||0;if(!n||!kk){toast('Pon qué fue y sus kcal');return}const k=today(),r=dayRec(k);snap(k,'Añadido');(r.extras=r.extras||[]).push({n,k:kk,p,ts:Date.now()});$('#exn').value=$('#exk').value=$('#exp').value='';save('day',k);renderDieta();renderHoy()});
+ $('#exts').addEventListener('change',e=>{if(!e.target.dataset.rp)return;const k=today(),r=dayRec(k);snap(k,'Cambiado');r.extras[+e.target.dataset.i].m=e.target.value;save('day',k);renderDieta();renderHoy()});
+$('#meals').addEventListener('click',e=>{const b=e.target.closest('[data-rpno]');if(!b)return;const k=today(),r=dayRec(k);snap(k,'Vuelve a estar pendiente');(repl(k)[b.dataset.rpno]||[]).forEach(i=>r.extras[i].m='');save('day',k);renderDieta();renderHoy()});
  $('#exts').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;const k=today(),r=dayRec(k);snap(k,'Eliminado');r.extras.splice(+i,1);save('day',k);renderDieta();renderHoy()});
  $('#ca').addEventListener('click',()=>{const n=$('#cn').value.trim(),kk=+$('#ck').value,p=+$('#cp').value||0;if(!n||!kk){toast('Pon nombre y kcal');return}S.custom.push({id:'u'+Date.now(),meal:$('#cm').value,n,k:kk,p});$('#cn').value=$('#ck').value=$('#cp').value='';save('cfg','custom');renderDieta();toast('Opción guardada')});
 
@@ -2274,8 +2293,8 @@ function ddRender(){
  const k=DD,r=S.days[k]||{},e=r.meals||{},sk=ddSes(k),hecho=sk.find(sesDone),dow=parseD(k).getDay(),t=parseD(k).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),y=$('#dd .box')?$('#dd .box').scrollTop:0;
  const num=(f,l,o='')=>`<div class="r"><label for="${o||'dd'+f}">${l}</label><input id="${o||'dd'+f}" type="number" data-dn="${f}" inputmode="${f==='steps'||f==='cardio'?'numeric':'decimal'}" step="any" min="0" placeholder="–" value="${esc(r[f]??'')}"></div>`;
  $('#dd').innerHTML=`<div class="box"><div class="top"><div><h3 id="ddt">${k===today()?'Hoy, ':k===addD(today(),-1)?'Ayer, ':''}${esc(t)}</h3><p id="ddk">${ddTot()}</p></div><button data-d="x" aria-label="Cerrar">✕</button></div>
- <h4>Comidas</h4>${MEALS.filter(m=>!m.retired||e[m.id]).map(m=>{const sin=[...skipped(r,m.id)].length;return`<div class="r"><label for="ddm-${m.id}">${esc(m.name)}</label><select id="ddm-${m.id}" data-dm="${m.id}"><option value="">Sin apuntar</option>${mealOpts(m.id).map(o=>`<option value="${esc(o.id)}" ${e[m.id]===o.id?'selected':''}>${esc(o.n)} · ${o.k} kcal</option>`).join('')}</select>${e[m.id]&&sin?`<div class="nt">${sin===1?'Un ingrediente sin comer':sin+' ingredientes sin comer'}<br><button data-d="todo" data-m="${m.id}">Al final me lo comí todo</button></div>`:''}</div>`}).join('')}
- <h4>Fuera del plan</h4>${(r.extras||[]).map((x,i)=>`<div class="dx"><span>${esc(x.n)} · ${fmt(x.k)} kcal</span><button data-d="del" data-i="${i}" aria-label="Quitar ${esc(x.n)}">✕</button></div>`).join('')}<div class="add"><input id="ddn" placeholder="Qué comiste" aria-label="Qué comiste"><input id="ddkc" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calorías"><input id="ddpr" type="number" inputmode="numeric" placeholder="prot." aria-label="Gramos de proteína"><button data-d="add">Añadir</button></div>
+ <h4>Comidas</h4>${MEALS.filter(m=>!m.retired||e[m.id]).map(m=>{const sin=[...skipped(r,m.id)].length;return`<div class="r"><label for="ddm-${m.id}">${esc(m.name)}</label><select id="ddm-${m.id}" data-dm="${m.id}"><option value="">${(repl(k)[m.id]||[]).length?`En su lugar: ${esc(r.extras[repl(k)[m.id][0]].n)}`:'Sin apuntar'}</option>${mealOpts(m.id).map(o=>`<option value="${esc(o.id)}" ${e[m.id]===o.id?'selected':''}>${esc(o.n)} · ${o.k} kcal</option>`).join('')}</select>${e[m.id]&&sin?`<div class="nt">${sin===1?'Un ingrediente sin comer':sin+' ingredientes sin comer'}<br><button data-d="todo" data-m="${m.id}">Al final me lo comí todo</button></div>`:''}</div>`}).join('')}
+ <h4>Fuera del plan</h4>${(r.extras||[]).map((x,i)=>`<div class="dx"><span>${esc(x.n)} · ${fmt(x.k)} kcal</span><button data-d="del" data-i="${i}" aria-label="Quitar ${esc(x.n)}">✕</button>${rpSel(k,i,'data-rp="1"')}</div>`).join('')}<div class="add"><input id="ddn" placeholder="Qué comiste" aria-label="Qué comiste"><input id="ddkc" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calorías"><input id="ddpr" type="number" inputmode="numeric" placeholder="prot." aria-label="Gramos de proteína"><button data-d="add">Añadir</button></div>
  <h4>Movimiento y cuerpo</h4>${num('steps','Pasos','ddst')}${num('cardio','Cardio (min)')}${num('weight','Peso (kg)','ddw')}${num('sleep','Sueño (h)')}
  <div id="ddtr"><h4>Entreno</h4>${hecho?`<p style="margin:0 0 4px">✓ ${esc(dN(hecho.slice(11)))} terminado${S.sessions[hecho].man?' (sin series)':''}.</p>${S.sessions[hecho].man?'<button data-d="nses">Quitar entreno</button>':''}`:`<div class="r"><label for="ddd">Rutina</label><select id="ddd">${Object.keys(DAYS).map(d=>`<option value="${d}" ${String(r.trainDay||'')===d?'selected':''}>${esc(DAYS[d].t)}</option>`).join('')}</select></div><button data-d="ses">Sí, entrené</button>`}
  <label class="ck"><input type="checkbox" data-d2="elip" ${r.elip?'checked':''}> Elíptica hecha</label></div>
@@ -2283,6 +2302,7 @@ function ddRender(){
  <div class="ft"><button class="pri" data-d="x">Listo</button></div></div>`;$('#dd .box').scrollTop=y}
 const ddSave=()=>{save('day',DD);renderWeek()};
 $('#dd').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!DD)return;
+ if(d.rp){dayRec(DD).extras[+d.i].m=t.value;ddSave();ddRender();return}
  if(d.dm){const r=dayRec(DD),m=d.dm;r.meals=r.meals||{};if(t.value)r.meals[m]=t.value;else delete r.meals[m];['skip','late','nol','sw','mt'].forEach(f=>{if(r[f])delete r[f][m]});if(t.value)(r.mt=r.mt||{})[m]='';ddSave();ddRender()}
  else if(d.dn){const r=dayRec(DD),v=t.value===''?null:+t.value;if(v!=null&&(v<0||(d.dn==='weight'&&(v<30||v>300))||(d.dn==='sleep'&&v>16))){toast('Revisa ese dato');t.value=r[d.dn]??'';return}r[d.dn]=v;ddSave()}
  else if(d.d2==='elip'){dayRec(DD).elip=t.checked;ddSave()}});
@@ -2303,31 +2323,31 @@ bindHoy();bindDieta();bindEntreno();
 /* Lo que veo: mira todo lo apuntado cada vez que cambia algo y elige qué merece un mensaje. Son reglas, sin IA. */
 const AV={top:null,ai:null,busy:0,i:0},avGet=()=>{try{const v=JSON.parse(localStorage.getItem('miplan-av')||'{}');return v.d===today()?v:{d:today(),s:{}}}catch(e){return{d:today(),s:{}}}};
 const avSeen=id=>{const v=avGet();if(v.s[id])return;v.s[id]=Date.now();try{localStorage.setItem('miplan-av',JSON.stringify(v))}catch(e){}};
-/* Un extra grande cuenta como cena si se apuntó por la noche, o si no se sabe la hora y ya es de noche */
-const cenaDone=(r,n)=>!!(r.meals||{}).cena||(r.extras||[]).some(e=>+e.k>=400&&(e.ts?tsMin(e.ts)>=1170:n>=1260));
 function avisos(){
  const k=today(),r=S.days[k]||{},st=S.settings,T=dayTot(k),n=tsMin(Date.now()),o=[],f1=x=>fmt(Math.round(x*10)/10),kc=x=>fmt(Math.round(x)),y=addD(k,-1),Y=S.days[y]||{},TY=dayTot(y);
  const add=(id,p,e,t,d,b)=>o.push({id,p,e,t,d,b}),inR=t=>Math.abs(t.k-st.kcal)<=st.kcal*.1,hi=st.kcal*1.1,low=s=>s.charAt(0).toLowerCase()+s.slice(1);
- const ks=weekKeys(k),past=ks.filter(d=>d<k&&dayTot(d).k>0),cena=!cenaDone(r,n)?nextMeal('cena'):null,op=cena&&cena.top[0].o,opT=op?`${low(op.n)} (${op.k} kcal, ${op.p} g de proteína)`:'';
+ const ks=weekKeys(k),past=ks.filter(d=>d<k&&dayTot(d).k>0),cena=!eatM(k).cena?nextMeal('cena'):null,op=cena&&cena.top[0].o,opT=op?`${low(op.n)} (${op.k} kcal, ${op.p} g de proteína)`:'';
  const big=(r.extras||[]).filter(e=>+e.k>=400).sort((a,b)=>b.k-a.k)[0];
  /* Hoy */
  if(T.k>hi)add('over',98,'🧭',`Hoy vas por ${kc(T.k)} kcal`,`Son ${kc(T.k-st.kcal)} más que tu plan${big?`, sobre todo por «${big.n}»`:''}. ${op?`Si tienes hambre, cena igualmente algo de tu plan. `:''}Un día no cambia la tendencia: mañana, lo normal, sin recortar para compensar.`);
  else if(big&&op)add('big',96,'🍽️',`«${big.n}» ya está contado`,`Llevas ${kc(T.k)} kcal. ${st.kcal-T.k>=op.k*.9?`Para cenar te encaja ${opT}`:`Aun así, cena de tu plan: ${opT}. Pasarte un poco es mejor que saltártela`}.`,['Ver cenas','cena']);
+ else if(big&&(repl(k).cena||[]).length)add('big',96,'🍽️','Cuenta como tu cena',`Con «${big.n}» cierras el día en ${kc(T.k)} kcal. Si cenaste algo más, cámbialo en Dieta, en «Fuera del plan».`);
  const L14=[...Array(14)].map((_,i)=>addD(k,-1-i)).filter(d=>dayTot(d).k>0),ov=L14.filter(d=>dayTot(d).k>hi),ovC=ov.filter(d=>!((S.days[d].meals||{}).cena));
  if(op&&n>=960&&!big){const left=st.kcal-T.k,q=cena.rest>1;add('cena',94,'🌙','Elige ya la cena, antes de tener hambre',`${ovC.length>=2&&ovC.length>=ov.length*.6?`${ovC.length===ov.length?`Los ${ov.length} últimos días que te pasaste`:`${ovC.length} de los ${ov.length} últimos días que te pasaste`} no cenaste de tu plan. `:''}Te quedan ${kc(Math.max(0,left))} kcal${q?' para lo que falta del día':''}. Te encaja ${opT}.`,['Ver cenas','cena'])}
  if(T.p>=st.prot&&T.k<=hi)add('prot',52,'💪','Proteína del día, hecha',`Llevas ${kc(T.p)} g de ${st.prot}. Lo que queda puedes elegirlo por lo que te apetezca de tu plan.`);
  /* Ayer */
  if(TY.k>0&&n<960){
-  const falta=MIN4.filter(m=>!(Y.meals||{})[m[0]]);
+  const falta=MIN4.filter(m=>!eatM(y)[m[0]]);
   if(TY.k>hi)add('yover',86,'🌤️','Hoy, un día normal',`Ayer fueron ${kc(TY.k)} kcal, ${kc(TY.k-st.kcal)} por encima. No hace falta comer menos hoy: con volver a tu plan basta.`);
   else if(falta.length&&TY.k<st.kcal*.8)add('ymiss',84,'📝','Ayer parece incompleto',`Solo hay ${kc(TY.k)} kcal. Falta por apuntar: ${falta.map(m=>m[1].toLowerCase()).join(', ')}. Si lo completas, el resto de mensajes acertarán más.`,['Completar ayer','ayer']);
   else if(inR(TY)&&TY.p>=st.prot&&stepsEq(Y)>=st.steps)add('yfull',80,'✅','Ayer, pleno',`Calorías, proteína y pasos: ${kc(TY.k)} kcal, ${kc(TY.p)} g y ${kc(stepsEq(Y))} pasos. Repetir un día así vale más que uno perfecto.`);
  }
  /* Semana */
  if(past.length>=2){
-  const ok=past.filter(d=>inR(dayTot(d))).length,av=hAvg(past.map(d=>dayTot(d).k)),ml=past.reduce((a,d)=>a+MIN4.filter(m=>(S.days[d].meals||{})[m[0]]).length,0)/(past.length*4),ex=past.flatMap(d=>S.days[d].extras||[]).reduce((a,e)=>a+(+e.k||0),0);
+  const ok=past.filter(d=>inR(dayTot(d))).length,av=hAvg(past.map(d=>dayTot(d).k)),ml=past.reduce((a,d)=>a+MIN4.filter(m=>(S.days[d].meals||{})[m[0]]).length,0)/(past.length*4);
   if(ok===past.length)add('wk',74,'🎯',`${ok} de ${past.length} días en calorías`,`Media de ${kc(av)} kcal esta semana. Es justo lo que tiene que pasar para que el peso se mueva.`);
-  else if(ml>=.85&&ok/past.length<=.7)add('wk',82,'🔎','Comes tu plan, pero los extras no se ven',`Has hecho el ${Math.round(ml*100)} % de las comidas del plan, pero solo ${ok} de ${past.length} días quedan en calorías. Los extras suman ${kc(ex)} kcal esta semana y ese porcentaje no los cuenta.`);
+  else if(ml>=.8&&ok/past.length<=.7){const L=[...new Set(past.filter(d=>dayTot(d).k>hi).map(d=>(S.days[d].extras||[]).slice().sort((a,b)=>b.k-a.k)[0]).filter(Boolean).map(e=>low(e.n)))];
+   add('wk',82,'🔎',`${ok} de ${past.length} días en calorías`,`Haces casi todas las comidas de tu plan (${Math.round(ml*100)} %).${L.length?` Los días que te pasaste, lo que más sumó fue lo que comiste aparte: ${L.join(' y ')}.`:` Tu media es de ${kc(av)} kcal; tu plan son ${kc(st.kcal)}.`}`)}
   else add('wk',76,'📊',`${ok} de ${past.length} días en calorías`,`Esta semana llevas ${kc(av)} kcal de media; tu plan son ${kc(st.kcal)}. Intenta que hoy sea uno de los buenos.`);
  }
  let ps=0;for(let d=y;dayTot(d).k>0&&dayTot(d).p>=st.prot;d=addD(d,-1))ps++;
@@ -2386,7 +2406,7 @@ function avPlan(){
  const k=today(),r=S.days[k]||{},st=S.settings,now=Date.now(),n=tsMin(now),Z=hTimes(),o=[],at=(d,m)=>{const x=parseD(d);x.setMinutes(m);return x.getTime()},off=st.avOff||{};
  const put=(id,d,m,t,x)=>{const a=at(d,m);if(a>now)o.push({id:id+'-'+d,at:a,t,d:x})},hc=Math.max(1140,Math.min(1260,(Z.M.cena.length>=3?hMed(Z.M.cena):1260)-60));
  if(!(off.cena>k)){
-  if(!cenaDone(r,n)){const N=nextMeal('cena'),x=N&&N.top[0].o;if(x)put('cena',k,hc,'¿Ya sabes qué cenas?',`Te encaja: ${x.n}, ${x.k} kcal y ${x.p} g de proteína.`)}
+  if(!eatM(k).cena){const N=nextMeal('cena'),x=N&&N.top[0].o;if(x)put('cena',k,hc,'¿Ya sabes qué cenas?',`Te encaja: ${x.n}, ${x.k} kcal y ${x.p} g de proteína.`)}
   put('cena',addD(k,1),hc,'¿Ya sabes qué cenas?','Elígela ahora, antes de tener hambre, y apúntala.');
  }
  const live=Object.values(S.sessions).some(x=>x&&x.date===k&&x.start&&!x.done);
@@ -2572,7 +2592,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#aib');if(
 /* ¿Qué como ahora? — elige la opción del plan que mejor encaja con lo que queda hoy (sin IA) */
 function nextMeal(force){
  const MORDER=['desayuno','comida','snack','cena'];
- const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings,eaten=r.meals||{};
+ const k=today(),r=dayRec(k),T=dayTot(k),st=S.settings,eaten=eatM(k);
  const rest=MORDER.filter(m=>(m!=='pre'||r.trainDay)&&!eaten[m]);if(!rest.length)return null;
  const mid=force&&rest.includes(force)?force:rest[0],avgK=m=>{const o=mealOpts(m);return o.reduce((a,x)=>a+x.k,0)/o.length},avgP=m=>{const o=mealOpts(m);return o.reduce((a,x)=>a+x.p,0)/o.length};
  const kLeft=Math.max(0,st.kcal-T.k),pLeft=Math.max(0,st.prot-T.p),sumK=rest.reduce((a,m)=>a+avgK(m),0),sumP=rest.reduce((a,m)=>a+avgP(m),0);
@@ -2585,7 +2605,7 @@ function nextMeal(force){
 function renderNext(){
  const el=$('#nxt');if(!el)return;const N=nextMeal();
  if(N&&N.fruit!=null){el.innerHTML=`<h3>🍎 Tu fruta cuenta como snack extra</h3><p class="small mut" style="margin:4px 0 10px">Apuntaste «${esc(N.fname)}» aparte. Hoy entrenas, así que puede ser la fruta de tu snack extra (en lugar del plátano): cuenta dentro del plan y te queda solo la miel, unas 45 kcal.</p><div class="cbtns"><button class="pri" data-fx="${N.fruit}">Sí, es mi snack extra</button></div>`;return}
- if(!N){el.innerHTML=`<h3>🍽️ Día completo</h3><p class="small mut" style="margin:4px 0 0">Ya has apuntado todas las comidas del plan de hoy.</p>`;return}
+ if(!N){el.innerHTML=`<h3>🍽️ Día completo</h3><p class="small mut" style="margin:4px 0 0">Ya tienes apuntadas todas las comidas de hoy.</p>`;return}
  el.innerHTML=`<div class="row"><h3 style="flex:2 1 200px">🍽️ ¿Qué como ahora?</h3><span class="tag">${N.name}</span></div>
  <p class="small mut" style="margin:4px 0 0">Te quedan <b>${Math.round(N.kLeft)} kcal</b> y <b>${Math.round(N.pLeft)} g de proteína</b> para ${N.rest} ${N.rest===1?'comida':'comidas'}. Para ${N.name.toLowerCase()} lo ideal son unas ${Math.round(N.bK/10)*10} kcal y ${Math.round(N.bP)} g de proteína.</p>
  <div class="nxo">${N.top.map((x,i)=>`<div class="nxi${i?'':' best'}"><div><b>${i?'También encaja':'⭐ Mejor opción'}: ${esc(x.o.n)}</b><span class="small mut">${x.o.k} kcal · ≈${x.o.p} g prot. · ${x.why.join(', ')}</span></div><button data-nx="${esc(x.o.id)}" data-m="${N.mid}"${i?'':' class="pri"'}>Elegir</button></div>`).join('')}</div>`;
