@@ -399,6 +399,7 @@ details ul{margin:0;padding-left:20px}
  :root{--sab:max(16px,calc(env(safe-area-inset-bottom,0px) - 6px));--navh:calc(66px + var(--sab))}
  body{padding-bottom:var(--navh)}
  nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:50;padding:6px 12px var(--sab)}
+ body.tec nav{visibility:hidden;pointer-events:none}
  nav .wrap{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:4px;border-radius:26px;overflow:hidden;overflow:clip}
  nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:0 2px;font-size:11px;letter-spacing:-.01em}
  nav button::before{content:attr(data-ico);font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.7;transition:filter .2s,opacity .2s}
@@ -2322,6 +2323,22 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
  if(t===tab){scrollTo({top:0,behavior:MOVE?'smooth':'auto'});return}
  const top=()=>scrollTo({top:0,behavior:'instant'});location.hash=t;show(t);top();let toca=false;addEventListener('touchstart',()=>{toca=true},{once:true,passive:true});requestAnimationFrame(top);setTimeout(()=>{if(!toca&&tab===t)top()},90)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+/* iOS 26: tras cerrar el teclado, lo fijado abajo puede quedarse a media pantalla. Mientras se escribe la barra se esconde
+   y, al acabar, se vuelve a colocar: se quita y se pone, y la página se mueve 1 px para que el iPhone recalcule */
+(()=>{
+ if(!matchMedia('(pointer:coarse)').matches)return;
+ const V=window.visualViewport,nv=document.querySelector('nav'),C=document.body.classList;let toca=false,n=0,tm;
+ const esc=e=>!!e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(checkbox|radio|range|time|date|file|button)$/.test(e.type)))&&!e.readOnly;
+ const abierto=()=>V?V.height<innerHeight*.8:true;
+ const coloca=()=>{if(toca||esc(document.activeElement)||document.body.style.overflow==='hidden')return;const y=scrollY;nv.style.display='none';void nv.offsetHeight;nv.style.display='';scrollTo({top:y>0?y-1:1,behavior:'instant'});requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}))};
+ const fin=()=>{if(esc(document.activeElement)&&abierto())return;if(C.contains('tec')){C.remove('tec');n=0;[60,400].forEach(t=>setTimeout(coloca,t))}};
+ addEventListener('touchstart',()=>{toca=true;n=0},{passive:true});['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{toca=false},{passive:true}));
+ document.addEventListener('focusin',e=>{if(!esc(e.target))return;C.add('tec');setTimeout(()=>{if(!abierto())fin()},800)});
+ document.addEventListener('focusout',()=>setTimeout(fin,150));
+ if(V)V.addEventListener('resize',()=>{if(!abierto())setTimeout(fin,150)});
+ /* por si aun así queda desplazada: se revisa al terminar cada desplazamiento */
+ addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(V&&V.scale<1.02&&V.offsetTop>1&&n<3){n++;coloca()}},180)},{passive:true});
+})();
 $('#exsel').addEventListener('change',renderProg);
 const roC=new ResizeObserver(()=>{if(tab==='progreso')renderProg();if(tab==='logros')renderLogros()});roC.observe($('#path'));roC.observe($('#cw'));
 
