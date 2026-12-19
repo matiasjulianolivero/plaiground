@@ -2316,7 +2316,11 @@ function show(t){
  if(t==='habitos')renderHab();
  if(t==='logros')renderLogros();
 }
-document.querySelector('nav').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){location.hash=t;show(t)}});
+/* el menú siempre lleva arriba: al cambiar de pestaña, de golpe; si ya estás en ella, con desplazamiento suave.
+   Se repite un instante después porque el iPhone ignora el salto si la página aún se desliza por inercia */
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+ if(t===tab){scrollTo({top:0,behavior:MOVE?'smooth':'auto'});return}
+ const top=()=>scrollTo({top:0,behavior:'instant'});location.hash=t;show(t);top();let toca=false;addEventListener('touchstart',()=>{toca=true},{once:true,passive:true});requestAnimationFrame(top);setTimeout(()=>{if(!toca&&tab===t)top()},90)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $('#exsel').addEventListener('change',renderProg);
 const roC=new ResizeObserver(()=>{if(tab==='progreso')renderProg();if(tab==='logros')renderLogros()});roC.observe($('#path'));roC.observe($('#cw'));
