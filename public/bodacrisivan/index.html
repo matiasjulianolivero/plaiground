@@ -663,8 +663,8 @@ addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},
 const $=i=>document.getElementById(i);
 const gente=[['m_cristina','Cristina','La maestra',100],['m_ivan','Iván','El motocross',100],['k_yanira','Yanira','La judoca',82],['k_adara','Adara','La princesa',70],['k_yahir','Yahir','El superhéroe',68]];
 $('gente').innerHTML=gente.map(([i,n,r,h],k)=>`<button class="felt" type="button" data-k="${k}"><div class="fig"><img src="img/${i}.webp" style="height:${h}%" alt="${n}, muñeco de fieltro"></div><h3>${n}</h3><span>${r}</span><br><span class="ver">Abrir su cuento</span></button>`).join('');
-const pasos=[['e_iglesia','La ceremonia','El momento del sí, quiero. Pañuelos preparados.','19:30 h'],['e_sol','El cóctel','Al aire libre, entre jardines y brindis.'],['e_olivo','El banquete','Entrante, pescado, sorbete, carne y postre.'],['e_molino','El baile','Hasta que el cuerpo aguante.']];
-$('pasos').innerHTML=pasos.map(([i,t,d,h])=>`<div class="felt"><img src="img/${i}.webp" alt=""><h3>${t}</h3><p>${d}</p><span class="hora">${h||'Hora por confirmar'}</span></div>`).join('');
+const pasos=[['e_iglesia','La ceremonia','El momento del sí, quiero. Pañuelos preparados.','19:30 h','n_anillos'],['e_sol','El cóctel','Al aire libre, entre jardines y brindis.','','n_cervezas'],['e_olivo','El banquete','Entrante, pescado, sorbete, carne y postre.','','n_parrilla'],['e_molino','El baile','Hasta que el cuerpo aguante.','','n_altavoz']];
+$('pasos').innerHTML=pasos.map(([i,t,d,h,n])=>`<div class="felt"><img src="img/${i}.webp" data-nimg="img/${n}.webp" alt=""><h3>${t}</h3><p>${d}</p><span class="hora">${h||'Hora por confirmar'}</span></div>`).join('');
 const tar=[['Bungalow individual','85'],['Bungalow de dos habitaciones','125'],['Bungalow de tres habitaciones','150']].map(([t,p])=>[t.replace('individual','Individual').replace('de dos habitaciones','Dos habitaciones').replace('de tres habitaciones','Tres habitaciones'),p]);
 $('tarifas').innerHTML=`<div class="felt casa1"><img src="img/e_casa.webp" alt=""><ul>${tar.map(([t,p])=>`<li><span>${t.replace('Bungalow ','')}</span><b>${p} €<small>/noche</small></b></li>`).join('')}</ul></div>`;
 let txt='';
@@ -814,7 +814,7 @@ const DECO=[['familia','n_mando','right:3%;top:26px;width:clamp(80px,13vw,170px)
 let puestas=false;
 function decos(){if(puestas)return;puestas=true;DECO.forEach(([id,src,st,c])=>{const sec=document.getElementById(id);if(!sec)return;const im=document.createElement('img');im.src='img/'+src+'.webp';im.alt='';im.className='nv '+c;im.setAttribute('style',st);im.loading='lazy';sec.appendChild(im)})}
 function aplica(on){H.classList.toggle('novio',on);document.querySelectorAll('[data-nv]').forEach(e=>{if(e.dataset.or==null)e.dataset.or=e.textContent;e.textContent=on?e.dataset.nv:e.dataset.or});dispatchEvent(new CustomEvent('novio',{detail:on}));B.setAttribute('aria-pressed',on);B.title=on?'Volver a la versión de Cris':'Cambiar a la Novio Edition';
- SW.forEach(([q,a,b])=>document.querySelectorAll(q).forEach(im=>{im.src=on?b:a;im.removeAttribute('srcset')}));if(on)decos();
+ document.querySelectorAll('img[data-nimg]').forEach(im=>{if(!im.dataset.oimg)im.dataset.oimg=im.getAttribute('src');im.src=on?im.dataset.nimg:im.dataset.oimg});SW.forEach(([q,a,b])=>document.querySelectorAll(q).forEach(im=>{im.src=on?b:a;im.removeAttribute('srcset')}));if(on)decos();
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=on?'#1E1336':'#FBF3E6'}
 aplica(H.classList.contains('novio'));
 B.addEventListener('click',()=>{const on=!H.classList.contains('novio');aplica(on);try{localStorage.setItem('novio',on?'1':'0')}catch(e){}});
