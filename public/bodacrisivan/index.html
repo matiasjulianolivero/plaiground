@@ -609,7 +609,7 @@ addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},
 <script>
 {
 const $=i=>document.getElementById(i);
-const gente=[['m_cristina','Cristina','La maestra',100],['m_ivan','Iván','El motocross',100],['k_yanira','Yanira','La judoca',82],['k_adara','Adara','La princesa',70],['k_yahir','Yahir','El superhéroe',58]];
+const gente=[['m_cristina','Cristina','La maestra',100],['m_ivan','Iván','El motocross',100],['k_yanira','Yanira','La judoca',82],['k_adara','Adara','La princesa',70],['k_yahir','Yahir','El superhéroe',68]];
 $('gente').innerHTML=gente.map(([i,n,r,h],k)=>`<button class="felt" type="button" data-k="${k}"><div class="fig"><img src="img/${i}.webp" style="height:${h}%" alt="${n}, muñeco de fieltro"></div><h3>${n}</h3><span>${r}</span><br><span class="ver">Abrir su cuento</span></button>`).join('');
 const pasos=[['e_iglesia','La ceremonia','El momento del sí, quiero. Pañuelos preparados.'],['e_sol','El cóctel','Al aire libre, entre jardines y brindis.'],['e_olivo','El banquete','Entrante, pescado, sorbete, carne y postre.'],['e_molino','El baile','Hasta que el cuerpo aguante.']];
 $('pasos').innerHTML=pasos.map(([i,t,d])=>`<div class="felt"><img src="img/${i}.webp" alt=""><h3>${t}</h3><p>${d}</p><span class="hora">Hora por confirmar</span></div>`).join('');
