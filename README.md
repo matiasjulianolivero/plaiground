@@ -45,3 +45,10 @@ App personal de entreno y dieta, fuera del menú y con `noindex`. Sin sesión gu
 - **Límites**: 10 perfiles y 8 escaneos por IP y día (`radar_usage`, IP cifrada) y el tope global diario de llamadas a la IA que comparte con el AI Brand Barometer (`aibb_usage`, `AIBB_DAILY_CALLS`). `RADAR_PROBE_BUDGET` (por defecto 40) limita las peticiones para descubrir páginas de empleo en cada escaneo.
 - **Sin `GEMINI_API_KEY`**: modo demo (perfil y afinidad por reglas; el PDF necesita la IA, el texto pegado no).
 
+
+## Boda de Cris & Iván (`/bodacrisivan/`)
+
+Web de la boda (fuera del menú, con `noindex`). El árbol de los deseos y la lista de canciones se guardan sin cuenta en D1 (`src/boda.js`):
+
+- `GET/POST /api/boda/deseos` (`{ nombre, texto }`) y `GET/POST /api/boda/canciones` (`{ nombre, temas: [{ t, a }] }`, hasta 6; quien reenvía cambia su lista con la clave que guarda su navegador).
+- Límite de 8 envíos por hora y por IP. El dueño puede borrar una entrada con `DELETE /api/boda/deseos/:id` o `/api/boda/canciones/:id` (con sesión iniciada).
