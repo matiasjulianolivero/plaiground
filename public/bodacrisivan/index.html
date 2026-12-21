@@ -521,11 +521,7 @@ footer h2{color:var(--vd)}
 footer img{height:120px;width:auto}
 footer p{margin:10px 0 0}
 </style>
-<footer><div class="wrap">
-<img src="img/e_corazon.webp" width="182" height="166" alt="">
-<h2 style="margin-top:12px">Nos vemos en Villacañas</h2>
-<p>Con mucho cariño, Cristina, Iván, Yanira, Adara y Yahir</p>
-</div></footer>
+
 <style>
 .altar{position:relative;height:520vh;background:#C2D3DB}
 .altar .fija{position:sticky;top:var(--nt,0px);height:calc(100vh - var(--nt,0px) - var(--nb,0px));height:calc(var(--vh,100svh) - var(--nt,0px) - var(--nb,0px));overflow:hidden;container-type:size}
@@ -533,7 +529,7 @@ footer p{margin:10px 0 0}
 .altar .caja>img{position:absolute;display:block;height:auto;will-change:left,top,width,opacity,transform;pointer-events:none}
 .altar .caja>img.fondo{left:0;top:0;width:100%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent)}
 .altar .fija{background:url(img/b_ladoL.webp) left top/51% 100% no-repeat,url(img/b_ladoR.webp) right top/51% 100% no-repeat}
-@media(max-width:699px){.altar{background:#BCCFD7}.altar .fija{background:linear-gradient(#BCCFD7,#C0D1D8)}.altar .caja>img.fondo{-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 98.5%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 98.5%,transparent)}.altar .caja{background:linear-gradient(transparent 90%,#A7BA7D)}}
+@media(max-width:699px){.altar .fija{background:#9CC66F}.altar .caja{width:max(100cqw,calc(100cqh * 9 / 16));aspect-ratio:9/16}.altar .caja>img.fondo{-webkit-mask-image:none;mask-image:none}}
 .altar .rot{position:absolute;left:50%;top:max(14px,4vh);transform:translateX(-50%);z-index:999;background:#FFF6E8;border-radius:20px;padding:8px 20px;font:600 clamp(16px,2.2vw,22px) Fredoka,sans-serif;color:var(--tc);box-shadow:0 4px 0 #E3C9B8;outline:2px dashed rgba(110,139,61,.45);outline-offset:-6px;white-space:nowrap;transition:opacity .3s}
 .altar .pista2{position:absolute;left:50%;bottom:max(16px,4vh);transform:translateX(-50%);z-index:999;font:600 15px Fredoka,sans-serif;color:#fff;background:rgba(60,45,30,.45);padding:6px 14px;border-radius:16px;transition:opacity .4s}
 .altar .barra{position:absolute;left:0;top:0;height:5px;background:var(--tc);z-index:999;width:0}
@@ -549,25 +545,40 @@ const caja=document.getElementById('acaja'),sec=document.getElementById('altar')
 const B={b_arco:[-1.7,-.1,1.7,3.75],b_girasol:[-.45,-.1,.45,1.6],b_novio:[-.6,-.1,.6,1.75],b_novia:[-.8,-.1,.8,1.85],b_yahir:[-.6,-.1,.6,1.75],b_yanira:[-.7,-.1,.7,1.75],b_adara:[-.7,-.1,.7,1.75],b_corazon:[-.5,-.5,.5,.5],b_petalo:[-.12,-.1,.12,.1],
  b_perro0:[-.62,-.05,.66,.92],b_perro1:[-.62,-.05,.66,.92],b_perro2:[-.55,-.05,.65,.92],b_perro3:[-.72,-.05,.8,.95],b_perro4:[-.66,-.05,.9,1.05]};
 for(let k=0;k<8;k++)B['b_inv'+k]=[-.6,-.1,.6,1.7];
-const A=[];
+const A=[],fondo=caja.querySelector('.fondo');let W=[-8,16,4.5,9],modo='';
 const actor=(src,kf,o={})=>{const im=document.createElement('img');im.src='img/'+src+'.webp';im.alt='';caja.append(im);A.push({im,b:B[src],kf,flip:o.flip,bob:o.bob,rot:o.rot});};
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const crece=(x,y,s,p0,p1)=>[[0,x,y,0,0],[p0,x,y,0,0],[p1,x,y,s,1]];
-actor('b_arco',[[0,0,.3,0,0],[.03,0,.3,.2,0],[.16,0,.3,1.05,1]]);
-const gs=[];for(let i=0;i<7;i++){gs.push([-3.2-i*.75,.55+(i%2)*.12,.55],[3.2+i*.75,.55+(i%2)*.12,.55])}
-gs.push([-6.4,-1.6,1.05],[6.4,-1.6,1.05],[-7.5,-1.9,1.1],[7.5,-1.9,1.1],[-6.9,-3.9,1.6],[6.9,-3.9,1.6]);
-gs.forEach(([x,y,s],i)=>actor('b_girasol',crece(x,y,s,.01+i*.006,.06+i*.006)));
-const inv=[[-2.25,-.15,.85],[2.25,-.15,.85],[-3.4,-.25,.85],[3.4,-.25,.85],[-2.9,-1.55,1.15],[2.9,-1.55,1.15],[-4.4,-1.6,1.15],[4.4,-1.6,1.15]];
-inv.forEach(([x,y,s],i)=>{const p0=.2+i*.022;actor('b_inv'+i,[[0,x,y-.6,s,0],[p0,x,y-.6,s,0],[p0+.06,x,y,s,1]])});
-const dogs=[['b_perro0',-1.95,-3.75,1.05,-1],['b_perro1',2.05,-3.7,1.05,1],['b_perro2',-3.0,-3.1,1.2,-1],['b_perro3',3.25,-3.0,1.35,1],['b_perro4',-4.1,-3.95,1.5,-1]];
-dogs.forEach(([src,x,y,s,side],i)=>{const p0=.4+i*.03;actor(src,[[0,side*-10,y,s,1],[p0,side*-10,y,s,1],[p0+.1,x,y,s,1]],{flip:side>0,bob:[p0,p0+.1]})});
-actor('b_novio',[[0,.62,.35,.95,0],[.6,.62,-.1,.95,0],[.64,.62,.35,.95,1],[.9,.62,.35,.95,1],[.96,.5,.35,.95,1]],{rot:[[.9,0],[.96,-5]]});
-actor('b_yahir',[[0,0,-8.5,1.7,1],[.6,0,-8.5,1.7,1],[.76,1.45,.05,.78,1]],{bob:[.6,.76]});
-actor('b_yanira',[[0,-.35,-8.5,1.8,1],[.63,-.35,-8.5,1.8,1],[.79,-1.6,.0,.8,1]],{bob:[.63,.79]});
-actor('b_adara',[[0,.4,-8.5,1.7,1],[.65,.4,-8.5,1.7,1],[.8,-2.15,-.15,.72,1]],{bob:[.65,.8]});
-for(let i=0;i<14;i++){const t=i/13,y=-4.2+t*4.3,x=(i%2?.35:-.35)*(1-t*.6),p=.64+t*.14;actor('b_petalo',[[0,x,y,0,0],[p,x,y,0,0],[p+.02,x,y,1.3-.7*t,1]],{rot:[[0,(i*47)%180],[1,(i*47)%180]]})}
-actor('b_novia',[[0,0,-9,2.0,1],[.68,0,-9,2.0,1],[.73,0,-4.2,1.75,1],[.9,-.5,.33,.95,1],[.96,-.4,.33,.95,1]],{bob:[.7,.9],rot:[[.9,0],[.96,5]]});
-[[-.1,2.2],[.5,2.5],[-.7,2.6],[.2,3.0],[1.0,2.9],[-1.1,3.1]].forEach(([x,y],i)=>{const p=.92+i*.012;actor('b_corazon',[[0,0,1.6,0,0],[p,0,1.6,0,0],[p+.05,x,y,.42+(i%3)*.1,1]])});
+function monta(){
+ const m=matchMedia('(max-width:699px)').matches?'m':'d';if(m===modo)return;modo=m;
+ A.forEach(a=>a.im.remove());A.length=0;
+ const M=m==='m';W=M?[-4.5,9,7.5,16]:[-8,16,4.5,9];fondo.src=M?'img/b_plateM.webp':'img/b_plate.webp';
+ const L=M?{arco:[0,2.3,1.25],
+   gs:[[-1.9,3.05,.42],[1.9,3.05,.42],[-2.6,3.2,.42],[2.6,3.15,.42],[-3.3,3.0,.45],[3.3,3.05,.45],[-4.0,3.1,.45],[4.0,3.1,.45],[-4.1,-5.2,1.1],[4.1,-3.5,1.0],[-4.15,-.6,.8],[4.15,-.4,.8]],
+   inv:[[-2.85,.3,1.0],[2.85,.3,1.0],[-3.7,1.5,.85],[3.7,1.5,.85],[-2.55,-2.0,1.3],[2.55,-2.0,1.3],[-3.75,-2.2,1.2],[3.75,-2.2,1.2]],
+   dogs:[['b_perro0',-2.9,-4.3,1.25,-1],['b_perro1',2.9,-4.6,1.25,1],['b_perro2',-3.0,-6.3,1.35,-1],['b_perro3',2.8,-7.4,1.55,1],['b_perro4',-2.75,-8.4,1.6,-1]],lejos:7,
+   novio:[.55,2.4,1.1],yahir:[1.65,2.05,.92],yanira:[-1.7,2.0,.95],adara:[-2.5,1.8,.85],abajo:-13,
+   novia:[[0,0,-13,1.9,1],[.68,0,-13,1.9,1],[.73,0,-7.4,1.7,1],[.9,-.55,2.38,1.1,1],[.96,-.42,2.38,1.1,1]],
+   pet:[-8,10.2],cor:[[-.1,5.3],[.6,5.7],[-.8,5.8],[.2,6.3],[1.1,6.2],[-1.2,6.4]],corY:4.5}
+ :{arco:[0,.3,1.05],
+   gs:(()=>{const g=[];for(let i=0;i<7;i++){g.push([-3.2-i*.75,.55+(i%2)*.12,.55],[3.2+i*.75,.55+(i%2)*.12,.55])}g.push([-6.4,-1.6,1.05],[6.4,-1.6,1.05],[-7.5,-1.9,1.1],[7.5,-1.9,1.1],[-6.9,-3.9,1.6],[6.9,-3.9,1.6]);return g})(),
+   inv:[[-2.25,-.15,.85],[2.25,-.15,.85],[-3.4,-.25,.85],[3.4,-.25,.85],[-2.9,-1.55,1.15],[2.9,-1.55,1.15],[-4.4,-1.6,1.15],[4.4,-1.6,1.15]],
+   dogs:[['b_perro0',-1.95,-3.75,1.05,-1],['b_perro1',2.05,-3.7,1.05,1],['b_perro2',-3.0,-3.1,1.2,-1],['b_perro3',3.25,-3.0,1.35,1],['b_perro4',-4.1,-3.95,1.5,-1]],lejos:10,
+   novio:[.62,.35,.95],yahir:[1.45,.05,.78],yanira:[-1.6,0,.8],adara:[-2.15,-.15,.72],abajo:-8.5,
+   novia:[[0,0,-9,2.0,1],[.68,0,-9,2.0,1],[.73,0,-4.2,1.75,1],[.9,-.5,.33,.95,1],[.96,-.4,.33,.95,1]],
+   pet:[-4.2,4.3],cor:[[-.1,2.2],[.5,2.5],[-.7,2.6],[.2,3.0],[1.0,2.9],[-1.1,3.1]],corY:1.6};
+ const[ax,ay,as]=L.arco;actor('b_arco',[[0,ax,ay,0,0],[.03,ax,ay,.2,0],[.16,ax,ay,as,1]]);
+ L.gs.forEach(([x,y,s],i)=>actor('b_girasol',crece(x,y,s,.01+i*.006,.06+i*.006)));
+ L.inv.forEach(([x,y,s],i)=>{const p0=.2+i*.022;actor('b_inv'+i,[[0,x,y-.6,s,0],[p0,x,y-.6,s,0],[p0+.06,x,y,s,1]])});
+ L.dogs.forEach(([src,x,y,s,side],i)=>{const p0=.4+i*.03;actor(src,[[0,side*-L.lejos,y,s,1],[p0,side*-L.lejos,y,s,1],[p0+.1,x,y,s,1]],{flip:side>0,bob:[p0,p0+.1]})});
+ const[nx,ny,ns]=L.novio;actor('b_novio',[[0,nx,ny,ns,0],[.6,nx,ny-.45,ns,0],[.64,nx,ny,ns,1],[.9,nx,ny,ns,1],[.96,nx-.12,ny,ns,1]],{rot:[[.9,0],[.96,-5]]});
+ const nin=(src,f,x0,p0,p1)=>actor(src,[[0,x0,L.abajo,1.7,1],[p0,x0,L.abajo,1.7,1],[p1,...f,1]],{bob:[p0,p1]});
+ nin('b_yahir',L.yahir,0,.6,.76);nin('b_yanira',L.yanira,-.35,.63,.79);nin('b_adara',L.adara,.4,.65,.8);
+ for(let i=0;i<14;i++){const t=i/13,y=L.pet[0]+t*L.pet[1],x=(i%2?.35:-.35)*(1-t*.6),p=.64+t*.14;actor('b_petalo',[[0,x,y,0,0],[p,x,y,0,0],[p+.02,x,y,1.3-.7*t,1]],{rot:[[0,(i*47)%180],[1,(i*47)%180]]})}
+ actor('b_novia',L.novia,{bob:[.7,.9],rot:[[.9,0],[.96,5]]});
+ L.cor.forEach(([x,y],i)=>{const p=.92+i*.012;actor('b_corazon',[[0,0,L.corY,0,0],[p,0,L.corY,0,0],[p+.05,x,y,.42+(i%3)*.1,1]])});
+}
+monta();
 const rot=[[0,'El campo de girasoles'],[.19,'Llegan los invitados'],[.38,'¡Llegan los perretes!'],[.58,'Yahir trae los anillos'],[.64,'Yanira y Adara tiran pétalos'],[.69,'¡Ahí viene la novia!'],[.9,'¡Sí, quiero! 💍']];
 const lerp=(a,b,t)=>a+(b-a)*t;
 function val(kf,p){if(p<=kf[0][0])return kf[0];for(let i=1;i<kf.length;i++){if(p<=kf[i][0]){const a=kf[i-1],b=kf[i],t=ease((p-a[0])/(b[0]-a[0]||1));return [p,lerp(a[1],b[1],t),lerp(a[2],b[2],t),lerp(a[3],b[3],t),lerp(a[4],b[4],t)]}}return kf[kf.length-1]}
@@ -575,7 +586,7 @@ function pinta(p){
  A.forEach(a=>{const[,X,Y0,S,O]=val(a.kf,p);let Y=Y0;
   if(a.bob&&p>a.bob[0]&&p<a.bob[1])Y+=.09*Math.abs(Math.sin((p-a.bob[0])*220));
   const[x0,y0,x1,y1]=a.b,im=a.im;
-  im.style.left=((X+x0*S+8)/16*100)+'%';im.style.top=((4.5-(Y+y1*S))/9*100)+'%';im.style.width=((x1-x0)*Math.max(S,.0001)/16*100)+'%';im.style.opacity=O;
+  im.style.left=((X+x0*S-W[0])/W[1]*100)+'%';im.style.top=((W[2]-(Y+y1*S))/W[3]*100)+'%';im.style.width=((x1-x0)*Math.max(S,.0001)/W[1]*100)+'%';im.style.opacity=O;
   im.style.zIndex=Math.round(1000-Y*50);
   let r=0;if(a.rot)r=val(a.rot.map(([q,v])=>[q,v,0,0,0]),p)[1];
   im.style.transform=(a.flip?'scaleX(-1) ':'')+(r?`rotate(${r}deg)`:'');im.style.transformOrigin='50% 100%'});
@@ -585,9 +596,15 @@ const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pend=false;
 const nav=document.querySelector('nav');const mide=()=>{const r=nav.getBoundingClientRect(),fijo=getComputedStyle(nav).position==='fixed'&&r.top>innerHeight/2;sec.style.setProperty('--nt',fijo?'0px':r.height+'px');sec.style.setProperty('--nb',fijo?r.height+'px':'0px');sec.style.setProperty('--vh',innerHeight+'px')};mide();addEventListener('resize',mide);
 const lee=()=>{pend=false;const r=sec.getBoundingClientRect(),tot=r.height-innerHeight;pinta(quieto?1:Math.min(1,Math.max(0,-r.top/(tot||1))))};
-addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},{passive:true});addEventListener('resize',lee);lee();
+addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},{passive:true});addEventListener('resize',()=>{monta();lee()});lee();
 }
 </script>
+<footer><div class="wrap">
+<img src="img/e_corazon.webp" width="182" height="166" alt="">
+<h2 style="margin-top:12px">Nos vemos en Villacañas</h2>
+<p>Con mucho cariño, Cristina, Iván, Yanira, Adara y Yahir</p>
+</div></footer>
+
 
 <script>
 {
