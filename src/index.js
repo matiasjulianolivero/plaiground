@@ -1,5 +1,6 @@
 import { createAibb } from './aibb.js';
 import { createRadar } from './radar.js';
+import { createBoda } from './boda.js';
 import { avisosApi, avisosRun, avisosDelete } from './avisos.js';
 import { track, metricsAdmin, METRICS_SCHEMA } from './metrics.js';
 import { crmTrack, linkVisitor, logEmail, crmApi, CRM_SCHEMA } from './crm.js';
@@ -564,6 +565,7 @@ async function nlPoll(env, i) {
 
 let aibb = null;
 let radar = null;
+let boda = null;
 /* ---------- handlers ---------- */
 // Crea un enlace de acceso de un solo uso y lo envía (usado también por el AI Brand Barometer)
 async function issueLoginLink(env, base, email, lang, ip, aibb) {
@@ -885,6 +887,7 @@ async function api(req, env, url, ctx) {
     const r = await env.DB.prepare('DELETE FROM metrics_daily WHERE day < ?').bind(today).run();
     return json({ ok: true, from: today, deleted: (r.meta && r.meta.changes) || 0 });
   }
+  if (pathname.startsWith('/api/boda/')) { boda = boda || createBoda({ json, readJson, randomToken, sha256, currentUser, isOwner }); return boda(req, env, url, pathname, m); }
   if (pathname.startsWith('/api/radar/')) { radar = radar || createRadar({ json, sha256 }); return radar(req, env, url, pathname, m); }
   if (pathname.startsWith('/api/aibb/')) { aibb = aibb || createAibb({ json, currentUser, randomToken, sha256, notifyOwner, issueLoginLink, validEmail, linkVisitor }); return aibb(req, env, url, pathname, m); }
 
