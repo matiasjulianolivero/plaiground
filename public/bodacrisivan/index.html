@@ -35,6 +35,7 @@ a{color:var(--azd);font-weight:800}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem("novio")==="1"||/[?&]novio=1/.test(location.search))document.documentElement.classList.add("novio")}catch(e){}</script>
 
 <style>
 nav{position:sticky;top:0;z-index:5;background:#FBF3E6 url(img/t_crema.webp) center/cover;box-shadow:0 6px 14px rgba(90,58,46,.18)}
@@ -50,7 +51,53 @@ nav .in{max-width:1180px;margin:0 auto;padding:12px max(5vw,16px) 18px;display:f
 .scroll a:nth-child(7){--c:#C9683F;--r:1deg}
 @media(max-width:700px){nav{position:fixed;top:auto;bottom:0;left:0;right:0;box-shadow:0 -6px 16px rgba(90,58,46,.2)}nav::before{top:3px;bottom:auto}body{padding-bottom:calc(56px + env(safe-area-inset-bottom))}nav .in{padding:9px 8px max(4px,calc(env(safe-area-inset-bottom) - 18px))}nav .in{justify-content:flex-start}.scroll{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:4px 6px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.scroll a{scroll-snap-align:start;padding:6px 12px;font-size:14px;border-radius:11px;outline-offset:-4px}}
 </style>
-<nav aria-label="Secciones"><div class="in"><div class="scroll">
+<style>
+.nvbtn{flex:none;display:inline-flex;align-items:center;gap:7px;margin-right:12px;padding:8px 14px;border:0;border-radius:14px;background:#1E1336;color:#FFD27A;font:600 16px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25);outline:2px dashed #FF6FA8;outline-offset:-5px}
+.nvbtn svg{width:22px;height:22px;flex:none}
+.nvbtn .sw{position:relative;width:30px;height:16px;border-radius:9px;background:#5A4A7A;flex:none;transition:background .2s}
+.nvbtn .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s}
+.nvbtn[aria-pressed="true"] .sw{background:#FF6FA8}.nvbtn[aria-pressed="true"] .sw::after{transform:translateX(14px)}
+.nvbtn:focus-visible{outline:3px solid #8FE3E0;outline-offset:2px}
+@media(max-width:1399px){.nvbtn .tx2{display:none}}@media(max-width:700px){.nvbtn{padding:6px 10px;font-size:13px;margin-right:6px;border-radius:11px}}
+.nv{display:none}
+html.novio{--ink:#F3E9FF;--tc:#FF6FA8;--vd:#8FE3E0;--az:#FF6FA8;--azd:#A8327A;--pk:#FF6FA8;--pkd:#FF9FC2;--azc:#3A2565}
+html.novio body{background:#1E1336 url(img/t_crema.webp) center/600px;background-blend-mode:multiply;color:var(--ink)}
+html.novio h2{color:#FF6FA8!important;text-shadow:0 0 14px rgba(255,111,168,.55),0 2px 0 rgba(0,0,0,.4)!important}
+html.novio h3{color:#FFD27A}
+html.novio .lead,html.novio p{color:#EDE3F7}
+html.novio a{color:#8FE3E0}
+html.novio .felt{background:#2E1E5C url(img/t_crema.webp) center/cover;background-blend-mode:multiply;color:#F3E9FF;box-shadow:0 10px 22px rgba(0,0,0,.45),0 0 0 1px rgba(143,227,224,.15)}
+html.novio .felt::after{border-color:rgba(143,227,224,.55)}
+html.novio .btn{background:#FF6FA8;color:#fff;box-shadow:0 5px 0 #A8327A,0 0 18px rgba(255,111,168,.45)}
+html.novio .btn.alt{background:#1E1336;color:#FFD27A;box-shadow:0 5px 0 #0E0820;outline-color:rgba(255,210,122,.6)}
+html.novio nav{background:#1E1336 url(img/t_crema.webp) center/cover;background-blend-mode:multiply;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+html.novio nav::before{border-color:rgba(255,111,168,.6)}
+html.novio .hero{background:#2E1E5C url(img/t_crema.webp) center/cover;background-blend-mode:multiply}
+html.novio .escW>img:not(:first-child),html.novio .vivo>div{display:none}
+html.novio .fam{background:#2B2466}
+html.novio .prog,html.novio .dormir,html.novio .rsvp{background:#3A1F5C url(img/t_crema.webp) center/cover;background-blend-mode:multiply}
+html.novio .lugar,html.novio .deseos{background:#2A1B44 url(img/t_crema.webp) center/cover;background-blend-mode:multiply}
+html.novio footer{background:#1E1336 url(img/t_crema.webp) center/cover;background-blend-mode:multiply}
+html.novio footer h2{color:#FF6FA8}
+html.novio input,html.novio textarea,html.novio select{background:#1E1336;color:#fff;border-color:#8E6BC0}
+html.novio input::placeholder,html.novio textarea::placeholder{color:#B9A9D8}
+html.novio .altar .fija::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(79,39,119,.5),rgba(178,62,128,.25) 55%,rgba(243,126,98,.15));mix-blend-mode:multiply;pointer-events:none;z-index:5}
+html.novio .fecha{background:#1E1336;box-shadow:0 4px 0 #0E0820;outline-color:rgba(255,111,168,.55)}
+html.novio .cal{background:#2E1E5C;box-shadow:0 3px 0 #0E0820}
+html.novio .cal .dia{color:#FFD27A}html.novio .cal .ano{color:#EDE3F7}
+html.novio .ftx b{color:#fff}
+html.novio .radios label{background:#1E1336;border-color:#8E6BC0;color:#fff}
+html.novio .radios label:has(input:checked){border-color:#FF6FA8;box-shadow:0 0 0 2px rgba(255,111,168,.35)}
+html.novio .altar .fija::after{background:linear-gradient(rgba(79,39,119,.62),rgba(178,62,128,.32) 55%,rgba(243,126,98,.2))}
+html.novio section{position:relative}
+html.novio .nv{display:block;position:absolute;z-index:2;pointer-events:none;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+html.novio .nv.neon{filter:drop-shadow(0 0 10px var(--g,rgba(255,111,168,.8)))}
+.nv.bote{animation:bote 3.2s ease-in-out infinite}
+@keyframes bote{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.nv.parpa{animation:parpa 2.6s steps(1) infinite}
+@keyframes parpa{0%,100%{opacity:1}46%{opacity:.35}50%{opacity:1}54%{opacity:.5}58%{opacity:1}}
+</style>
+<nav aria-label="Secciones"><div class="in"><button class="nvbtn" type="button" aria-pressed="false" title="Cambiar a la Novio Edition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1 3.4a2.4 2.4 0 0 1-4.1.9L14.5 15h-5l-2.2 2.7a2.4 2.4 0 0 1-4.1-.9l-1-3.4A5 5 0 0 1 7 7Z" fill="#FF6FA8"/><path d="M7.5 9.5v3M6 11h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.5" cy="10" r="1.1" fill="#FFD27A"/><circle cx="17.5" cy="12" r="1.1" fill="#8FE3E0"/></svg><span>Novio</span><span class="tx2">Edition</span><span class="sw" aria-hidden="true"></span></button><div class="scroll">
 <a href="#invitacion">Invitación</a><a href="#familia">La familia</a><a href="#programa">El día</a><a href="#lugar">El lugar</a><a href="#dormir">Dormir allí</a><a href="#deseos">Deseos</a><a href="#pista">La pista</a><a href="#confirmar">Confirmar</a><a href="#altar">El sí, quiero</a>
 </div></div></nav>
 
@@ -754,5 +801,19 @@ $('burbujas').innerHTML=Array.from({length:16},(_,i)=>{const s=8+(i*7)%22;return
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+{
+const H=document.documentElement,B=document.querySelector('.nvbtn');
+const SW=[['.escW>img:first-child','img/invW.webp','img/n_heroW.webp'],['.vivo>img','img/inv.webp','img/n_heroM.webp'],['img.titulo','img/titulo.webp','img/n_titulo.webp']];
+const DECO=[['familia','n_mando','right:3%;top:26px;width:clamp(80px,13vw,170px);rotate:12deg','bote'],['programa','n_neon_rayo','right:5%;top:22px;width:clamp(46px,6vw,80px);--g:rgba(255,210,122,.9)','neon parpa'],['lugar','n_moto','right:3%;top:22px;width:clamp(100px,15vw,210px)','bote'],['dormir','n_coche','right:3%;top:30px;width:clamp(110px,17vw,240px)',''],['deseos','n_neon_cor','right:4%;top:20px;width:clamp(64px,9vw,120px)','neon parpa'],['pista','n_neon_play','right:3%;top:24px;width:clamp(120px,17vw,230px)','neon parpa'],['confirmar','n_mando','right:3%;top:26px;width:clamp(80px,12vw,160px);rotate:-10deg','bote']];
+let puestas=false;
+function decos(){if(puestas)return;puestas=true;DECO.forEach(([id,src,st,c])=>{const sec=document.getElementById(id);if(!sec)return;const im=document.createElement('img');im.src='img/'+src+'.webp';im.alt='';im.className='nv '+c;im.setAttribute('style',st);im.loading='lazy';sec.appendChild(im)})}
+function aplica(on){H.classList.toggle('novio',on);B.setAttribute('aria-pressed',on);B.title=on?'Volver a la versión de Cris':'Cambiar a la Novio Edition';
+ SW.forEach(([q,a,b])=>document.querySelectorAll(q).forEach(im=>{im.src=on?b:a;im.removeAttribute('srcset')}));if(on)decos();
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=on?'#1E1336':'#FBF3E6'}
+aplica(H.classList.contains('novio'));
+B.addEventListener('click',()=>{const on=!H.classList.contains('novio');aplica(on);try{localStorage.setItem('novio',on?'1':'0')}catch(e){}});
+}
+</script>
 </body>
 </html>
