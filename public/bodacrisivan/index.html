@@ -51,7 +51,7 @@ nav .in{max-width:1180px;margin:0 auto;padding:12px max(5vw,16px) 18px;display:f
 @media(max-width:700px){nav{position:fixed;top:auto;bottom:0;left:0;right:0;box-shadow:0 -6px 16px rgba(90,58,46,.2)}nav::before{top:3px;bottom:auto}body{padding-bottom:calc(56px + env(safe-area-inset-bottom))}nav .in{padding:9px 8px max(4px,calc(env(safe-area-inset-bottom) - 18px))}nav .in{justify-content:flex-start}.scroll{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:4px 6px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.scroll a{scroll-snap-align:start;padding:6px 12px;font-size:14px;border-radius:11px;outline-offset:-4px}}
 </style>
 <nav aria-label="Secciones"><div class="in"><div class="scroll">
-<a href="#invitacion">Invitación</a><a href="#familia">La familia</a><a href="#programa">El día</a><a href="#lugar">El lugar</a><a href="#dormir">Dormir allí</a><a href="#deseos">Deseos</a><a href="#pista">La pista</a><a href="#confirmar">Confirmar</a>
+<a href="#invitacion">Invitación</a><a href="#familia">La familia</a><a href="#programa">El día</a><a href="#altar">El sí, quiero</a><a href="#lugar">El lugar</a><a href="#dormir">Dormir allí</a><a href="#deseos">Deseos</a><a href="#pista">La pista</a><a href="#confirmar">Confirmar</a>
 </div></div></nav>
 
 <style>
@@ -189,6 +189,66 @@ nav .in{max-width:1180px;margin:0 auto;padding:12px max(5vw,16px) 18px;display:f
 <div class="pasos" id="pasos"></div>
 </div></section>
 
+<style>
+.altar{position:relative;height:520vh;background:#C2D3DB}
+.altar .fija{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.altar .caja{position:absolute;left:50%;bottom:0;width:max(100vw,min(calc(100svh * 16 / 9),235vw));aspect-ratio:16/9;transform:translateX(-50%);container-type:inline-size}
+.altar .caja>img{position:absolute;display:block;height:auto;will-change:left,top,width,opacity,transform;pointer-events:none}
+.altar .caja>img.fondo{left:0;top:0;width:100%}
+.altar .rot{position:absolute;left:50%;top:max(14px,4vh);transform:translateX(-50%);z-index:999;background:#FFF6E8;border-radius:20px;padding:8px 20px;font:600 clamp(16px,2.2vw,22px) Fredoka,sans-serif;color:var(--tc);box-shadow:0 4px 0 #E3C9B8;outline:2px dashed rgba(110,139,61,.45);outline-offset:-6px;white-space:nowrap;transition:opacity .3s}
+.altar .pista2{position:absolute;left:50%;bottom:max(16px,4vh);transform:translateX(-50%);z-index:999;font:600 15px Fredoka,sans-serif;color:#fff;background:rgba(60,45,30,.45);padding:6px 14px;border-radius:16px;transition:opacity .4s}
+.altar .barra{position:absolute;left:0;top:0;height:5px;background:var(--tc);z-index:999;width:0}
+@media (prefers-reduced-motion:reduce){.altar{height:auto}.altar .fija{position:relative}}
+</style>
+<section class="altar" id="altar" aria-label="Escena animada: la boda en el campo de girasoles. Al bajar, llegan los invitados y los perros, Yahir trae los anillos, Yanira y Adara tiran pétalos, Cris camina hasta Iván en el altar y se dan el sí, quiero.">
+<div class="fija"><div class="barra" id="abarra"></div><div class="rot" id="arot">El campo de girasoles</div><div class="pista2" id="apista">Baja despacio para ver la boda ↓</div>
+<div class="caja" id="acaja"><img class="fondo" src="img/b_plate.webp" alt=""></div></div>
+</section>
+<script>
+{
+const caja=document.getElementById('acaja'),sec=document.getElementById('altar');
+const B={b_arco:[-1.7,-.1,1.7,3.4],b_girasol:[-.45,-.1,.45,1.6],b_novio:[-.6,-.1,.6,1.75],b_novia:[-.8,-.1,.8,1.85],b_yahir:[-.6,-.1,.6,1.75],b_yanira:[-.7,-.1,.7,1.75],b_adara:[-.7,-.1,.7,1.75],b_corazon:[-.5,-.5,.5,.5],b_petalo:[-.12,-.1,.12,.1],
+ b_perro0:[-.62,-.05,.66,.92],b_perro1:[-.62,-.05,.66,.92],b_perro2:[-.55,-.05,.65,.92],b_perro3:[-.72,-.05,.8,.95],b_perro4:[-.66,-.05,.9,1.05]};
+for(let k=0;k<8;k++)B['b_inv'+k]=[-.6,-.1,.6,1.7];
+const A=[];
+const actor=(src,kf,o={})=>{const im=document.createElement('img');im.src='img/'+src+'.webp';im.alt='';caja.append(im);A.push({im,b:B[src],kf,flip:o.flip,bob:o.bob,rot:o.rot});};
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const crece=(x,y,s,p0,p1)=>[[0,x,y,0,0],[p0,x,y,0,0],[p1,x,y,s,1]];
+actor('b_arco',[[0,0,.3,0,0],[.03,0,.3,.2,0],[.16,0,.3,1.05,1]]);
+const gs=[];for(let i=0;i<7;i++){gs.push([-3.2-i*.75,.55+(i%2)*.12,.55],[3.2+i*.75,.55+(i%2)*.12,.55])}
+gs.push([-6.4,-1.6,1.05],[6.4,-1.6,1.05],[-7.5,-1.9,1.1],[7.5,-1.9,1.1],[-6.9,-3.9,1.6],[6.9,-3.9,1.6]);
+gs.forEach(([x,y,s],i)=>actor('b_girasol',crece(x,y,s,.01+i*.006,.06+i*.006)));
+const inv=[[-2.25,-.15,.85],[2.25,-.15,.85],[-3.4,-.25,.85],[3.4,-.25,.85],[-2.9,-1.55,1.15],[2.9,-1.55,1.15],[-4.4,-1.6,1.15],[4.4,-1.6,1.15]];
+inv.forEach(([x,y,s],i)=>{const p0=.2+i*.022;actor('b_inv'+i,[[0,x,y-.6,s,0],[p0,x,y-.6,s,0],[p0+.06,x,y,s,1]])});
+const dogs=[['b_perro0',-1.95,-3.75,1.05,-1],['b_perro1',2.05,-3.7,1.05,1],['b_perro2',-3.0,-3.1,1.2,-1],['b_perro3',3.25,-3.0,1.35,1],['b_perro4',-4.1,-3.95,1.5,-1]];
+dogs.forEach(([src,x,y,s,side],i)=>{const p0=.4+i*.03;actor(src,[[0,side*-10,y,s,1],[p0,side*-10,y,s,1],[p0+.1,x,y,s,1]],{flip:side>0,bob:[p0,p0+.1]})});
+actor('b_novio',[[0,.62,.35,.95,0],[.6,.62,-.1,.95,0],[.64,.62,.35,.95,1],[.9,.62,.35,.95,1],[.96,.5,.35,.95,1]],{rot:[[.9,0],[.96,-5]]});
+actor('b_yahir',[[0,0,-8.5,1.7,1],[.6,0,-8.5,1.7,1],[.76,1.45,.05,.78,1]],{bob:[.6,.76]});
+actor('b_yanira',[[0,-.35,-8.5,1.8,1],[.63,-.35,-8.5,1.8,1],[.79,-1.6,.0,.8,1]],{bob:[.63,.79]});
+actor('b_adara',[[0,.4,-8.5,1.7,1],[.65,.4,-8.5,1.7,1],[.8,-2.15,-.15,.72,1]],{bob:[.65,.8]});
+for(let i=0;i<14;i++){const t=i/13,y=-4.2+t*4.3,x=(i%2?.35:-.35)*(1-t*.6),p=.64+t*.14;actor('b_petalo',[[0,x,y,0,0],[p,x,y,0,0],[p+.02,x,y,1.3-.7*t,1]],{rot:[[0,(i*47)%180],[1,(i*47)%180]]})}
+actor('b_novia',[[0,0,-9,2.0,1],[.68,0,-9,2.0,1],[.73,0,-4.2,1.75,1],[.9,-.5,.33,.95,1],[.96,-.4,.33,.95,1]],{bob:[.7,.9],rot:[[.9,0],[.96,5]]});
+[[-.1,2.2],[.5,2.5],[-.7,2.6],[.2,3.0],[1.0,2.9],[-1.1,3.1]].forEach(([x,y],i)=>{const p=.92+i*.012;actor('b_corazon',[[0,0,1.6,0,0],[p,0,1.6,0,0],[p+.05,x,y,.42+(i%3)*.1,1]])});
+const rot=[[0,'El campo de girasoles'],[.19,'Llegan los invitados'],[.38,'¡Llegan los perretes!'],[.58,'Yahir trae los anillos'],[.64,'Yanira y Adara tiran pétalos'],[.69,'¡Ahí viene la novia!'],[.9,'¡Sí, quiero! 💍']];
+const lerp=(a,b,t)=>a+(b-a)*t;
+function val(kf,p){if(p<=kf[0][0])return kf[0];for(let i=1;i<kf.length;i++){if(p<=kf[i][0]){const a=kf[i-1],b=kf[i],t=ease((p-a[0])/(b[0]-a[0]||1));return [p,lerp(a[1],b[1],t),lerp(a[2],b[2],t),lerp(a[3],b[3],t),lerp(a[4],b[4],t)]}}return kf[kf.length-1]}
+function pinta(p){
+ A.forEach(a=>{const[,X,Y0,S,O]=val(a.kf,p);let Y=Y0;
+  if(a.bob&&p>a.bob[0]&&p<a.bob[1])Y+=.09*Math.abs(Math.sin((p-a.bob[0])*220));
+  const[x0,y0,x1,y1]=a.b,im=a.im;
+  im.style.left=((X+x0*S+8)/16*100)+'%';im.style.top=((4.5-(Y+y1*S))/9*100)+'%';im.style.width=((x1-x0)*Math.max(S,.0001)/16*100)+'%';im.style.opacity=O;
+  im.style.zIndex=Math.round(1000-Y*50);
+  let r=0;if(a.rot)r=val(a.rot.map(([q,v])=>[q,v,0,0,0]),p)[1];
+  im.style.transform=(a.flip?'scaleX(-1) ':'')+(r?`rotate(${r}deg)`:'');im.style.transformOrigin='50% 100%'});
+ let t=rot[0][1];rot.forEach(([q,x])=>{if(p>=q)t=x});const r_=document.getElementById('arot');if(r_.textContent!==t)r_.textContent=t;
+ document.getElementById('abarra').style.width=(p*100)+'%';document.getElementById('apista').style.opacity=p<.03?1:0;
+}
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pend=false;
+const lee=()=>{pend=false;const r=sec.getBoundingClientRect(),tot=r.height-innerHeight;pinta(quieto?1:Math.min(1,Math.max(0,-r.top/(tot||1))))};
+addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},{passive:true});addEventListener('resize',lee);lee();
+}
+</script>
 <style>
 .lugar{background:#F1DFB8 url(img/t_crema.webp) center/cover;background-blend-mode:multiply}
 .lg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:40px;align-items:stretch}
