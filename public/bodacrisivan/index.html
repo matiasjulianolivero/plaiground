@@ -662,6 +662,8 @@ $('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 .al{animation:aleteo .8s ease-in-out infinite alternate;transform-origin:20% 90%}
 @keyframes aleteo{to{transform:rotate(-22deg) scaleY(.85)}}
 .fuego{animation:fuego .5s ease-in-out infinite alternate;transform-origin:100% 50%}
+@keyframes arana{0%,100%{transform:translateY(-18%)}50%{transform:translateY(0)}}
+.arana{animation:arana 3.6s ease-in-out infinite}
 @keyframes fuego{from{transform:scale(.6);opacity:.6}to{transform:scale(1.1);opacity:1}}
 .flota{animation:flota 3s ease-in-out infinite alternate}
 @keyframes flota{to{transform:translateY(-14px)}}
@@ -723,7 +725,7 @@ adara:()=>`${P('a_plate',-3,-3,3,3)}${P('a_nube',-.8,-.1,.75,.6,{ox:0,oy:2.3,s:.
 ${[[-.5,2.6],[.6,1.9],[1.4,2.8],[2.6,1.2]].map(([x,y],i)=>P('a_estrella',-.15,-.15,.15,.15,{ox:x,oy:y,c:'brilla',st:`animation-delay:-${i*.5}s`})).join('')}
 ${P('a_espada',-.15,-.1,.15,1.0,{ox:-1.42,oy:1.85,c:'lanza'})}${D('k_adara',-2.48,-1.35,1.36,340,474)}
 <div class="capa flota">${P('a_ala',-.1,-.1,1.3,1.4,{ox:.95,oy:-.25,c:'al'})}${P('a_dragon',-.3,-1.55,2.95,.75,{oy:.15})}${P('a_fuego',-1.5,-.4,.05,.45,{ox:-.18,oy:.17,c:'fuego'})}</div>`,
-yahir:()=>`${P('z_plate',-3,-3,3,3)}<svg class="capa" viewBox="0 0 600 600" aria-hidden="true"><path id="hilo" d="" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/><path id="hilo2" d="" stroke="#C9CED8" stroke-width="1.6" stroke-dasharray="5 6" fill="none"/></svg><img id="yh" src="img/z_yahir.webp" alt="" style="width:15%;left:0;top:0;transform-origin:73.8% 11.4%">`};
+yahir:()=>`${P('z_plate',-3,-3,3,3)}${P('z_tela',-.05,-1.65,1.65,.05,{s:.85,ox:-2.96,oy:2.96})}${P('z_tela',-.05,-1.65,1.65,.05,{s:.85,ox:1.6,oy:2.96,st:'transform:scaleX(-1)'})}${[[-1.75,1.0,.82,0],[.5,1.75,.66,1.3],[2.25,.75,.9,2.4]].map(([x,y,k,d])=>P('z_arana',-.42,-.32,.42,3.5,{s:k,ox:x,oy:y,c:'arana',st:`animation-delay:-${d}s`})).join('')}<svg class="capa" viewBox="0 0 600 600" aria-hidden="true"><path id="hilo" d="" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/><path id="hilo2" d="" stroke="#C9CED8" stroke-width="1.6" stroke-dasharray="5 6" fill="none"/></svg><img id="yh" src="img/z_yahir.webp" alt="" style="width:15%;left:0;top:0;transform-origin:73.8% 11.4%">`};
 const ALT={cristina:'Cristina dando clase a niños pequeños delante de una pizarra',ivan:'Iván con su moto de motocross recorriendo un desierto de dunas',yanira:'Yanira haciendo judo en un templo antiguo de Japón, con cerezos en flor y una estatua guardiana',adara:'Adara con su espada en lo alto de una torre frente a un dragón que echa fuego',yahir:'Yahir, el superhéroe, balanceándose de un rascacielos a otro colgado de su hilo'};
 let raf=0;
 const columpio=()=>{cancelAnimationFrame(raf);const yh=document.getElementById('yh');if(!yh)return;const A=[[110,140],[425,38]],ln=document.getElementById('hilo'),ln2=document.getElementById('hilo2'),t0=performance.now(),deg=Math.PI/180;
