@@ -51,4 +51,6 @@ App personal de entreno y dieta, fuera del menú y con `noindex`. Sin sesión gu
 Web de la boda (fuera del menú, con `noindex`). El árbol de los deseos y la lista de canciones se guardan sin cuenta en D1 (`src/boda.js`):
 
 - `GET/POST /api/boda/deseos` (`{ nombre, texto }`) y `GET/POST /api/boda/canciones` (`{ nombre, temas: [{ t, a }] }`, hasta 6; quien reenvía cambia su lista con la clave que guarda su navegador).
+- Confirmaciones: `POST /api/boda/rsvp` (nombre, viene, personas, menú, mensaje y correo opcional con permiso para novedades). Cada una avisa al dueño por email.
+- Panel de los novios en `/bodacrisivan/admin/` (solo el dueño, con la sesión de Mi Agenda): confirmaciones, deseos y canciones, CSV y envío de novedades por correo (`POST /api/boda/novedad`, con prueba y enlace de baja `/api/boda/baja`).
 - Límite de 8 envíos por hora y por IP. El dueño puede borrar una entrada con `DELETE /api/boda/deseos/:id` o `/api/boda/canciones/:id` (con sesión iniciada).

@@ -351,7 +351,7 @@ $('dform').addEventListener('submit',async e=>{e.preventDefault();const nombre=$
 .vin{width:9cqw;bottom:calc(9% + 16.6cqw);animation:gira 1.8s linear infinite}
 .vin.v1{left:22.5%}.vin.v2{right:22.5%;animation-duration:2.3s}
 @keyframes gira{to{transform:rotate(360deg)}}
-.nota{width:4.5cqw;bottom:30%;opacity:0;animation:sube 3.6s ease-out infinite}
+.esc2 .nota{width:4.5cqw;bottom:30%;opacity:0;animation:sube 3.6s ease-out infinite}
 @keyframes sube{0%{transform:translate(0,0) rotate(-10deg);opacity:0}15%{opacity:1}100%{transform:translate(var(--x),-28cqw) rotate(15deg);opacity:0}}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;margin-top:28px;align-items:start}
 .pform{padding:26px!important;display:grid;gap:12px;color:var(--ink)}
@@ -375,7 +375,7 @@ $('dform').addEventListener('submit',async e=>{e.preventDefault();const nombre=$
 .oir a+a{background:#C9683F}
 .vacio{margin:14px 0 0;font-size:16px}
 @media(max-width:820px){.pl{grid-template-columns:minmax(0,1fr)}.esc2{aspect-ratio:1/1}.dj{width:42cqw;bottom:calc(9% + 9cqw)}.dj.cris{left:7%}.dj.ivan{right:7%}.cabina{width:86cqw;margin-left:-43cqw}.vin{width:11cqw;bottom:calc(9% + 24.6cqw)}.vin.v1{left:8%}.vin.v2{right:8%}.esc2{aspect-ratio:1/1.05}.bola{width:19cqw;margin-left:-9.5cqw}}
-@media (prefers-reduced-motion:reduce){.esc2 *{animation:none!important}.nota{display:none}}
+@media (prefers-reduced-motion:reduce){.esc2 *{animation:none!important}.esc2 .nota{display:none}}
 </style>
 <section class="pista" id="pista"><div class="wrap">
 <h2>¡A la pista!</h2>
@@ -463,6 +463,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .radios label{justify-content:center;padding:10px 8px;white-space:nowrap}
 #form .b2{width:100%}
 .nota{text-align:center}
+.chk{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:600!important;font-size:15px;line-height:1.4}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--az)}
 </style>
 <section class="rsvp" id="confirmar"><div class="wrap">
 <div class="rs">
@@ -480,8 +482,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 <label for="personas">¿Cuántos sois? (contándote a ti)<select id="personas"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
 <label for="menu">Alergias o menú especial<input id="menu" placeholder="Por ejemplo: un menú infantil, sin gluten"></label>
 <label for="msg">Un mensaje para los novios<textarea id="msg" rows="3"></textarea></label>
+<label for="email">Tu correo (opcional)<input id="email" type="email" autocomplete="email" inputmode="email" placeholder="para contarte novedades de la boda"></label>
+<label class="chk" for="nov"><input type="checkbox" id="nov"><span>Quiero recibir por correo las novedades de la boda: horarios, cambios de última hora y fotos.</span></label>
 <button class="btn b2" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z" fill="currentColor"/></svg>Preparar mi respuesta</button>
-<p class="nota">Esta web todavía no guarda respuestas. Al pulsar, verás tu mensaje listo para copiarlo y enviárselo a Cristina o a Iván por WhatsApp.</p>
+<p class="nota" id="rnota">Esta web todavía no guarda respuestas. Al pulsar, verás tu mensaje listo para copiarlo y enviárselo a Cristina o a Iván por WhatsApp.</p>
 <div id="ok" role="status"><p id="res"></p><button class="btn" type="button" id="copiar">Copiar mensaje</button></div>
 </form>
 </div>
@@ -510,11 +514,24 @@ $('pasos').innerHTML=pasos.map(([i,t,d])=>`<div class="felt"><img src="img/${i}.
 const tar=[['Bungalow individual','85'],['Bungalow de dos habitaciones','125'],['Bungalow de tres habitaciones','150']].map(([t,p])=>[t.replace('individual','Individual').replace('de dos habitaciones','Dos habitaciones').replace('de tres habitaciones','Tres habitaciones'),p]);
 $('tarifas').innerHTML=`<div class="felt casa1"><img src="img/e_casa.webp" alt=""><ul>${tar.map(([t,p])=>`<li><span>${t.replace('Bungalow ','')}</span><b>${p} €<small>/noche</small></b></li>`).join('')}</ul></div>`;
 let txt='';
-$('form').addEventListener('submit',e=>{e.preventDefault();
+// En vuestro dominio: dirección del servidor que guarda las confirmaciones
+const RSVP_API='/api/boda/rsvp';
+if(RSVP_API){$('rnota').textContent='Tu correo solo lo usarán Cris e Iván para contarte novedades de la boda. Podrás darte de baja desde cualquier correo.';$('form').querySelector('button[type=submit]').lastChild.textContent='Enviar mi respuesta'}
+$('form').addEventListener('submit',async e=>{e.preventDefault();
  const n=$('nombre').value.trim();if(!n){$('nombre').focus();$('nombre').style.borderColor='#E8607A';return}
- const v=document.querySelector('input[name=viene]:checked').value;
- txt=`¡Hola! Soy ${n}. Sobre vuestra boda: ${v}.`+(v.startsWith('Sí')?` Seremos ${$('personas').value}.`:'')+($('menu').value.trim()?` Menú especial: ${$('menu').value.trim()}.`:'')+($('msg').value.trim()?` ${$('msg').value.trim()}`:'');
- $('res').textContent=txt;$('ok').style.display='block';$('ok').scrollIntoView({block:'nearest'})});
+ const em=$('email').value.trim(),nov=$('nov').checked;
+ if((em||nov)&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('email').focus();$('email').style.borderColor='#E8607A';$('res').textContent='Revisa tu correo: parece que no está bien escrito.';$('copiar').style.display='none';$('ok').style.display='block';return}
+ $('email').style.borderColor='';
+ const v=document.querySelector('input[name=viene]:checked').value,si=v.startsWith('Sí');
+ txt=`¡Hola! Soy ${n}. Sobre vuestra boda: ${v}.`+(si?` Seremos ${$('personas').value}.`:'')+($('menu').value.trim()?` Menú especial: ${$('menu').value.trim()}.`:'')+($('msg').value.trim()?` ${$('msg').value.trim()}`:'')+(em&&nov?` Mi correo para novedades: ${em}.`:'');
+ if(RSVP_API){
+  const b=$('form').querySelector('button[type=submit]');b.disabled=true;
+  try{const r=await fetch(RSVP_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nombre:n,viene:si,personas:+$('personas').value,alergias:$('menu').value.trim(),mensaje:$('msg').value.trim(),email:em,novedades:nov})});
+   if(r.ok){$('res').textContent=si?`¡Genial, ${n}! Ya contamos contigo. `+(em&&nov?'Te escribiremos con las novedades.':'¡Nos vemos en Villacañas!'):`Gracias por avisar, ${n}. ¡Te echaremos de menos!`;$('copiar').style.display='none';$('ok').style.display='block';$('ok').scrollIntoView({block:'nearest'});b.disabled=false;return}
+  }catch(_){}
+  b.disabled=false;
+ }
+ $('copiar').style.display='';$('res').textContent=txt;$('ok').style.display='block';$('ok').scrollIntoView({block:'nearest'})});
 $('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt);$('copiar').textContent='¡Copiado!'}catch(e){$('copiar').textContent='Selecciona el texto y cópialo'}});
 }
 </script>
