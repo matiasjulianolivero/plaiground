@@ -887,7 +887,7 @@ async function api(req, env, url, ctx) {
     const r = await env.DB.prepare('DELETE FROM metrics_daily WHERE day < ?').bind(today).run();
     return json({ ok: true, from: today, deleted: (r.meta && r.meta.changes) || 0 });
   }
-  if (pathname.startsWith('/api/boda/')) { boda = boda || createBoda({ json, readJson, randomToken, sha256, currentUser, isOwner }); return boda(req, env, url, pathname, m); }
+  if (pathname.startsWith('/api/boda/')) { boda = boda || createBoda({ json, readJson, randomToken, sha256, currentUser, isOwner, sendEmail, notifyOwner, emailShell, validEmail, esc }); return boda(req, env, url, pathname, m); }
   if (pathname.startsWith('/api/radar/')) { radar = radar || createRadar({ json, sha256 }); return radar(req, env, url, pathname, m); }
   if (pathname.startsWith('/api/aibb/')) { aibb = aibb || createAibb({ json, currentUser, randomToken, sha256, notifyOwner, issueLoginLink, validEmail, linkVisitor }); return aibb(req, env, url, pathname, m); }
 

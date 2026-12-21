@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de la boda · Cris &amp; Iván</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#5A3A2E;--tc:#C9683F;--ol:#6E8B3D;--old:#4F6A28;--cr:#FFF6E8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#F3E8D6;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1,h2{font-family:Fredoka,sans-serif;color:var(--tc);margin:0}
+h1{font-size:32px}h2{font-size:24px;margin-bottom:12px}
+.sub{margin:4px 0 22px}
+.caja{background:var(--cr);border-radius:22px;padding:22px;margin-top:18px;box-shadow:0 6px 14px rgba(90,58,46,.12);outline:2px dashed rgba(110,139,61,.4);outline-offset:-9px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#fff;border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font:700 30px Fredoka,sans-serif;color:var(--old)}
+.kpi span{font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 14px Fredoka,sans-serif;padding:8px;border-bottom:2px solid #E3D3BE}
+td{padding:8px;border-bottom:1px dashed #E3D3BE;vertical-align:top;overflow-wrap:anywhere}
+.tabla{overflow-x:auto}
+.si{color:var(--old);font-weight:800}.no{color:var(--tc);font-weight:800}
+button,.btn{font:600 15px Fredoka,sans-serif;border:0;border-radius:20px;padding:10px 16px;cursor:pointer;min-height:44px;background:var(--ol);color:#fff;box-shadow:0 3px 0 var(--old)}
+button.alt{background:#fff;color:var(--ink);box-shadow:0 3px 0 #E3C9B8}
+button.mini{min-height:34px;padding:4px 10px;font-size:13px;background:#fff;color:var(--tc);box-shadow:none;border:1.5px solid #E9C6B6}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tc);outline-offset:2px}
+input,textarea{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid #E3C9B8;background:#fff;color:var(--ink)}
+textarea{min-height:170px}
+label{display:block;font-weight:800;margin:12px 0 6px}
+.fila{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.aviso{margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff;display:none}
+.aviso.on{display:block}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #E3D3BE}
+.lista li:last-child{border-bottom:0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){.dos{grid-template-columns:1fr}}
+#login{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Panel de la boda</h1>
+<p class="sub">Solo lo ves tú. Aquí están las confirmaciones, los deseos y las canciones de los invitados. <a href="/bodacrisivan/" style="color:var(--old);font-weight:800">Ver la web</a></p>
+
+<div class="caja" id="login"><h2>Necesitas iniciar sesión</h2><p>Abre <a href="/miagendafit/" style="color:var(--old);font-weight:800">Mi Agenda</a> en este mismo navegador, entra con tu correo y vuelve a esta página.</p></div>
+<p id="carga" role="status">Cargando…</p>
+
+<div id="panel" hidden>
+<div class="caja"><div class="kpis" id="kpis"></div></div>
+
+<div class="caja">
+<h2>Confirmaciones</h2>
+<div class="fila" style="margin:0 0 12px"><button class="alt" type="button" id="csv">Descargar en Excel (CSV)</button><button class="alt" type="button" id="copiarCorreos">Copiar correos de novedades</button></div>
+<div class="tabla"><table><thead><tr><th>Nombre</th><th>¿Viene?</th><th>Personas</th><th>Menú especial</th><th>Mensaje</th><th>Correo</th><th>Fecha</th><th></th></tr></thead><tbody id="rsvp"></tbody></table></div>
+<p id="rsvpVacio" hidden>Todavía no ha confirmado nadie.</p>
+</div>
+
+<div class="caja">
+<h2>Enviar una novedad por correo</h2>
+<p id="dest" style="margin:0"></p>
+<label for="asunto">Asunto</label><input id="asunto" maxlength="120" placeholder="Ya tenemos los horarios de la boda">
+<label for="texto">Mensaje</label><textarea id="texto" maxlength="5000" placeholder="¡Hola! Os contamos..."></textarea>
+<div class="fila"><button class="alt" type="button" id="prueba">Enviarme una prueba</button><button type="button" id="enviar">Enviar a los invitados</button></div>
+<div class="aviso" id="envAviso" role="status"></div>
+<div id="historial" style="margin-top:14px;font-size:14px"></div>
+</div>
+
+<div class="dos">
+<div class="caja"><h2>Deseos del árbol</h2><ul class="lista" id="deseos"></ul></div>
+<div class="caja"><h2>Canciones pedidas</h2><ul class="lista" id="canciones"></ul></div>
+</div>
+</div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+let datos=null;
+const fecha=t=>new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const td=t=>{const c=document.createElement('td');c.textContent=t==null?'':String(t);return c};
+async function borrar(tipo,id,nombre){
+ if(!confirm('¿Borrar lo de '+nombre+'? No se puede deshacer.'))return;
+ const r=await fetch('/api/boda/'+tipo+'/'+id,{method:'DELETE'});if(r.ok)carga();else alert('No se pudo borrar.');
+}
+function pinta(){
+ const r=datos.rsvp,si=r.filter(x=>x.viene),no=r.filter(x=>!x.viene),pers=si.reduce((a,x)=>a+x.personas,0);
+ const correos=[...new Set(r.filter(x=>x.novedades&&x.email).map(x=>x.email))];
+ const k=[[pers,'personas vienen'],[si.length,'confirmaciones de sí'],[no.length,'no pueden venir'],[correos.length,'quieren novedades'],[datos.deseos.length,'deseos'],[datos.canciones.reduce((a,c)=>a+c.temas.length,0),'canciones']];
+ $('kpis').textContent='';k.forEach(([n,t])=>{const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=n;const s=document.createElement('span');s.textContent=t;d.append(b,s);$('kpis').append(d)});
+ const tb=$('rsvp');tb.textContent='';$('rsvpVacio').hidden=r.length>0;
+ r.forEach(x=>{const tr=document.createElement('tr');const v=td(x.viene?'Sí':'No');v.className=x.viene?'si':'no';
+  const c=td((x.email||'')+(x.email?(x.novedades?' ✉️':' (sin novedades)'):''));
+  const bt=document.createElement('td'),b=document.createElement('button');b.className='mini';b.type='button';b.textContent='Borrar';b.onclick=()=>borrar('rsvp',x.id,x.nombre);bt.append(b);
+  tr.append(td(x.nombre),v,td(x.viene?x.personas:''),td(x.alergias),td(x.mensaje),c,td(fecha(x.ts)),bt);tb.append(tr)});
+ $('dest').textContent=correos.length?`Se enviará a ${correos.length} ${correos.length==1?'invitado que lo ha pedido':'invitados que lo han pedido'}. Cada correo lleva su enlace para darse de baja.`:'Todavía nadie ha pedido recibir novedades.';
+ $('enviar').textContent=correos.length?`Enviar a ${correos.length} ${correos.length==1?'invitado':'invitados'}`:'Enviar a los invitados';$('enviar').disabled=!correos.length;
+ if(datos.correo!=='ok'){$('envAviso').className='aviso on';$('envAviso').textContent='El envío de correos no está configurado en el servidor (falta la clave de Resend).'}
+ $('historial').textContent='';datos.envios.forEach(e=>{const p=document.createElement('p');p.style.margin='4px 0';p.textContent=`${fecha(e.ts)} · «${e.asunto}» · enviado a ${e.enviados}`;$('historial').append(p)});
+ const ld=$('deseos');ld.textContent='';if(!datos.deseos.length)ld.innerHTML='<li>Todavía no hay deseos.</li>';
+ datos.deseos.forEach(x=>{const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b');b.textContent=x.nombre;const p=document.createElement('div');p.textContent=x.texto;d.append(b,p);
+  const bt=document.createElement('button');bt.className='mini';bt.type='button';bt.textContent='Borrar';bt.onclick=()=>borrar('deseos',x.id,x.nombre);li.append(d,bt);ld.append(li)});
+ const lc=$('canciones');lc.textContent='';if(!datos.canciones.length)lc.innerHTML='<li>Todavía no hay canciones.</li>';
+ datos.canciones.forEach(x=>{const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b');b.textContent=x.nombre;d.append(b);
+  x.temas.forEach(t=>{const p=document.createElement('div');p.textContent='• '+t.t+(t.a?' – '+t.a:'');d.append(p)});
+  const bt=document.createElement('button');bt.className='mini';bt.type='button';bt.textContent='Borrar';bt.onclick=()=>borrar('canciones',x.id,x.nombre);li.append(d,bt);lc.append(li)});
+ $('copiarCorreos').onclick=async()=>{try{await navigator.clipboard.writeText(correos.join(', '));$('copiarCorreos').textContent='¡Copiados!'}catch(e){prompt('Copia los correos:',correos.join(', '))}};
+}
+async function carga(){
+ try{const r=await fetch('/api/boda/admin');
+  if(r.status==401||r.status==403){$('carga').hidden=true;$('login').style.display='block';if(r.status==403)$('login').querySelector('p').textContent='Has entrado con una cuenta que no es la del dueño de la web.';return}
+  datos=await r.json();$('carga').hidden=true;$('panel').hidden=false;pinta()}
+ catch(e){$('carga').textContent='No se ha podido cargar. Prueba a recargar la página.'}
+}
+$('csv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const filas=[['Nombre','Viene','Personas','Menú especial','Mensaje','Correo','Quiere novedades','Fecha']].concat(datos.rsvp.map(x=>[x.nombre,x.viene?'Sí':'No',x.viene?x.personas:'',x.alergias,x.mensaje,x.email,x.novedades?'Sí':'No',new Date(x.ts).toLocaleString('es-ES')]));
+ const blob=new Blob(['\ufeff'+filas.map(f=>f.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='confirmaciones-boda.csv';a.click()};
+async function envia(prueba){
+ const asunto=$('asunto').value.trim(),texto=$('texto').value.trim(),av=$('envAviso');av.className='aviso on';
+ if(!asunto||!texto){av.textContent='Escribe el asunto y el mensaje.';return}
+ if(!prueba&&!confirm('¿Enviar «'+asunto+'» a todos los invitados que lo han pedido? No se puede deshacer.'))return;
+ $('prueba').disabled=$('enviar').disabled=true;av.textContent=prueba?'Enviando la prueba…':'Enviando… no cierres esta página.';
+ try{const r=await fetch('/api/boda/novedad',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({asunto,texto,prueba})});const j=await r.json();
+  av.textContent=r.ok?(prueba?'Prueba enviada a tu correo.':`Enviado a ${j.enviados} de ${j.total} invitados.`):(j.error==='falta_resend'?'El envío de correos no está configurado.':'No se ha podido enviar.');if(r.ok&&!prueba)carga()}
+ catch(e){av.textContent='No se ha podido enviar. Revisa la conexión.'}
+ $('prueba').disabled=false;$('enviar').disabled=!datos||!datos.rsvp.some(x=>x.novedades&&x.email);
+}
+$('prueba').onclick=()=>envia(true);$('enviar').onclick=()=>envia(false);
+carga();
+</script>
+</body>
+</html>
