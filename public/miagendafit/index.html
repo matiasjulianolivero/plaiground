@@ -347,7 +347,7 @@ details ul{margin:0;padding-left:20px}
 .wbar.ok{color:var(--teal)}
 #wtop.live{position:sticky;top:66px;z-index:4}
 .el{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.el .cbtn{display:flex;gap:6px}
+.el .cbtn{display:flex;gap:6px;align-items:center}.el .elm{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--mut)}.el .elm input{width:68px;min-height:44px;text-align:center;padding:0 6px}
 .el .x{min-width:44px;padding:0}
 .el.live{background:#0B0D1F;border-color:#0B0D1F;color:#ECEEFF}.el.live .mut{color:#A3A8CC}
 .el.live .eclk{font:800 26px 'Bricolage Grotesque',sans-serif;color:#FAC775;font-variant-numeric:tabular-nums}
@@ -1912,6 +1912,10 @@ function bindEntreno(){
   else if(a==='cancel'){r.elipStart=null}
   else if(a==='undo'){r.elip=false;r.elipMin=null}
   save('day',kk);renderEntreno();renderHoy()});
+ /* minutos a mano: guardarlos marca la elíptica como hecha; borrarlos la desmarca */
+ $('#exs').addEventListener('change',e=>{if(e.target.id!=='elmin')return;const kk=today(),r=dayRec(kk),v=Math.round(+e.target.value);
+  if(e.target.value===''){r.elipMin=null;r.elip=false}else if(v>=1&&v<=240){r.elipMin=v;r.elip=true;r.elipStart=null;toast(`Elíptica registrada: ${v} min`)}else{toast('Revisa los minutos');e.target.value=r.elipMin||'';return}
+  save('day',kk);renderEntreno();renderHoy()});
  setInterval(()=>{const r=S.days[today()];if(!r||!r.elipStart||tab!=='entreno')return;const c=document.querySelector('.el .eclk');if(c)c.textContent=clock(Date.now()-r.elipStart)},1000);
  $('#exs').addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b)return;e.preventDefault();const id=b.dataset.id;{const m=id.match(/^(.+)-(\d+)$/),ex=m&&DAYS[curDay].ex.find(x=>x.id===m[1]);if(ex&&+m[2]===ex.s-1&&!(RT&&RT.id===id))exCollapse(ex.id)}if(RT&&RT.id===id){RT=null}else{RT={id,end:Date.now()+(+b.dataset.rest)*1000};RT_DONE.delete(id);try{const C=window.AudioContext||window.webkitAudioContext;if(C&&!beep.c)beep.c=new C()}catch(_){}}rtPaint()});
  const collect=()=>{const sets={};document.querySelectorAll('#exs input[data-ex]').forEach(i=>{const a=sets[i.dataset.ex]=sets[i.dataset.ex]||[];const o=a[+i.dataset.i]=a[+i.dataset.i]||{};o[i.dataset.f]=i.value===''?null:+i.value});Object.keys(sets).forEach(k=>{sets[k]=sets[k].filter(s=>s&&s.r>0);if(!sets[k].length)delete sets[k]});const wi=[...document.querySelectorAll('#exs input[data-w]')];return{sets,warm:wi.length?wi.map(i=>i.checked):((S.sessions[key()]||{}).warm||[])}};
@@ -1994,8 +1998,9 @@ const clock=ms=>{const t=Math.floor(ms/1000),hh=Math.floor(t/3600),mm=Math.floor
 function elipCard(){
  const r=dayRec(today());
  if(r.elipStart)return`<div class="ex el live"><div><h3>Elíptica</h3><span class="eclk">${clock(Date.now()-r.elipStart)}</span><span class="mut small"> · meta 250 kcal</span></div><span class="cbtn"><button data-e="cancel" class="x" aria-label="Descartar elíptica">✕</button><button data-e="end" class="pri">Terminar</button></span></div>`;
- if(r.elip)return`<div class="ex el ok"><div><h3>✓ Elíptica hecha</h3><span class="mut small">${r.elipMin?r.elipMin+' min · ':''}250 kcal</span></div><button data-e="undo">Deshacer</button></div>`;
- return`<div class="ex el"><div><h3>Elíptica</h3><span class="mut small">${curDay==='4'?'Opcional en el día 4':'250 kcal después de las pesas'}</span></div><button data-e="start" class="pri">Iniciar elíptica</button></div>`;
+ const mn=`<label class="elm"><input type="number" inputmode="numeric" min="1" max="240" id="elmin" placeholder="–" value="${r.elipMin||''}" aria-label="Minutos de elíptica"><span>min</span></label>`;
+ if(r.elip)return`<div class="ex el ok"><div><h3>✓ Elíptica hecha</h3><span class="mut small">250 kcal · puedes corregir los minutos</span></div><span class="cbtn">${mn}<button data-e="undo">Deshacer</button></span></div>`;
+ return`<div class="ex el"><div><h3>Elíptica</h3><span class="mut small">${curDay==='4'?'Opcional en el día 4':'250 kcal después de las pesas'} · o apunta los minutos</span></div><span class="cbtn">${mn}<button data-e="start" class="pri">Iniciar</button></span></div>`;
 }
 function renderBar(){
  const s=S.sessions[today()+'-'+curDay];let cls='',html;
@@ -2359,14 +2364,14 @@ function ddRender(){
  <h4>Fuera del plan</h4>${(r.extras||[]).map((x,i)=>`<div class="dx"><span>${esc(x.n)} · ${fmt(x.k)} kcal</span><button data-d="del" data-i="${i}" aria-label="Quitar ${esc(x.n)}">✕</button>${rpSel(k,i,'data-rp="1"')}</div>`).join('')}<div class="add"><input id="ddn" placeholder="Qué comiste" aria-label="Qué comiste"><input id="ddkc" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calorías"><input id="ddpr" type="number" inputmode="numeric" placeholder="prot." aria-label="Gramos de proteína"><button data-d="add">Añadir</button></div>
  <h4>Movimiento y cuerpo</h4>${num('steps','Pasos','ddst')}${num('cardio','Cardio (min)')}${num('weight','Peso (kg)','ddw')}${num('sleep','Sueño (h)')}
  <div id="ddtr"><h4>Entreno</h4>${hecho?`<p style="margin:0 0 4px">✓ ${esc(dN(hecho.slice(11)))} terminado${S.sessions[hecho].man?' (sin series)':''}.</p>${S.sessions[hecho].man?'<button data-d="nses">Quitar entreno</button>':''}`:`<div class="r"><label for="ddd">Rutina</label><select id="ddd">${Object.keys(DAYS).map(d=>`<option value="${d}" ${String(r.trainDay||'')===d?'selected':''}>${esc(DAYS[d].t)}</option>`).join('')}</select></div><button data-d="ses">Sí, entrené</button>`}
- <label class="ck"><input type="checkbox" data-d2="elip" ${r.elip?'checked':''}> Elíptica hecha</label></div>
+ ${num('elipMin','Elíptica (min)')}</div>
  ${[5,6,0].includes(dow)?`<div id="ddms"><h4>Medidas (cm)</h4>${MF.map(([f,l])=>num(f,l)).join('')}</div>`:''}
  <div class="ft"><button class="pri" data-d="x">Listo</button></div></div>`;$('#dd .box').scrollTop=y}
 const ddSave=()=>{save('day',DD);renderWeek()};
 $('#dd').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!DD)return;
  if(d.rp){dayRec(DD).extras[+d.i].m=t.value;ddSave();ddRender();return}
  if(d.dm){const r=dayRec(DD),m=d.dm;r.meals=r.meals||{};if(t.value)r.meals[m]=t.value;else delete r.meals[m];['skip','late','nol','sw','mt'].forEach(f=>{if(r[f])delete r[f][m]});if(t.value)(r.mt=r.mt||{})[m]='';ddSave();ddRender()}
- else if(d.dn){const r=dayRec(DD),v=t.value===''?null:+t.value;if(v!=null&&(v<0||(d.dn==='weight'&&(v<30||v>300))||(d.dn==='sleep'&&v>16))){toast('Revisa ese dato');t.value=r[d.dn]??'';return}r[d.dn]=v;ddSave()}
+ else if(d.dn){const r=dayRec(DD),v=t.value===''?null:+t.value;if(d.dn==='elipMin'){if(v!=null&&(v<1||v>240)){toast('Revisa los minutos');t.value=r.elipMin??'';return}r.elipMin=v&&Math.round(v);r.elip=!!v;ddSave();return}if(v!=null&&(v<0||(d.dn==='weight'&&(v<30||v>300))||(d.dn==='sleep'&&v>16))){toast('Revisa ese dato');t.value=r[d.dn]??'';return}r[d.dn]=v;ddSave()}
  else if(d.d2==='elip'){dayRec(DD).elip=t.checked;ddSave()}});
 $('#dd').addEventListener('click',e=>{if(e.target===$('#dd')){ddHide();return}const b=e.target.closest('[data-d]');if(!b||!DD)return;const a=b.dataset.d,r=()=>dayRec(DD);
  if(a==='x')ddHide();
