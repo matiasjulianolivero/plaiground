@@ -65,8 +65,9 @@ nav .in{max-width:1180px;margin:0 auto;padding:12px max(5vw,16px) 18px;display:f
 @keyframes deriva{from{transform:translateX(-160px) rotate(0)}to{transform:translateX(calc(100vw + 160px)) rotate(360deg)}}
 .burbuja{position:absolute;bottom:-30px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85) 0 18%,rgba(255,255,255,.12) 30%);animation:sube linear infinite}
 @keyframes sube{to{transform:translateY(-110vh) translateX(30px)}}
-.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center;padding-top:clamp(32px,5vw,64px)}
-.tarjeta{padding:clamp(26px,4vw,44px)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:stretch;padding-top:clamp(32px,5vw,64px)}
+.tarjeta{padding:clamp(26px,4vw,44px);display:flex;flex-direction:column;justify-content:center}
+.hero .marco{align-self:center}
 .hero .pre{font:600 22px Fredoka,sans-serif;color:var(--vd)}
 .titulo{display:block;width:calc(100% + 30px);max-width:none;height:auto;margin:4px -15px 0}
 .aguja{animation:pica .14s linear infinite alternate}
