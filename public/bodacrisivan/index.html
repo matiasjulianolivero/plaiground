@@ -528,12 +528,12 @@ footer p{margin:10px 0 0}
 </div></footer>
 <style>
 .altar{position:relative;height:520vh;background:#C2D3DB}
-.altar .fija{position:sticky;top:var(--nt,0px);height:calc(100vh - var(--nt,0px) - var(--nb,0px));height:calc(100svh - var(--nt,0px) - var(--nb,0px));overflow:hidden;container-type:size}
+.altar .fija{position:sticky;top:var(--nt,0px);height:calc(100vh - var(--nt,0px) - var(--nb,0px));height:calc(var(--vh,100svh) - var(--nt,0px) - var(--nb,0px));overflow:hidden;container-type:size}
 .altar .caja{position:absolute;left:50%;bottom:0;width:min(calc(100cqh * 16 / 9),235cqw);aspect-ratio:16/9;transform:translateX(-50%);container-type:inline-size}
 .altar .caja>img{position:absolute;display:block;height:auto;will-change:left,top,width,opacity,transform;pointer-events:none}
 .altar .caja>img.fondo{left:0;top:0;width:100%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent)}
 .altar .fija{background:url(img/b_ladoL.webp) left top/51% 100% no-repeat,url(img/b_ladoR.webp) right top/51% 100% no-repeat}
-@media(max-width:699px){.altar .fija{background:none}}
+@media(max-width:699px){.altar{background:#BCCFD7}.altar .fija{background:linear-gradient(#BCCFD7,#C0D1D8)}.altar .caja>img.fondo{-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 98.5%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 98.5%,transparent)}.altar .caja{background:linear-gradient(transparent 90%,#A7BA7D)}}
 .altar .rot{position:absolute;left:50%;top:max(14px,4vh);transform:translateX(-50%);z-index:999;background:#FFF6E8;border-radius:20px;padding:8px 20px;font:600 clamp(16px,2.2vw,22px) Fredoka,sans-serif;color:var(--tc);box-shadow:0 4px 0 #E3C9B8;outline:2px dashed rgba(110,139,61,.45);outline-offset:-6px;white-space:nowrap;transition:opacity .3s}
 .altar .pista2{position:absolute;left:50%;bottom:max(16px,4vh);transform:translateX(-50%);z-index:999;font:600 15px Fredoka,sans-serif;color:#fff;background:rgba(60,45,30,.45);padding:6px 14px;border-radius:16px;transition:opacity .4s}
 .altar .barra{position:absolute;left:0;top:0;height:5px;background:var(--tc);z-index:999;width:0}
@@ -583,7 +583,7 @@ function pinta(p){
 }
 const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pend=false;
-const nav=document.querySelector('nav');const mide=()=>{const r=nav.getBoundingClientRect(),fijo=getComputedStyle(nav).position==='fixed'&&r.top>innerHeight/2;sec.style.setProperty('--nt',fijo?'0px':r.height+'px');sec.style.setProperty('--nb',fijo?r.height+'px':'0px')};mide();addEventListener('resize',mide);
+const nav=document.querySelector('nav');const mide=()=>{const r=nav.getBoundingClientRect(),fijo=getComputedStyle(nav).position==='fixed'&&r.top>innerHeight/2;sec.style.setProperty('--nt',fijo?'0px':r.height+'px');sec.style.setProperty('--nb',fijo?r.height+'px':'0px');sec.style.setProperty('--vh',innerHeight+'px')};mide();addEventListener('resize',mide);
 const lee=()=>{pend=false;const r=sec.getBoundingClientRect(),tot=r.height-innerHeight;pinta(quieto?1:Math.min(1,Math.max(0,-r.top/(tot||1))))};
 addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},{passive:true});addEventListener('resize',lee);lee();
 }
