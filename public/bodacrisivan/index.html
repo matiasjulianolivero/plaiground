@@ -531,9 +531,9 @@ footer p{margin:10px 0 0}
 .altar .fija{position:sticky;top:var(--nt,0px);height:calc(100vh - var(--nt,0px) - var(--nb,0px));height:calc(100svh - var(--nt,0px) - var(--nb,0px));overflow:hidden;container-type:size}
 .altar .caja{position:absolute;left:50%;bottom:0;width:min(calc(100cqh * 16 / 9),235cqw);aspect-ratio:16/9;transform:translateX(-50%);container-type:inline-size}
 .altar .caja>img{position:absolute;display:block;height:auto;will-change:left,top,width,opacity,transform;pointer-events:none}
-.altar .caja>img.fondo{left:0;top:0;width:100%}
-.altar .relleno{display:none;position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(10px) saturate(.9);opacity:.9}
-@media(min-width:700px){.altar .relleno{display:block}}
+.altar .caja>img.fondo{left:0;top:0;width:100%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent)}
+.altar .fija{background:url(img/b_ladoL.webp) left top/51% 100% no-repeat,url(img/b_ladoR.webp) right top/51% 100% no-repeat}
+@media(max-width:699px){.altar .fija{background:none}}
 .altar .rot{position:absolute;left:50%;top:max(14px,4vh);transform:translateX(-50%);z-index:999;background:#FFF6E8;border-radius:20px;padding:8px 20px;font:600 clamp(16px,2.2vw,22px) Fredoka,sans-serif;color:var(--tc);box-shadow:0 4px 0 #E3C9B8;outline:2px dashed rgba(110,139,61,.45);outline-offset:-6px;white-space:nowrap;transition:opacity .3s}
 .altar .pista2{position:absolute;left:50%;bottom:max(16px,4vh);transform:translateX(-50%);z-index:999;font:600 15px Fredoka,sans-serif;color:#fff;background:rgba(60,45,30,.45);padding:6px 14px;border-radius:16px;transition:opacity .4s}
 .altar .barra{position:absolute;left:0;top:0;height:5px;background:var(--tc);z-index:999;width:0}
@@ -541,7 +541,7 @@ footer p{margin:10px 0 0}
 </style>
 <section class="altar" id="altar" aria-label="Escena animada: la boda en el campo de girasoles. Al bajar, llegan los invitados y los perros, Yahir trae los anillos, Yanira y Adara tiran pétalos, Cris camina hasta Iván en el altar y se dan el sí, quiero.">
 <div class="fija"><div class="barra" id="abarra"></div><div class="pista2" id="apista">Baja despacio para ver la boda ↓</div>
-<img class="relleno" src="img/b_plate.webp" alt=""><div class="caja" id="acaja"><img class="fondo" src="img/b_plate.webp" alt=""></div></div>
+<div class="caja" id="acaja"><img class="fondo" src="img/b_plate.webp" alt=""></div></div>
 </section>
 <script>
 {
