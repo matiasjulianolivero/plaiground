@@ -343,15 +343,15 @@ html.novio .nv.neon{filter:drop-shadow(0 0 10px var(--g,rgba(255,111,168,.8)))}
 @media (prefers-reduced-motion:reduce){.flor img,.flor.crece,.hcard,.hcard img{animation:none}}
 </style>
 <section class="deseos" id="deseos"><div class="wrap">
-<h2>El árbol de los deseos</h2>
-<p class="lead">Déjales un mensajito a los novios y hará crecer una flor en el árbol. Toca cualquier flor y un hada te traerá su deseo.</p>
+<h2 data-nv="La moto de los deseos">El árbol de los deseos</h2>
+<p class="lead" data-nv="Déjales un mensajito a los novios y pega tu pegatina en la moto. Toca cualquier pegatina y los novios te leerán su deseo.">Déjales un mensajito a los novios y hará crecer una flor en el árbol. Toca cualquier flor y un hada te traerá su deseo.</p>
 <div class="dz">
 <div><div class="arbol" id="arbol"><img src="img/d_arbol.webp" alt="Árbol de fieltro de los deseos, lleno de flores"></div><div class="cuenta" id="dcuenta" aria-live="polite"></div></div>
 <form class="felt dform" id="dform">
-<h3>Cuelga tu deseo</h3>
+<h3 data-nv="Pega tu deseo">Cuelga tu deseo</h3>
 <label for="dnom">Tu nombre</label><input id="dnom" maxlength="40" autocomplete="name" required>
 <label for="dtxt">Tu deseo para Cris &amp; Iván</label><textarea id="dtxt" maxlength="200" required placeholder="Que cada día os riáis tanto como hoy..."></textarea>
-<button class="btn b2" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z" fill="currentColor"/></svg>Hacer crecer mi flor</button>
+<button class="btn b2" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z" fill="currentColor"/></svg><span data-nv="Pegar mi pegatina">Hacer crecer mi flor</span></button>
 <div class="dmsg" id="dmsg" role="status"></div>
 </form>
 </div>
@@ -368,12 +368,16 @@ let r=1234567;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,S=[];
 for(let k=0;k<4000&&S.length<70;k++){const x=-2.4+rnd()*4.8,y=1.75+rnd()*2.7;if(!C.some(([a,b,q])=>(x-a)**2+(y-b)**2<(q-.2)**2))continue;if(S.some(([a,b])=>(x-a)**2+(y-b)**2<.2))continue;S.push([x,y])}
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 let lista=[],vistos=new Set();
-const pinta=()=>{const ar=$('arbol');ar.querySelectorAll('.flor').forEach(b=>b.remove());
- lista.slice(0,S.length).forEach((w,i)=>{const[x,y]=S[i],b=document.createElement('button');b.type='button';b.className='flor'+(vistos.size&&!vistos.has(w.id)?' crece':'');b.style.left=(x+2.7)/5.4*100+'%';b.style.top=(4.4-y)/4.5*100+'%';
-  b.setAttribute('aria-label','Deseo de '+w.nombre);const im=document.createElement('img');im.src='img/d_flor'+hash(w.id)%5+'.webp';im.alt='';im.style.animationDelay=-(i%7)*.4+'s';b.append(im);b.onclick=()=>abre(w,b);ar.append(b)});
- vistos=new Set(lista.map(w=>w.id));const n=lista.length;$('dcuenta').textContent=n==1?'1 flor en el árbol':n+' flores en el árbol'};
+const NV=()=>document.documentElement.classList.contains('novio');
+const CM=[[-1.6,1.05,.85],[1.65,1.05,.85],[0,2.05,.95],[-.85,2.2,.7],[.9,2.35,.6],[-.2,1.4,.6]];r=7654321;const S2=[];
+for(let k=0;k<6000&&S2.length<70;k++){const x=-2.5+rnd()*5,y=.2+rnd()*3.2;if(!CM.some(([a,b,q])=>(x-a)**2+(y-b)**2<(q-.12)**2))continue;if(S2.some(([a,b])=>(x-a)**2+(y-b)**2<.16))continue;S2.push([x,y])}
+const pinta=()=>{const ar=$('arbol'),nv=NV(),SS=nv?S2:S;ar.querySelector('img').src=nv?'img/n_motoG.webp':'img/d_arbol.webp';ar.querySelectorAll('.flor').forEach(b=>b.remove());
+ lista.slice(0,SS.length).forEach((w,i)=>{const[x,y]=SS[i],b=document.createElement('button');b.type='button';b.className='flor'+(vistos.size&&!vistos.has(w.id)?' crece':'');b.style.left=(x+2.7)/5.4*100+'%';b.style.top=(4.4-y)/4.5*100+'%';
+  b.setAttribute('aria-label','Deseo de '+w.nombre);const im=document.createElement('img');im.src=nv?'img/n_peg'+hash(w.id)%5+'.webp':'img/d_flor'+hash(w.id)%5+'.webp';im.alt='';im.style.animationDelay=-(i%7)*.4+'s';b.append(im);b.onclick=()=>abre(w,b);ar.append(b)});
+ vistos=new Set(lista.map(w=>w.id));const n=lista.length;$('dcuenta').textContent=nv?(n==1?'1 pegatina en la moto':n+' pegatinas en la moto'):(n==1?'1 flor en el árbol':n+' flores en el árbol')};
+addEventListener('novio',()=>pinta());
 let ult=null;
-const abre=(w,b)=>{ult=b;const r1=b.getBoundingClientRect();$('himg').src=hash(w.id)%2?'img/d_hada.webp':'img/d_hado.webp';$('htxt').textContent=w.texto;$('hnom').textContent='— '+w.nombre;
+const abre=(w,b)=>{ult=b;const r1=b.getBoundingClientRect();$('himg').src=NV()?(hash(w.id)%2?'img/n_cris.webp':'img/n_ivan.webp'):(hash(w.id)%2?'img/d_hada.webp':'img/d_hado.webp');$('htxt').textContent=(w.id==='novios'&&NV())?'¡Gracias por estar aquí! Déjanos tu deseo y ayúdanos a llenar esta moto de pegatinas.':w.texto;$('hnom').textContent='— '+w.nombre;
  const c=$('hcard');c.style.setProperty('--dx',(r1.left+r1.width/2-innerWidth/2)+'px');c.style.setProperty('--dy',(r1.top-innerHeight/2+60)+'px');
  const im=$('himg');im.style.animation='none';im.offsetWidth;im.style.animation='';c.style.animation='none';c.offsetWidth;c.style.animation='';$('hadabox').classList.add('on');$('hcerrar').focus()};
 const cierra=()=>{$('hadabox').classList.remove('on');ult&&ult.focus()};
@@ -589,7 +593,7 @@ footer p{margin:10px 0 0}
 <script>
 {
 const caja=document.getElementById('acaja'),sec=document.getElementById('altar');
-const B={b_arco:[-1.7,-.1,1.7,3.75],b_girasol:[-.45,-.1,.45,1.6],b_novio:[-.6,-.1,.6,1.75],b_novia:[-.8,-.1,.8,1.85],b_yahir:[-.6,-.1,.6,1.75],b_yanira:[-.7,-.1,.7,1.75],b_adara:[-.7,-.1,.7,1.75],b_corazon:[-.5,-.5,.5,.5],b_petalo:[-.12,-.1,.12,.1],
+const B={b_arco:[-1.7,-.1,1.7,3.75],b_girasol:[-.45,-.1,.45,1.6],b_novio:[-.6,-.1,.6,1.75],b_novia:[-.8,-.1,.8,1.85],n_ivan:[-.95,-.1,.95,2.05],n_cris:[-.95,-.1,.95,2.05],n_moto:[-1.25,-.1,1.3,1.35],n_motoIvan:[-1.25,-.1,1.3,2.1],b_yahir:[-.6,-.1,.6,1.75],b_yanira:[-.7,-.1,.7,1.75],b_adara:[-.7,-.1,.7,1.75],b_corazon:[-.5,-.5,.5,.5],b_petalo:[-.12,-.1,.12,.1],
  b_perro0:[-.62,-.05,.66,.92],b_perro1:[-.62,-.05,.66,.92],b_perro2:[-.55,-.05,.65,.92],b_perro3:[-.72,-.05,.8,.95],b_perro4:[-.66,-.05,.9,1.05]};
 for(let k=0;k<8;k++)B['b_inv'+k]=[-.6,-.1,.6,1.7];
 const A=[],fondo=caja.querySelector('.fondo');let W=[-8,16,4.5,9],modo='';
@@ -597,9 +601,9 @@ const actor=(src,kf,o={})=>{const im=document.createElement('img');im.src='img/'
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const crece=(x,y,s,p0,p1)=>[[0,x,y,0,0],[p0,x,y,0,0],[p1,x,y,s,1]];
 function monta(){
- const m=matchMedia('(max-width:699px)').matches?'m':'d';if(m===modo)return;modo=m;
+ const NVm=document.documentElement.classList.contains('novio'),m=(matchMedia('(max-width:699px)').matches?'m':'d')+(NVm?'n':'');if(m===modo)return;modo=m;
  A.forEach(a=>a.im.remove());A.length=0;
- const M=m==='m';W=M?[-4.5,9,7.5,16]:[-8,16,4.5,9];fondo.src=M?'img/b_plateM.webp':'img/b_plate.webp';
+ const M=m[0]==='m';W=M?[-4.5,9,7.5,16]:[-8,16,4.5,9];fondo.src=M?'img/b_plateM.webp':'img/b_plate.webp';
  const L=M?{arco:[0,2.3,1.25],
    gs:[[-1.9,3.05,.42],[1.9,3.05,.42],[-2.6,3.2,.42],[2.6,3.15,.42],[-3.3,3.0,.45],[3.3,3.05,.45],[-4.0,3.1,.45],[4.0,3.1,.45],[-4.1,-5.2,1.1],[4.1,-3.5,1.0],[-4.15,-.6,.8],[4.15,-.4,.8]],
    inv:[[-2.85,.3,1.0],[2.85,.3,1.0],[-3.7,1.5,.85],[3.7,1.5,.85],[-2.55,-2.0,1.3],[2.55,-2.0,1.3],[-3.75,-2.2,1.2],[3.75,-2.2,1.2]],
@@ -618,11 +622,12 @@ function monta(){
  L.gs.forEach(([x,y,s],i)=>actor('b_girasol',crece(x,y,s,.01+i*.006,.06+i*.006)));
  L.inv.forEach(([x,y,s],i)=>{const p0=.2+i*.022;actor('b_inv'+i,[[0,x,y-.6,s,0],[p0,x,y-.6,s,0],[p0+.06,x,y,s,1]])});
  L.dogs.forEach(([src,x,y,s,side],i)=>{const p0=.4+i*.03;actor(src,[[0,side*-L.lejos,y,s,1],[p0,side*-L.lejos,y,s,1],[p0+.1,x,y,s,1]],{flip:side>0,bob:[p0,p0+.1]})});
- const[nx,ny,ns]=L.novio;actor('b_novio',[[0,nx,ny,ns,0],[.6,nx,ny-.45,ns,0],[.64,nx,ny,ns,1],[.9,nx,ny,ns,1],[.96,nx-.12,ny,ns,1]],{rot:[[.9,0],[.96,-5]]});
+ const[nx,ny,ns]=L.novio;if(NVm){const[px,py,ps]=M?[2.7,2.3,.7]:[2.9,.15,1.05],sx=-L.lejos-2;actor('n_motoIvan',[[0,sx,py,ps,1],[.5,sx,py,ps,1],[.615,px,py,ps,1],[.625,px,py,ps,0]],{bob:[.5,.615]});actor('n_moto',[[0,px,py,ps,0],[.615,px,py,ps,0],[.62,px,py,ps,1]])}
+ actor(NVm?'n_ivan':'b_novio',[[0,nx,ny,ns,0],[NVm?.62:.6,nx,ny-.45,ns,0],[NVm?.66:.64,nx,ny,ns,1],[.9,nx,ny,ns,1],[.96,nx-.12,ny,ns,1]],{rot:[[.9,0],[.96,-5]]});
  const nin=(src,f,x0,p0,p1)=>actor(src,[[0,x0,L.abajo,1.7,1],[p0,x0,L.abajo,1.7,1],[p1,...f,1]],{bob:[p0,p1]});
  nin('b_yahir',L.yahir,0,.6,.76);nin('b_yanira',L.yanira,-.35,.63,.79);nin('b_adara',L.adara,.4,.65,.8);
  for(let i=0;i<14;i++){const t=i/13,y=L.pet[0]+t*L.pet[1],x=(i%2?.35:-.35)*(1-t*.6),p=.64+t*.14;actor('b_petalo',[[0,x,y,0,0],[p,x,y,0,0],[p+.02,x,y,1.3-.7*t,1]],{rot:[[0,(i*47)%180],[1,(i*47)%180]]})}
- actor('b_novia',L.novia,{bob:[.7,.9],rot:[[.9,0],[.96,5]]});
+ actor(NVm?'n_cris':'b_novia',L.novia,{bob:[.7,.9],rot:[[.9,0],[.96,5]]});
  L.cor.forEach(([x,y],i)=>{const p=.92+i*.012;actor('b_corazon',[[0,0,L.corY,0,0],[p,0,L.corY,0,0],[p+.05,x,y,.42+(i%3)*.1,1]])});
 }
 monta();
@@ -643,7 +648,7 @@ const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pend=false;
 const nav=document.querySelector('nav');const mide=()=>{const r=nav.getBoundingClientRect(),fijo=getComputedStyle(nav).position==='fixed'&&r.top>innerHeight/2;sec.style.setProperty('--nt',fijo?'0px':r.height+'px');sec.style.setProperty('--nb',fijo?r.height+'px':'0px');sec.style.setProperty('--vh',innerHeight+'px')};mide();addEventListener('resize',mide);
 const lee=()=>{pend=false;const r=sec.getBoundingClientRect(),tot=r.height-innerHeight;pinta(quieto?1:Math.min(1,Math.max(0,-r.top/(tot||1))))};
-addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},{passive:true});addEventListener('resize',()=>{monta();lee()});lee();
+addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},{passive:true});addEventListener('resize',()=>{monta();lee()});addEventListener('novio',()=>{monta();lee()});lee();
 }
 </script>
 <footer><div class="wrap">
@@ -808,7 +813,7 @@ const SW=[['.escW>img:first-child','img/invW.webp','img/n_heroW.webp'],['.vivo>i
 const DECO=[['familia','n_mando','right:3%;top:26px;width:clamp(80px,13vw,170px);rotate:12deg','bote'],['programa','n_neon_rayo','right:5%;top:22px;width:clamp(46px,6vw,80px);--g:rgba(255,210,122,.9)','neon parpa'],['lugar','n_moto','right:3%;top:22px;width:clamp(100px,15vw,210px)','bote'],['dormir','n_coche','right:3%;top:30px;width:clamp(110px,17vw,240px)',''],['deseos','n_neon_cor','right:4%;top:20px;width:clamp(64px,9vw,120px)','neon parpa'],['pista','n_neon_play','right:3%;top:24px;width:clamp(120px,17vw,230px)','neon parpa'],['confirmar','n_mando','right:3%;top:26px;width:clamp(80px,12vw,160px);rotate:-10deg','bote']];
 let puestas=false;
 function decos(){if(puestas)return;puestas=true;DECO.forEach(([id,src,st,c])=>{const sec=document.getElementById(id);if(!sec)return;const im=document.createElement('img');im.src='img/'+src+'.webp';im.alt='';im.className='nv '+c;im.setAttribute('style',st);im.loading='lazy';sec.appendChild(im)})}
-function aplica(on){H.classList.toggle('novio',on);B.setAttribute('aria-pressed',on);B.title=on?'Volver a la versión de Cris':'Cambiar a la Novio Edition';
+function aplica(on){H.classList.toggle('novio',on);document.querySelectorAll('[data-nv]').forEach(e=>{if(e.dataset.or==null)e.dataset.or=e.textContent;e.textContent=on?e.dataset.nv:e.dataset.or});dispatchEvent(new CustomEvent('novio',{detail:on}));B.setAttribute('aria-pressed',on);B.title=on?'Volver a la versión de Cris':'Cambiar a la Novio Edition';
  SW.forEach(([q,a,b])=>document.querySelectorAll(q).forEach(im=>{im.src=on?b:a;im.removeAttribute('srcset')}));if(on)decos();
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=on?'#1E1336':'#FBF3E6'}
 aplica(H.classList.contains('novio'));
