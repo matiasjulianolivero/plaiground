@@ -210,7 +210,7 @@ html.novio .nv.neon{filter:drop-shadow(0 0 10px var(--g,rgba(255,111,168,.8)))}
 </div>
 <div class="wrap">
 <h2>Una familia cosida a mano</h2>
-<p class="lead">Cinco piezas que, juntas, forman nuestro cuento favorito. Toca a cada uno para abrir su página del cuento.</p>
+<p class="lead">Cinco piezas que, juntas, forman nuestro cuento favorito. Toca a cada uno para ver su película.</p>
 <div class="gente" id="gente"></div>
 </div></section>
 
@@ -661,7 +661,7 @@ addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(lee)}},
 {
 const $=i=>document.getElementById(i);
 const gente=[['m_cristina','Cristina','La maestra',100],['m_ivan','Iván','El motocross',100],['k_yanira','Yanira','La judoca',82],['k_adara','Adara','La princesa',70],['k_yahir','Yahir','El superhéroe',68]];
-$('gente').innerHTML=gente.map(([i,n,r,h],k)=>`<button class="felt" type="button" data-k="${k}"><div class="fig"><img src="img/${i}.webp" style="height:${h}%" alt="${n}, muñeco de fieltro"></div><h3>${n}</h3><span>${r}</span><br><span class="ver">Abrir su cuento</span></button>`).join('');
+$('gente').innerHTML=gente.map(([i,n,r,h],k)=>`<button class="felt" type="button" data-k="${k}"><div class="fig"><img src="img/${i}.webp" style="height:${h}%" alt="${n}, muñeco de fieltro"></div><h3>${n}</h3><span>${r}</span><br><span class="ver">Ver su película</span></button>`).join('');
 const pasos=[['e_iglesia','La ceremonia','El momento del sí, quiero. Pañuelos preparados.','19:30 h','n_anillos'],['e_sol','El cóctel','Al aire libre, entre jardines y brindis.','','n_cervezas'],['e_olivo','El banquete','Entrante, pescado, sorbete, carne y postre.','','n_parrilla'],['e_molino','El baile','Hasta que el cuerpo aguante.','','n_altavoz']];
 $('pasos').innerHTML=pasos.map(([i,t,d,h,n])=>`<div class="felt"><img src="img/${i}.webp" data-nimg="img/${n}.webp" alt=""><h3>${t}</h3><p>${d}</p><span class="hora">${h||'Hora por confirmar'}</span></div>`).join('');
 const tar=[['Bungalow individual','85'],['Bungalow de dos habitaciones','125'],['Bungalow de tres habitaciones','150']].map(([t,p])=>[t.replace('individual','Individual').replace('de dos habitaciones','Dos habitaciones').replace('de tres habitaciones','Tres habitaciones'),p]);
@@ -802,7 +802,7 @@ ${D('m_cristina',-2.95,-.85,-2.85,352,478)}
 ${[0,1,2].map(k=>P('c_k'+k,-.6,-.1,.65,1.7,{s:.66,ox:.15+k*.95,oy:-2.8,c:'salta',st:`animation-delay:-${k*.4}s`})).join('')}`,
 ivan:()=>`${P('i_plate',-3,-3,3,3)}${P('i_d1',-3,-3,9,.3,{c:'dunas',st:'animation-duration:28s'})}${P('i_d2',-3,-3,9,0,{c:'dunas',st:'animation-duration:14s'})}${P('i_rd',-3,-3,9,-2.15,{c:'dunas',st:'animation-duration:3s'})}
 ${[0,1,2].map(i=>P('i_polvo',-.5,-.35,.5,.4,{s:.7,ox:-1.55,oy:-2.4,c:'polvo',st:`animation-delay:-${i*.4}s`})).join('')}
-<div class="capa bache">${D('m_ivan',-.85,.45,-1.15,368,475)}${P('i_moto',-1.3,-1.4,1.45,0,{oy:-.4})}${P('i_rueda',-.5,-.5,.5,.5,{ox:-.75,oy:-2.25,s:.95,c:'rueda'})}${P('i_rueda',-.5,-.5,.5,.5,{ox:.75,oy:-2.25,s:.95,c:'rueda'})}</div>`,
+<div class="capa bache">${D('m_ivan',-.85,.45,-1.68,368,475)}${P('i_moto',-1.3,-1.4,1.45,0,{oy:-.93})}${P('i_rueda',-.5,-.5,.5,.5,{ox:-.75,oy:-2.25,s:.95,c:'rueda'})}${P('i_rueda',-.5,-.5,.5,.5,{ox:.75,oy:-2.25,s:.95,c:'rueda'})}</div>`,
 yanira:()=>`${P('y_plate',-3,-3,3,3)}${D('k_yanira',-2.05,-.95,-2.75,327,444,{c:'salta'})}${P('y_rival',-.55,-.1,.7,1.7,{s:.85,ox:.05,oy:-2.75,c:'lanza'})}
 ${Array.from({length:12},(_,i)=>P('y_petalo',-.12,-.1,.12,.1,{ox:-2.8+(i*.53)%5.6,oy:3.1,c:'cae',st:`animation-duration:${7+i%5}s;animation-delay:-${i*.9}s`})).join('')}`,
 adara:()=>`${P('a_plate',-3,-3,3,3)}${P('a_nube',-.8,-.1,.75,.6,{ox:0,oy:2.3,s:.8,c:'nube',st:'animation-duration:40s'})}${P('a_nube',-.8,-.1,.75,.6,{ox:1,oy:1.3,s:.5,c:'nube',st:'animation-duration:55s;animation-delay:-25s'})}
