@@ -447,7 +447,7 @@ details ul{margin:0;padding-left:20px}
 <p class="small mut">Máximo estimado a una repetición (peso × (1 + reps/30)). En fondos, repeticiones de la mejor serie.</p>
 <svg id="ce" class="chart" role="img" aria-label="Evolución de fuerza"></svg></div>
 <div class="card" id="coachc"><h3>💬 Resumen para tu coach</h3><p class="small mut" style="margin:4px 0 10px">Tu semana en un mensaje listo para WhatsApp. Puedes editarlo antes de enviarlo.</p><textarea id="coachtxt" rows="9" aria-label="Mensaje para tu coach"></textarea><div class="cbtns"><button id="coachgen" class="pri">Actualizar</button><button id="coachcopy">Copiar</button><button id="coachwa">Abrir WhatsApp</button></div></div>
-<div class="card" id="cldc"><h3>📋 Mis datos para Claude</h3><p class="small mut" style="margin:4px 0 0">Copia tus últimos 14 días: peso, medidas, comidas, pasos, sueño, sensaciones y series. Pégalo en el chat.</p><div class="cbtns"><button id="cldcopy" class="pri">Copiar mis datos</button></div><textarea id="cldtxt" class="hide" rows="8" readonly aria-label="Tus datos de los últimos 14 días" style="margin-top:10px"></textarea></div>
+<div class="card" id="cldc"><h3>📋 Mis datos para Claude</h3><p class="small mut" style="margin:4px 0 0">Copia tus últimos 14 días: peso, medidas, comidas, pasos, sueño, sensaciones, series y cómo usas la app. Pégalo en el chat.</p><div class="cbtns"><button id="cldcopy" class="pri">Copiar mis datos</button></div><textarea id="cldtxt" class="hide" rows="8" readonly aria-label="Tus datos de los últimos 14 días" style="margin-top:10px"></textarea></div>
 
 </div></section>
 <section id="t-habitos" class="band hide"><div class="wrap">
@@ -2314,7 +2314,7 @@ function renderLogros(){
 function moveThumb(){const b=document.querySelector('nav button[aria-current=page]'),th=document.querySelector('nav .thumb');if(!b||!th)return;th.style.setProperty('--i',[...b.parentElement.querySelectorAll('button')].indexOf(b));th.style.left=b.offsetLeft+'px';th.style.width=b.offsetWidth+'px';if(innerWidth>700)try{b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}catch(e){}}
 window.addEventListener('resize',moveThumb);document.fonts&&document.fonts.ready.then(moveThumb);
 function show(t){
- if(!['hoy','dieta','entreno','progreso','habitos','logros'].includes(t))t='hoy';tab=t;
+ if(!['hoy','dieta','entreno','progreso','habitos','logros'].includes(t))t='hoy';if(tab!==t)uso('tab',t);tab=t;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));
  moveThumb();
  document.querySelectorAll('main > section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+t));
@@ -2713,6 +2713,28 @@ function aiData(){
   inicio_abril:{peso:90.1,cintura:105},medias_semanales_peso:weekly().slice(-12).map(x=>[x.d,Math.round(x.v*10)/10]),dias,entrenos,historico_fuerza:historico,plan_entreno,sugerencias_app,
   contexto:'Dolor lumbar en el lado izquierdo tras el día de pierna del jueves 10 de diciembre, ya está mejor. El entrenador pide subir la dieta al 85–90 % de cumplimiento; con eso no hacen falta más cardio ni pasos. En el femoral le pidió la cadera en retroversión. Si hay horas de comidas, entrenos y sensaciones suficientes, busca patrones de horario (huecos largos, hambre, sueño, rendimiento) y propón ajustes de reparto sin cambiar las calorías; habla de coincidencias, no de causas, y no diagnostiques emociones.'};
 }
+/* Uso de la app: cuántas veces se abre, qué pestañas y qué botones se usan y a qué hora. Se guarda solo en el día
+   (campo u), en su cuenta como lo demás, para analizarlo y mejorar la app. No se envía a nadie más */
+const U={pend:false,vis:document.visibilityState==='visible'?Date.now():0};
+function uso(tipo,clave){const k=today(),r=dayRec(k),u=r.u||(r.u={o:0,s:0,h:Array(24).fill(0),t:{},a:{}}),h=new Date().getHours();
+ if(tipo==='abre'){u.o++;u.h[h]++}else if(tipo==='tab')u.t[clave]=(u.t[clave]||0)+1;else{const c=String(clave).slice(0,40);if(u.a[c]||Object.keys(u.a).length<80)u.a[c]=(u.a[c]||0)+1}
+ if(!U.pend){U.pend=true;setTimeout(usoGuarda,60000)}}
+function usoGuarda(){U.pend=false;if(U.vis){const k=today(),r=dayRec(k);if(r.u){r.u.s+=Math.round((Date.now()-U.vis)/1000)}U.vis=document.visibilityState==='visible'?Date.now():0}save('day',today())}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){U.vis=Date.now();uso('abre')}else usoGuarda()});
+setTimeout(()=>uso('abre'),1500);
+/* nombre corto de lo que se toca: zona + acción */
+document.addEventListener('click',e=>{const b=e.target.closest('button,a,[role=button],summary,.opt,input[type=checkbox],input[type=radio]');if(!b||b.closest('nav'))return;
+ const z=(b.closest('[id]')||{}).id||'',d=Object.entries(b.dataset||{}).find(([n])=>!/^(i|k|v|dd|df|idx)$/.test(n));
+ uso('acc',`${z}:${d?d[0]+'='+String(d[1]).slice(0,16):(b.id||b.textContent.trim().slice(0,18)||b.tagName.toLowerCase())}`)},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.matches('input[type=number],input[type=time],select,input[type=text],textarea')&&t.id)uso('acc','campo:'+t.id)},true);
+function usoTxt(dias){const ks=dias.filter(k=>S.days[k]&&S.days[k].u);if(!ks.length)return'Sin datos de uso todavía (se empezó a registrar hace poco).';
+ const T={},A={},H=Array(24).fill(0);let o=0,s=0;ks.forEach(k=>{const u=S.days[k].u;o+=u.o;s+=u.s;u.h.forEach((n,i)=>H[i]+=n);Object.entries(u.t).forEach(([a,n])=>T[a]=(T[a]||0)+n);Object.entries(u.a).forEach(([a,n])=>A[a]=(A[a]||0)+n)});
+ const top=(O,n)=>Object.entries(O).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([a,b])=>`${a} ${b}`).join(' · ');
+ return`Días con registro: ${ks.length} · aperturas: ${o} (${(o/ks.length).toFixed(1)}/día) · tiempo: ${Math.round(s/60)} min (${Math.round(s/60/ks.length)} min/día)
+Aperturas por hora: ${H.map((n,i)=>n?`${i}h ${n}`:'').filter(Boolean).join(' · ')}
+Pestañas: ${top(T,10)||'–'}
+Acciones más usadas: ${top(A,45)||'–'}
+Por día: ${ks.map(k=>`${k.slice(5)} ${S.days[k].u.o}×/${Math.round(S.days[k].u.s/60)}min`).join(' · ')}`}
 /* Texto compacto de los últimos 14 días para pegarlo en un chat; no se envía a ningún sitio */
 function datosTxt(){
  const D=aiData(),d0=addD(today(),-13),v=x=>Array.isArray(x)?x.join('; '):typeof x==='object'?Object.entries(x).map(([a,b])=>`${a} ${b}`).join(', '):x;
@@ -2722,6 +2744,9 @@ Medias semanales de peso: ${D.medias_semanales_peso.map(([a,b])=>`${a.slice(5)}:
 
 DÍAS
 ${D.dias.filter(x=>x.fecha>=d0).map(x=>`${x.fecha} | `+Object.entries(x).filter(([k])=>k!=='fecha').map(([k,z])=>`${k==='eliptica_min'?'elíptica':k.replace(/_/g,' ')}: ${v(z)}`).join(' | ')).join('\n')||'Sin registros'}
+
+USO DE LA APP
+${usoTxt(Array.from({length:14},(_,i)=>addD(today(),i-13)))}
 
 ENTRENOS
 ${D.entrenos.filter(x=>x.fecha>=d0).map(x=>`${x.fecha} · ${dN(x.dia)}${x.minutos?` · ${x.minutos} min`:''}\n`+Object.entries(x.series).map(([n,a])=>`  ${n}: ${a.join(', ')}`).join('\n')).join('\n')||'Sin entrenos'}`}
