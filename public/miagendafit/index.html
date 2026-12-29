@@ -1040,7 +1040,7 @@ $('#now').addEventListener('click',e=>{const b=e.target.closest('[data-now]');if
 setInterval(()=>{if(tab==='hoy'&&document.visibilityState==='visible'){renderNow();renderClb();renderIgb();renderAv()}},60000);
 /* Duelo semanal: tú contra tu semana pasada (o contra el 85 % del plan si aún no hay semana pasada) */
 const PTS=[['kcal','Calorías',1],['prot','Proteína',1],['steps','Pasos',1],['w','Peso',1],['tr','Entreno',2],['el','Elíptica',1]],WMAX=37;
-function dayPts(k){const r=S.days[k]||{},T=dayTot(k),st=S.settings,tr=Object.keys(S.sessions).some(x=>x.startsWith(k+'-')&&sesDone(x));return{kcal:T.k>0&&Math.abs(T.k-st.kcal)<=st.kcal*.1,prot:T.p>=st.prot,steps:stepsEq(r)>=st.steps,w:+r.weight>0,tr,el:tr&&!!r.elip}}
+function dayPts(k){const r=S.days[k]||{},T=dayTot(k),st=S.settings,tr=Object.keys(S.sessions).some(x=>x.startsWith(k+'-')&&sesDone(x));return{kcal:T.k>0&&Math.abs(T.k-st.kcal)<=st.kcal*.1,prot:T.p>=st.prot-.5,steps:stepsEq(r)>=st.steps,w:+r.weight>0,tr,el:tr&&!!r.elip}}
 const sumPts=c=>PTS.reduce((a,[id,,v])=>a+(c[id]?v:0),0);
 const logDay=k=>{const r=S.days[k];return !!r&&(dayTot(k).k>0||+r.steps>0||+r.weight>0)};
 const addD=(k,n)=>{const d=parseD(k);d.setDate(d.getDate()+n);return dkey(d)};
@@ -1175,7 +1175,7 @@ function motivation(r,T){
  const w=weekly(),n=w.length,st=S.settings;
  const pool=['Desde abril llevas 7 kg menos y 16,5 cm menos de cintura. Hoy solo toca sumar un día más.','En plena dieta tu remo en polea ha subido 20 kg. El músculo está ahí; ahora toca la grasa.','No busques el día perfecto: busca siete días buenos seguidos.','La meseta se rompe con datos: pesa, apunta y elige la opción con más proteína.','Cada paseo cuenta. Diez mil pasos son una de las palancas más baratas que tienes.'];
  if(n>4){const m=Math.min(w[n-2].v,w[n-3].v,w[n-4].v);if(w[n-1].v<m-0.1)return`Tu media semanal está ${fmt(Math.round((m-w[n-1].v)*10)/10)} kg por debajo de las tres semanas anteriores. Así se sale de una meseta.`}
- if(T.p>=st.prot)return'Proteína cumplida hoy. Es lo que protege tu fuerza mientras bajas de peso.';
+ if(T.p>=st.prot-.5)return'Proteína cumplida hoy. Es lo que protege tu fuerza mientras bajas de peso.';
  return pool[new Date().getDate()%pool.length];
 }
 function bindHoy(){
@@ -1235,7 +1235,7 @@ function renderWeek(){
  const ext=k=>String((S.days[k]||{}).trainDay)==='4'&&!['1','2','3'].some(d=>sesDone(k+'-'+d)),planned=k=>!ext(k)&&!!((S.days[k]||{}).trainDay||ses(k));
  const rows=[
   ['Calorías','±10 % del plan',k=>{const T=dayTot(k);return T.k>0?Math.abs(T.k-st.kcal)<=st.kcal*.1:false},'d'],
-  ['Proteína',st.prot+' g',k=>dayTot(k).p>=st.prot,'d'],
+  ['Proteína',st.prot+' g',k=>dayTot(k).p>=st.prot-.5,'d'],
   ['Pasos','10.000 con cardio',k=>stepsEq(S.days[k]||{})>=st.steps,'d'],
   ['Entreno','3 terminados a la semana',k=>ses(k)?true:(planned(k)?false:null),'t'],
   ['Elíptica','días de entreno',k=>ext(k)?((S.days[k]||{}).elip?true:null):planned(k)?!!(S.days[k]||{}).elip:null,'e'],
@@ -2170,7 +2170,7 @@ function hCons(){
  const defs=[
   {id:'kcal',e:'🔥',n:'Calorías en plan',has:k=>kc(k)>0,ok:k=>Math.abs(kc(k)-st.kcal)<=st.kcal*.1,
    tip:b=>{const up=b.filter(k=>kc(k)>st.kcal),dn=b.filter(k=>kc(k)<st.kcal),hi=up.length>=dn.length,g=hi?up:dn,a=fmt(Math.round(hAvg(g.map(k=>Math.abs(kc(k)-st.kcal)))/10)*10),c=g.length===1?'Un día':g.length+' días';return hi?`${c} te pasaste unas ${a} kcal${g.length>1?' de media':''}. Deja elegida la cena por la mañana y ajusta con ella.`:`${c} te quedaste unas ${a} kcal corto${g.length>1?' de media':''}. Revisa si te saltaste una comida o si faltó apuntarla.`}},
-  {id:'prot',e:'🍗',n:'Proteína',has:k=>kc(k)>0,ok:k=>dayTot(k).p>=st.prot,
+  {id:'prot',e:'🍗',n:'Proteína',has:k=>kc(k)>0,ok:k=>dayTot(k).p>=st.prot-.5,
    tip:b=>`Esos días te faltan unos ${fmt(Math.round(hAvg(b.map(k=>st.prot-dayTot(k).p))))} g de media. Tu opción de desayuno o snack con más proteína es «${best.n}» (${best.p} g).`},
   {id:'steps',e:'👟',n:'Pasos',has:k=>stepsEq(R(k))>0,ok:k=>stepsEq(R(k))>=st.steps,
    tip:b=>{const d=hAvg(b.map(k=>st.steps-stepsEq(R(k))));return`Esos días te faltan unos ${fmt(Math.round(d/100)*100)} pasos de media: más o menos ${Math.max(5,Math.round(d/500)*5)} minutos andando.`}},
@@ -2286,7 +2286,7 @@ const LV=['Arranque','En marcha','Constante','Disciplinado','Atleta','Imparable'
 function gameStats(){
  const st=S.settings,days=Object.keys(S.days).sort(),done=Object.entries(S.sessions).filter(([,s])=>s.done!==false);
  let xp=0;const ok={};
- days.forEach(k=>{const r=S.days[k],T=dayTot(k),c={log:T.k>0||+r.weight>0||+r.steps>0,kcal:T.k>0&&Math.abs(T.k-st.kcal)<=st.kcal*.1,prot:T.p>=st.prot,steps:stepsEq(r)>=st.steps,w:+r.weight>0,elip:!!r.elip,tr:done.some(([key])=>key.startsWith(k+'-'))};ok[k]=c;
+ days.forEach(k=>{const r=S.days[k],T=dayTot(k),c={log:T.k>0||+r.weight>0||+r.steps>0,kcal:T.k>0&&Math.abs(T.k-st.kcal)<=st.kcal*.1,prot:T.p>=st.prot-.5,steps:stepsEq(r)>=st.steps,w:+r.weight>0,elip:!!r.elip,tr:done.some(([key])=>key.startsWith(k+'-'))};ok[k]=c;
   xp+=(c.log?10:0)+(c.kcal?15:0)+(c.prot?10:0)+(c.steps?10:0)+(c.w?5:0)+(c.tr&&c.elip?5:0)});
  xp+=done.length*30;
  const w=weekly(),cur=w[w.length-1].v,best=Math.min(...w.map(x=>x.v),...Object.values(S.days).filter(r=>+r.weight).map(r=>+r.weight));
@@ -2436,13 +2436,13 @@ function avisos(){
  else if(big&&(repl(k).cena||[]).length)add('big',96,'🍽️','Cuenta como tu cena',`Con «${big.n}» cierras el día en ${kc(T.k)} kcal. Si cenaste algo más, cámbialo en Dieta, en «Fuera del plan».`);
  const L14=[...Array(14)].map((_,i)=>addD(k,-1-i)).filter(d=>dayTot(d).k>0),ov=L14.filter(d=>dayTot(d).k>hi),ovC=ov.filter(d=>!((S.days[d].meals||{}).cena));
  if(op&&n>=960&&!big){const left=st.kcal-T.k,q=cena.rest>1;add('cena',94,'🌙','Elige ya la cena, antes de tener hambre',`${ovC.length>=2&&ovC.length>=ov.length*.6?`${ovC.length===ov.length?`Los ${ov.length} últimos días que te pasaste`:`${ovC.length} de los ${ov.length} últimos días que te pasaste`} no cenaste de tu plan. `:''}Te quedan ${kc(Math.max(0,left))} kcal${q?' para lo que falta del día':''}. Te encaja ${opT}.`,['Ver cenas','cena'])}
- if(T.p>=st.prot&&T.k<=hi)add('prot',52,'💪','Proteína del día, hecha',`Llevas ${kc(T.p)} g de ${st.prot}. Lo que queda puedes elegirlo por lo que te apetezca de tu plan.`);
+ if(T.p>=st.prot-.5&&T.k<=hi)add('prot',52,'💪','Proteína del día, hecha',`Llevas ${kc(T.p)} g de ${st.prot}. Lo que queda puedes elegirlo por lo que te apetezca de tu plan.`);
  /* Ayer */
  if(TY.k>0&&n<960){
   const falta=MIN4.filter(m=>!eatM(y)[m[0]]);
   if(TY.k>hi)add('yover',86,'🌤️','Hoy, un día normal',`Ayer fueron ${kc(TY.k)} kcal, ${kc(TY.k-st.kcal)} por encima. No hace falta comer menos hoy: con volver a tu plan basta.`);
   else if(falta.length&&TY.k<st.kcal*.8)add('ymiss',84,'📝','Ayer parece incompleto',`Solo hay ${kc(TY.k)} kcal. Falta por apuntar: ${falta.map(m=>m[1].toLowerCase()).join(', ')}. Si lo completas, el resto de mensajes acertarán más.`,['Completar ayer','ayer']);
-  else if(inR(TY)&&TY.p>=st.prot&&stepsEq(Y)>=st.steps)add('yfull',80,'✅','Ayer, pleno',`Calorías, proteína y pasos: ${kc(TY.k)} kcal, ${kc(TY.p)} g y ${kc(stepsEq(Y))} pasos. Repetir un día así vale más que uno perfecto.`);
+  else if(inR(TY)&&TY.p>=st.prot-.5&&stepsEq(Y)>=st.steps)add('yfull',80,'✅','Ayer, pleno',`Calorías, proteína y pasos: ${kc(TY.k)} kcal, ${kc(TY.p)} g y ${kc(stepsEq(Y))} pasos. Repetir un día así vale más que uno perfecto.`);
  }
  /* Semana */
  if(past.length>=2){
@@ -2452,7 +2452,7 @@ function avisos(){
    add('wk',82,'🔎',`${ok} de ${past.length} días en calorías`,`Haces casi todas las comidas de tu plan (${Math.round(ml*100)} %).${L.length?` Los días que te pasaste, lo que más sumó fue lo que comiste aparte: ${L.join(' y ')}.`:` Tu media es de ${kc(av)} kcal; tu plan son ${kc(st.kcal)}.`}`)}
   else add('wk',76,'📊',`${ok} de ${past.length} días en calorías`,`Esta semana llevas ${kc(av)} kcal de media; tu plan son ${kc(st.kcal)}. Intenta que hoy sea uno de los buenos.`);
  }
- let ps=0;for(let d=y;dayTot(d).k>0&&dayTot(d).p>=st.prot;d=addD(d,-1))ps++;
+ let ps=0;for(let d=y;dayTot(d).k>0&&dayTot(d).p>=st.prot-.5;d=addD(d,-1))ps++;
  if(ps>=3)add('pstk',48,'🥩',`${ps} días seguidos de proteína`,`Es lo que protege tu músculo mientras bajas. Aquí no hay nada que tocar.`);
  const sd=ks.filter(d=>d<k&&stepsEq(S.days[d]||{})>0),ss=sd.reduce((a,d)=>a+stepsEq(S.days[d]),0),rem=ks.filter(d=>d>=k).length;
  if(sd.length>=2){const need=Math.ceil((st.steps*(sd.length+rem)-ss)/rem/100)*100,av=ss/sd.length;
@@ -2564,7 +2564,7 @@ function igItems(){
  const ps=sum(d=>stepsEq(R(d)));if(ps)add('st','👟',`${fmt(ps)} pasos`,`${fmt(Math.round(ps/ks.filter(d=>stepsEq(R(d))>0).length/100)*100)} de media al día`,'Pasos');
  /* hoy solo cuenta si ya está cumplido: el día no ha terminado */
  const days=f=>{const n=ks.filter(f).length,t=ks.filter(d=>d<k||f(d)).length;return[n,t]};
- const [pn,pt]=days(d=>dayTot(d).p>=st.prot),[cn,ct]=days(d=>dayPts(d).kcal);
+ const [pn,pt]=days(d=>dayTot(d).p>=st.prot-.5),[cn,ct]=days(d=>dayPts(d).kcal);
  if(pn)add('prot','🥩',`Proteína ${pn} de ${pt}`,'días cumplidos','Proteína',pn/pt>=.6);
  if(cn)add('kcal','🎯',`Dieta ${cn} de ${ct}`,'días dentro de mi plan','Dieta',cn/ct>=.6);
  const rc=gameStats().streak;if(rc>=3)add('rac','🔥',`${rc} días de racha`,'cumpliendo mis objetivos','Racha');
