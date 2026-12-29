@@ -1460,9 +1460,24 @@ const CAPAS={
   for(let i=0;i<sec*3.2;i++){const t0=r()*sec,m=1+Math.floor(Math.pow(r(),2)*9),pn=.2+.6*r();for(let j=0;j<m;j++)S2.tick(n,((t0+(j?Math.pow(r(),1.4)*.35:0))%sec)*SR,900+r()*(r()<.3?7000:3400),1.2+r()*2.5,.0008+.0035*r()*r(),.22+.8*Math.pow(r(),3),Math.min(.95,Math.max(.05,pn+(r()-.5)*.2)),r)}
   for(let i=0;i<15;i++){const at=r()*sec*SR,q=.3+.4*r(),f=150+r()*170,v=.5+.7*r();S2.tick(n,at,700+r()*900,1.5,.005,.8*v,q,r);[0,1].forEach(h=>S2.add(n[h],at,Math.floor(SR*.09),t=>Math.sin(6.28318*f*t*(1-t*2))*Math.exp(-t*55)*.05*v))}
   S2.rms(n,.016);return S2.rms(S2.rev(c.map((x,k)=>S2.mix(S2.mix(x,h[k]),n[k])),.13,.45,2600),.065)}],
- trueno:['⛈️','Truenos',()=>{const sec=71,r=rng(9),H=[];[[.05,1,9],[.33,.5,6],[.56,.85,11],[.83,.4,6]].forEach(([a,g,l])=>{const n=9+Math.floor(r()*7);for(let j=0;j<n;j++){const u=Math.pow(r(),1.5);H.push([a*sec+u*l*.6,g*(1-u*.75)*(.35+.65*r()),.5+r()*1.5,.3+.5*u+r()*.35])}});
+ trueno:['⛈️','Truenos',()=>{const sec=71,r=rng(9),H=[],ST=[[.05,1,9],[.33,.5,6],[.56,.85,11],[.83,.4,6]];ST.forEach(([a,g,l])=>{const n=9+Math.floor(r()*7);for(let j=0;j<n;j++){const u=Math.pow(r(),1.5);H.push([a*sec+.35+u*l*.6,g*(1-u*.75)*(.35+.65*r()),.5+r()*1.5,.3+.5*u+r()*.35])}});
   const E=p=>{const t=p*sec;let v=0;for(const[a,g,d,q]of H){let x=t-a;if(x<-30)x+=sec;if(x>0&&x<d*7)v+=g*Math.min(1,x/q)*Math.exp(-x/d)}return v};
-  const c=S2.two(k=>{const a=S2.env(S2.bq(S2.brown(S2.W(sec,90+k)),'lp',p=>75+95*Math.min(1,E(p)),.8),E),b=S2.env(S2.bq(S2.pink(S2.W(sec,92+k)),'bp',240,.7),p=>Math.pow(E((p+k*.0006)%1),2));S2.rms([a],.07);S2.rms([b],.014);return S2.bq(S2.mix(a,b),'hp',32)});return S2.rms(S2.rev(c,.5,3.2,420),.07)}],
+  /* retumbo: cuerpo grave + subgrave + roce medio que se abre con la fuerza del trueno */
+  const c=S2.two(k=>{const a=S2.env(S2.bq(S2.brown(S2.W(sec,90+k)),'lp',p=>120+380*Math.min(1,E(p)),.8),E),sb=S2.env(S2.bq(S2.bq(S2.brown(S2.W(sec,94+k)),'lp',65,.9),'lp',65,.9),p=>Math.pow(E(p),.85)),b=S2.env(S2.bq(S2.pink(S2.W(sec,92+k)),'bp',320,.6),p=>Math.pow(E((p+k*.0006)%1),1.6));
+   S2.rms([a],.075);S2.rms([sb],.07);S2.rms([b],.05);S2.mix(S2.mix(a,sb),b);
+   /* saturación suave: añade armónicos para que el grave se note también en el altavoz y en auriculares pequeños */
+   for(let i=0;i<a.length;i++)a[i]=Math.tanh(a[i]*7)/7*1.6;return S2.bq(a,'hp',24)});
+  /* estallido: golpe grave que baja de tono justo después del rayo */
+  const bm=S2.nil(sec),cr=S2.nil(sec);
+  ST.forEach(([a,g])=>{const at=a*sec*SR,pn=.25+.5*r();
+   [0,1].forEach(h=>S2.add(bm[h],at+SR*.12,Math.floor(SR*3),t=>Math.sin(6.28318*(36*t+62*(1-Math.exp(-t*3.5))/3.5))*Math.min(1,t*40)*Math.exp(-t/.85)*g*g*(h?pn:1-pn)*1.6));
+   /* rayo: chasquido seco y desgarro de chispas, más fuerte cuanto más cerca */
+   const v=g*g;[0,1].forEach(h=>S2.add(cr[h],at,Math.floor(SR*.4),t=>(r()*2-1)*Math.min(1,t*6000)*(Math.exp(-t/.03)+.25*Math.exp(-t/.14))*v*(h?pn:1-pn)));
+   const m=Math.round(20+60*g);for(let j=0;j<m;j++){const u=Math.pow(r(),1.8);S2.tick(cr,at+u*SR*(.25+.6*g),1200+r()*5200,1.2+r()*2,.0015+.004*r(),v*(.25+.75*(1-u))*(.4+.6*r()),Math.min(.95,Math.max(.05,pn+(r()-.5)*.5)),r)}});
+  const low=S2.rev(c.map((x,k)=>S2.mix(x,bm[k])),.45,3.2,420),hi=S2.rev(cr.map(x=>S2.bq(x,'hp',700)),.5,2.4,5200);
+  S2.rms(low,.07);S2.rms(hi,.024);const o=S2.rms(low.map((x,k)=>S2.mix(x,hi[k])),.095);
+  /* limitador suave: el rayo pega fuerte pero sin saturar */
+  for(const x of o)for(let i=0;i<x.length;i++){const v=x[i],m=Math.abs(v);if(m>.5)x[i]=Math.sign(v)*(.5+.45*Math.tanh((m-.5)/.45))}return o}],
  ventilador:['🌀','Ventilador',()=>{const sec=31,d=S2.sm(101,[1,2,3]),bl=p=>1+.055*Math.sin(6.28318*Math.round(21*sec)*p)+.05*Math.sin(6.28318*7*sec*p);const c=S2.two(k=>{const a=S2.env(S2.bq(S2.brown(S2.W(sec,102+k)),'lp',900,.6),p=>bl(p)*(.93+.12*d(p))),b=S2.bq(S2.pink(S2.W(sec,104+k)),'bp',1150,.7),h=S2.env(S2.bq(S2.W(sec,106+k),'bp',98,16),()=>1);S2.rms([a],.075);S2.rms([b],.016);S2.rms([h],.01);return S2.bq(S2.mix(S2.mix(a,b),h),'hp',40)});return S2.rms(S2.rev(c,.1,.4,2000),.085)}],
  armonia:['🎐','Armonía',()=>{const sec=64,c=S2.nil(sec),r=rng(110);
   /* colchón cálido: varias voces ligeramente desafinadas por nota, con entradas y salidas lentas */
